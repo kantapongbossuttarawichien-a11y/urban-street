@@ -1,6 +1,6 @@
 /* Cache only public assets. Never cache authenticated HTML, RSC, API or sales. */
-const CACHE = 'urban-street-static-v1';
-const ASSETS = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable.png'];
+const CACHE = 'urban-street-static-v2';
+const ASSETS = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable.png', '/brand/logo.svg', '/brand/cup.webp', '/brand/jasmine.webp', '/brand/jasmine-milk.webp', '/brand/landscape.webp'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
 });

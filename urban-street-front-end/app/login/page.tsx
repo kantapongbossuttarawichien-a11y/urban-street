@@ -1,7 +1,8 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { Coffee, Lock, Mail } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -38,81 +39,32 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8F9FA] p-4 sm:p-6">
-      <div className="w-full max-w-md bg-white rounded-3xl sm:rounded-[2.5rem] p-6 sm:p-10 shadow-2xl shadow-black/5 border border-stone-100 flex flex-col items-center">
-        <div className="bg-amber-400 p-3 sm:p-4 rounded-2xl sm:rounded-3xl mb-5 sm:mb-6 shadow-lg shadow-amber-200">
-          <Coffee size={30} className="text-black sm:hidden" />
-          <Coffee size={36} className="text-black hidden sm:block" />
+    <main className="login-landscape min-h-[100dvh] bg-background flex items-center justify-center px-5 pt-10 pb-24">
+      <section className="w-full max-w-[360px]">
+        <div className="mb-8 text-center"><Image src="/brand/logo.svg" alt="" width={96} height={73} className="mx-auto mb-3" unoptimized /><h1 className="text-2xl font-medium">รินหลิวชา</h1><p className="text-[11px] tracking-[.24em] font-medium mt-1">RIN LIU CHA</p></div>
+        <div className="px-1 sm:px-4">
+          <h2 className="text-lg font-medium">เข้าสู่ระบบ</h2>
+          <p className="text-xs text-stone-500 mt-1 mb-4">สำหรับเจ้าของร้านและพนักงาน</p>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="space-y-1">
+              <label htmlFor="login-user" className="text-xs font-medium">ชื่อผู้ใช้</label>
+              <div className="relative">
+                <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                <input id="login-user" type="text" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="ชื่อผู้ใช้" className="w-full min-h-11 bg-white/60 border border-stone-200 rounded-lg pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="login-password" className="text-xs font-medium">รหัสผ่าน</label>
+              <div className="relative">
+                <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" className="w-full min-h-11 bg-white/60 border border-stone-200 rounded-lg pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+              </div>
+            </div>
+            {error && <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-100 p-2.5 rounded-lg">{error}</p>}
+            <button type="submit" disabled={isLoading} className="w-full min-h-11 rounded-lg bg-primary mt-2 text-white text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors">{isLoading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}</button>
+          </form>
         </div>
-        
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-black mb-2">
-          Coffee Tracker
-        </h1>
-        <p className="text-stone-500 mb-6 sm:mb-8 text-sm text-center leading-relaxed">
-          เข้าสู่ระบบเพื่อเริ่มบันทึกยอดขายของคุณ<br/>
-          <span className="text-[10px] font-bold text-stone-300 uppercase tracking-widest mt-2 block">
-            Admin Login: admin / admin1234
-          </span>
-        </p>
-
-        <form onSubmit={handleSubmit} className="w-full space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-500 ml-1 uppercase tracking-wider">Username</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-stone-400 group-focus-within:text-amber-500 transition-colors">
-                <Mail size={18} />
-              </div>
-              <input
-                type="text"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin"
-                required
-                className="w-full bg-stone-50 border border-stone-100 rounded-xl sm:rounded-2xl py-3.5 sm:py-4 pl-11 sm:pl-12 pr-4 text-sm focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-400/10 outline-none transition-all"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-500 ml-1 uppercase tracking-wider">Password</label>
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-stone-400 group-focus-within:text-amber-500 transition-colors">
-                <Lock size={18} />
-              </div>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                className="w-full bg-stone-50 border border-stone-100 rounded-xl sm:rounded-2xl py-3.5 sm:py-4 pl-11 sm:pl-12 pr-4 text-sm focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-400/10 outline-none transition-all"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="bg-red-50 border border-red-100 text-red-600 text-xs py-3 px-4 rounded-xl font-medium animate-shake">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-black text-white font-bold py-3.5 sm:py-4 rounded-xl sm:rounded-2xl shadow-xl shadow-black/10 hover:bg-stone-800 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              "เข้าสู่ระบบ"
-            )}
-          </button>
-        </form>
-
-        <p className="mt-7 sm:mt-10 text-[10px] text-stone-400 font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em]">
-          Simple • Fast • Reliable
-        </p>
-      </div>
+      </section>
     </main>
   );
 }

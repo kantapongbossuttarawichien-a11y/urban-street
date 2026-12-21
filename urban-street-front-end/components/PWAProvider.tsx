@@ -85,7 +85,7 @@ export function PWAProvider() {
       </div>}
       {!dismissed && (install || ios) && <aside className="pwa-install" aria-label="ติดตั้งแอป">
         <img src="/icons/icon-192.png" alt="" width="40" height="40" />
-        <div><strong>Urban Street</strong><p>{ios ? 'ติดตั้ง: กดแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม' : 'เพิ่มแอปไว้บนหน้าจอหลัก'}</p></div>
+        <div><strong>รินหลิวชา</strong><p>{ios ? 'ติดตั้ง: กดแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม' : 'เพิ่มแอปไว้บนหน้าจอหลัก'}</p></div>
         {install && <button onClick={async () => {
           try { await install.prompt(); await install.userChoice; setInstall(null); } catch { setInstall(null); }
         }}>ติดตั้ง</button>}

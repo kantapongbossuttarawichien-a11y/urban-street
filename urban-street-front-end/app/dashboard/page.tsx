@@ -59,30 +59,26 @@ export default function DashboardPage() {
   } = useDashboard();
 
   return (
-    <main className="min-h-screen bg-white text-black font-sans pb-20 selection:bg-stone-200">
-      <header className="p-4 sm:p-6 bg-white sticky top-0 z-20 border-b border-stone-50">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+    <main className="min-h-screen bg-background text-foreground font-sans pb-4 selection:bg-stone-200">
+      <header className="brand-header px-3 py-2.5 sm:px-5 sticky top-0 z-20 border-b border-stone-50">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
-            <div className="flex items-baseline gap-1">
-              <span className="text-xl sm:text-2xl font-black tracking-tight uppercase">URBAN</span>
-              <span className="text-xl sm:text-2xl font-medium tracking-tight uppercase text-stone-400">STREET</span>
-            </div>
-            <p className="text-[9px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-wide sm:tracking-widest mt-0.5">Analytics & Dashboard</p>
+            <h1 className="brand-title">รายงาน</h1>
           </div>
-          <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1.5 rounded-full border border-stone-100">
+          <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-lg border border-stone-100">
              {TIME_PERIODS.map(({ id, label }) => (
                <button
                  key={id}
                  onClick={() => setPeriod(id)}
                  className={cn(
-                   "px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all relative",
+                   "px-6 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all relative",
                    period === id ? "text-white" : "text-stone-400 hover:text-stone-600"
                  )}
                >
                  {period === id && (
                    <motion.div 
                      layoutId="active-tab"
-                     className="absolute inset-0 bg-black rounded-full"
+                     className="absolute inset-0 bg-primary rounded-lg"
                    />
                  )}
                  <span className="relative z-10">{label}</span>
@@ -97,26 +93,26 @@ export default function DashboardPage() {
         initial="hidden"
         animate="visible"
         key={period}
-        className="p-4 sm:p-6 max-w-5xl mx-auto space-y-5 sm:space-y-8"
+        className="px-3 py-3 sm:px-5 sm:py-4 max-w-6xl mx-auto space-y-3"
       >
-        <div className="flex sm:hidden overflow-x-auto gap-2 pb-3 -mx-4 px-4 no-scrollbar">
+        <div className="grid grid-cols-4 md:hidden gap-1 bg-[#EEE7DC] rounded-full p-1">
           {TIME_PERIODS.map(({ id, fullLabel }) => (
             <button
               key={id}
               onClick={() => setPeriod(id)}
               className={cn(
-                "px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-wide transition-all whitespace-nowrap shadow-sm",
+                "px-1 min-h-10 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap",
                 period === id 
-                 ? "bg-black text-white" 
-                 : "bg-stone-50 text-stone-400 border border-stone-100"
+                 ? "bg-primary text-white" 
+                 : "text-stone-500"
               )}
             >
-              {fullLabel}
+              {fullLabel === "7 วันล่าสุด" ? "7 วัน" : fullLabel}
             </button>
           ))}
         </div>
 
-        <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           <MetricCard 
             title="ยอดขายรวม"
             value={`฿${metrics.revenue.toLocaleString()}`}
@@ -147,7 +143,7 @@ export default function DashboardPage() {
           />
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <motion.div 
             variants={itemVariants} 
             className={cn(
@@ -181,7 +177,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <motion.div variants={itemVariants} className="lg:col-span-1">
             <TopItemsChart data={topItemsData} isLoading={isLoading} />
           </motion.div>
