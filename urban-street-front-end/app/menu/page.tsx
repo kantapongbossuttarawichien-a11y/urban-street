@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Plus, Trash2, Power, GripVertical } from "lucide-react";
+import { Plus, Trash2, GripVertical } from "lucide-react";
 import { MenuItem } from "@/types";
+import { ProductThumbnail } from "@/components/pos/ProductThumbnail";
 import { sheetyApi } from "@/lib/api";
 import {
   DndContext,
@@ -144,7 +145,7 @@ export default function MenuManagementPage() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="bg-primary text-white px-3 min-h-11 rounded-lg text-xs font-medium flex items-center gap-1.5 sm:gap-2 active:scale-95 transition-transform"
+          className="border border-primary text-primary px-3 min-h-11 rounded-full text-xs font-medium flex items-center gap-1.5 sm:gap-2 active:scale-95 transition-transform"
         >
           <Plus size={16} className="sm:hidden" />
           <Plus size={16} className="hidden sm:block" />
@@ -153,11 +154,11 @@ export default function MenuManagementPage() {
       </header>
 
       <div className="px-3 py-3 sm:px-5 sm:py-4 max-w-3xl mx-auto space-y-3">
-        <div className="grid grid-cols-3 gap-2">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="bg-white border border-stone-200 rounded-lg p-2.5"><p className="text-xs text-stone-500">{label}</p><p className="text-lg font-semibold mt-1 tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
+        <div className="grid grid-cols-3 gap-1 bg-[#EEE7DC] rounded-full p-1">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-2 rounded-full"><p className="text-xs text-stone-500">{label}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
           <div className="grid gap-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="bg-white p-2.5 rounded-lg border border-stone-100 flex items-center justify-between animate-pulse">
+              <div key={i} className="bg-[#FFFDF9] p-2 rounded-lg border border-stone-200 flex items-center justify-between animate-pulse">
                 <div className="flex items-center gap-2 flex-1">
                   <div className="w-8 h-8 rounded-md bg-stone-100 shrink-0" />
                   <div className="space-y-2 flex-1">
@@ -265,7 +266,7 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-white p-2.5 rounded-lg border border-stone-100 flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-lg ring-2 ring-black/5 z-50' : ''}`}
+      className={`bg-[#FFFDF9] p-2 rounded-lg border border-stone-200 flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-lg ring-2 ring-black/5 z-50' : ''}`}
     >
       <div className="flex items-center gap-2 flex-1 min-w-0">
         <div {...attributes} {...listeners} className="flex items-center gap-2 cursor-grab active:cursor-grabbing flex-1 touch-none min-w-0">
@@ -273,9 +274,7 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
             <GripVertical size={16} />
           </div>
 
-          <div className={`w-8 h-8 rounded-md ${item.color} flex items-center justify-center  shrink-0`}>
-            <div className="w-2 h-2 rounded-full bg-white/50" />
-          </div>
+          <ProductThumbnail name={item.name} size={44} className="w-11 h-11 rounded-md" />
           <div className="min-w-0">
             <h3 className="font-medium text-sm leading-snug break-words">{item.name}</h3>
             <p className="text-stone-500 text-xs">฿ {item.price} · {item.isActive !== false ? "เปิดขาย" : "ปิดขาย"}</p>
@@ -286,11 +285,12 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
       <div className="flex items-center gap-1.5 sm:gap-2 relative z-10">
         <button
           onClick={() => onToggle(item)}
-          aria-label={`${item.isActive ? "ปิดขาย" : "เปิดขาย"} ${item.name}`}
-          className={`min-h-11 min-w-11 grid place-items-center rounded-lg transition-colors ${item.isActive ? 'bg-green-50 text-green-600' : 'bg-stone-100 text-stone-400'}`}
+          role="switch"
+          aria-checked={item.isActive !== false}
+          aria-label={`เปิดขาย ${item.name}`}
+          className="min-h-11 min-w-11 grid place-items-center rounded-lg"
         >
-          <Power size={16} className="sm:hidden" />
-          <Power size={16} className="hidden sm:block" />
+          <span aria-hidden="true" className={`w-9 h-5 rounded-full p-0.5 flex transition-colors ${item.isActive !== false ? "bg-primary justify-end" : "bg-stone-300 justify-start"}`}><span className="w-4 h-4 bg-white rounded-full shadow-sm" /></span>
         </button>
         <button
           onClick={() => onDelete(item.id)}

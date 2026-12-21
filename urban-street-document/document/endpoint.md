@@ -17,7 +17,7 @@ Browser ──► /api/proxy (Next.js, ต้องล็อกอิน) ──
 | Method | รูปแบบคำขอ | หน้าที่ |
 | :--- | :--- | :--- |
 | **GET** | `/api/proxy?sheet=menu` | อ่านทั้งใบงาน |
-| **POST** | `{ "action": "add" \| "update" \| "delete", "sheet": "...", "id"?: ..., "payload"?: {...} }` | เพิ่ม / แก้ไข / ลบแถว |
+| **POST** | `{ "action": "add" \| "update" \| "delete", "sheet": "...", "id"?: ..., "where"?: {...}, "payload"?: {...} }` | เพิ่ม / แก้ไข / ลบแถว (`where` ดูหัวข้อ Void) |
 
 **การตอบกลับ**
 - สำเร็จ: ส่ง JSON จาก GAS ต่อให้ตามเดิม
@@ -55,7 +55,6 @@ Browser ──► /api/proxy (Next.js, ต้องล็อกอิน) ──
 
 | Column Header | คำอธิบาย |
 | :--- | :--- |
-| `id` | รหัสแถว ใช้ตอน Void (`update` ค้นหาแถวจากคอลัมน์นี้) |
 | `timestamp` | เวลาที่ขาย (UTC, ISO 8601) เป็นเวลาที่กดขายจริง แม้ส่งช้าเพราะออฟไลน์ |
 | `items` | ชื่อเมนู (1 รายการต่อแถว) |
 | `total` | ราคาของแก้วนั้นๆ |
@@ -81,8 +80,13 @@ Browser ──► /api/proxy (Next.js, ต้องล็อกอิน) ──
 ถ้าใบงาน `sales` มีคอลัมน์ `saleId` แล้ว GAS ได้รับแก้วที่มี `saleId` ซ้ำกับแถวที่มีอยู่ จะไม่เพิ่มแถวใหม่และตอบ `{ "success": true, "duplicate": true }` (เกิดได้เมื่อ GAS บันทึกแล้วแต่คำตอบหายระหว่างทาง แอปจึงส่งซ้ำ) ถ้าไม่มีคอลัมน์นี้ ระบบยังทำงานได้แต่ไม่มีการเช็กซ้ำ
 
 #### 📋 โครงสร้างข้อมูลสำหรับการยกเลิก (Void):
+ใบงาน `sales` ไม่มีคอลัมน์ `id` จึงหาแถวด้วย `where` แทน:
 ```json
-{ "action": "update", "sheet": "sales", "id": "<id>", "payload": { "status": "voided" } }
+{ "action": "update", "sheet": "sales", "where": { "saleId": "<saleId>" }, "payload": { "status": "voided" } }
+```
+แถวเก่าที่บันทึกก่อนมีคอลัมน์ `saleId` ใช้เลขแถว (`_rowNumber` ที่ได้จาก GET) และ GAS จะแก้เฉพาะเมื่อแถวนั้นยังมี `timestamp` และ `items` ตรงกัน ถ้าแถวเลื่อนไปแล้ว (เช่น มีคนลบแถวในชีต) จะตอบ error ให้รีเฟรชแทนการแก้แถวผิด:
+```json
+{ "action": "update", "sheet": "sales", "where": { "row": 5, "timestamp": "2026-05-16T15:00:00.000Z", "items": "Latte" }, "payload": { "status": "voided" } }
 ```
 
 ---

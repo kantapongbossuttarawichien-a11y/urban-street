@@ -123,7 +123,7 @@ export default function POSPage() {
         {isLoading && menus.length === 0 ? (
           <div className="grid pos-menu-grid gap-2">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-[84px] md:h-[92px] rounded-lg bg-white border border-stone-100 p-3 animate-pulse flex flex-col justify-between">
+              <div key={i} className="h-[134px] rounded-lg bg-white border border-stone-100 p-3 animate-pulse flex flex-col justify-between">
                 <div className="flex justify-between items-start">
                   <div className="w-7 h-7 rounded-md bg-stone-50" />
                   <div className="w-10 h-4 rounded-md bg-stone-50" />
@@ -142,7 +142,7 @@ export default function POSPage() {
             onDragEnd={onDragEnd}
           >
             <SortableContext 
-              items={menus.map(m => m.id)}
+              items={menus.filter(m => m.isActive !== false).map(m => m.id)}
               strategy={rectSortingStrategy}
             >
               <div className="grid pos-menu-grid gap-2">
@@ -155,8 +155,8 @@ export default function POSPage() {
                 
                 <button 
                   onClick={() => setShowAddModal(true)}
-                  aria-label="Add new menu item"
-                  className="flex flex-col items-center justify-center p-2 rounded-lg min-h-[84px] md:min-h-[92px] border border-dashed border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-500 hover:bg-stone-50 active:scale-95 transition-all duration-200 group"
+                  aria-label="เพิ่มเมนู"
+                  className="flex flex-col items-center justify-center p-2 rounded-lg min-h-[134px] border border-dashed border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-500 hover:bg-stone-50 active:scale-95 transition-all duration-200 group"
                 >
                   <Plus size={20} strokeWidth={1.5} />
                   <span className="text-xs font-medium mt-1">เพิ่มเมนู</span>

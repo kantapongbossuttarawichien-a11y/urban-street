@@ -49,14 +49,14 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
         transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
         style={{ willChange: "transform" }}
         className={cn(
-          "checkout-sheet fixed left-0 right-0 bg-white shadow-[0_-2px_12px_rgb(0,0,0,0.04)] z-50 rounded-t-xl flex flex-col overflow-hidden",
-          isExpanded ? "h-[65dvh]" : "h-auto"
+          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFDF9] border border-stone-200 shadow-sm z-50 rounded-xl flex flex-col overflow-hidden",
+          isExpanded ? "h-[65dvh]" : "h-auto mb-1.5"
         )}
       >
         {/* Pull Handle / Toggle Header */}
         <button type="button" aria-expanded={isExpanded} aria-label={isExpanded ? 'ย่อรายการ' : 'ดูรายการ'}
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center justify-center gap-1.5 min-h-8 cursor-pointer group text-xs text-stone-500"
+          className="flex items-center justify-center gap-1.5 min-h-7 cursor-pointer group text-xs text-stone-500"
         >
           <ChevronUp size={14} className={isExpanded ? 'rotate-180' : ''} />
           {isExpanded ? 'ย่อรายการ' : 'ดูรายการ'}
@@ -78,7 +78,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
                 onSave();
               }}
               disabled={isLoading}
-              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 h-11 rounded-lg disabled:opacity-50 transition-all active:scale-95 shadow-sm group"
+              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 h-11 rounded-full disabled:opacity-50 transition-all active:scale-95 shadow-sm group"
             >
               <span className="text-sm font-medium">
                 {isLoading ? "กำลังบันทึก..." : "บันทึกการขาย"}

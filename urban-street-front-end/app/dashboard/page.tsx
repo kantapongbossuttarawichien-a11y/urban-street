@@ -63,7 +63,7 @@ export default function DashboardPage() {
       <header className="brand-header px-3 py-2.5 sm:px-5 sticky top-0 z-20 border-b border-stone-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="brand-title">รายงานยอดขาย</h1>
+            <h1 className="brand-title">รายงาน</h1>
           </div>
           <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-lg border border-stone-100">
              {TIME_PERIODS.map(({ id, label }) => (
@@ -95,19 +95,19 @@ export default function DashboardPage() {
         key={period}
         className="px-3 py-3 sm:px-5 sm:py-4 max-w-6xl mx-auto space-y-3"
       >
-        <div className="flex md:hidden overflow-x-auto gap-1.5 pb-1 -mx-3 px-3 no-scrollbar">
+        <div className="grid grid-cols-4 md:hidden gap-1 bg-[#EEE7DC] rounded-full p-1">
           {TIME_PERIODS.map(({ id, fullLabel }) => (
             <button
               key={id}
               onClick={() => setPeriod(id)}
               className={cn(
-                "px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wide transition-all whitespace-nowrap shadow-sm",
+                "px-1 min-h-10 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap",
                 period === id 
                  ? "bg-primary text-white" 
-                 : "bg-stone-50 text-stone-400 border border-stone-100"
+                 : "text-stone-500"
               )}
             >
-              {fullLabel}
+              {fullLabel === "7 วันล่าสุด" ? "7 วัน" : fullLabel}
             </button>
           ))}
         </div>

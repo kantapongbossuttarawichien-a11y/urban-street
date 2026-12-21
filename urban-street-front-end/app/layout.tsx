@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: "รินหลิวชา | POS & Analytics",
   description: "ขายสินค้า จัดการเมนู และดูรายงานยอดขายสำหรับร้านรินหลิวชา",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: "/brand/logo.svg", apple: "/icons/apple-touch-icon.png" },
   keywords: ["coffee", "pos", "sales tracker", "analytics", "urban street", "cafe"],
   authors: [{ name: "รินหลิวชา" }],
   appleWebApp: {
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F3E9" },
-    { media: "(prefers-color-scheme: dark)", color: "#F7F3E9" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F3EB" },
+    { media: "(prefers-color-scheme: dark)", color: "#F8F3EB" },
   ],
   width: "device-width",
   initialScale: 1,

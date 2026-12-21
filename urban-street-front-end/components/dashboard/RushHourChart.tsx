@@ -13,7 +13,7 @@ export function RushHourChart({ data, isLoading }: RushHourChartProps) {
   const maxCount = Math.max(...data.map(d => d.count), 1);
 
   return (
-    <div className="bg-white p-3 sm:p-4 rounded-xl border border-stone-200 relative overflow-hidden group h-full">
+    <div className="bg-[#FFFDF9] p-3 sm:p-4 rounded-xl border border-stone-200 relative overflow-hidden group h-full">
       <div className="flex justify-between items-end mb-3">
         <div>
           <h4 className="text-sm font-semibold text-foreground">ช่วงเวลาขายดี</h4>
@@ -47,7 +47,7 @@ export function RushHourChart({ data, isLoading }: RushHourChartProps) {
                      "w-full rounded-sm transition-all duration-500",
                      d.count === maxCount 
                        ? "bg-primary " 
-                       : "bg-[#B49A70] group-hover/bar:bg-primary/70"
+                       : "bg-[#829AB9] group-hover/bar:bg-primary/70"
                    )}
                 />
               </div>

@@ -1,70 +1,14 @@
 "use client";
-
-import React from "react";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react";
-
 interface MetricCardProps {
-  title: string;
-  value: string | number;
-  subtitle?: string;
-  icon: LucideIcon;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-  };
-  className?: string;
-  isLoading?: boolean;
+  title: string; value: string | number; subtitle?: string; icon: LucideIcon;
+  trend?: { value: number; isPositive: boolean }; className?: string; isLoading?: boolean;
 }
-
-export function MetricCard({
-  title,
-  value,
-  subtitle,
-  icon: Icon,
-  trend,
-  className,
-  isLoading
-}: MetricCardProps) {
-  return (
-    <div className={cn(
-      "relative overflow-hidden rounded-xl p-3 bg-white border border-stone-200 transition-all hover:shadow-md group",
-      className
-    )}>
-      <div className="flex justify-between items-start mb-2">
-        <div className={cn(
-          "p-1.5 rounded-md transition-colors",
-          title === "ยอดขายรวม" ? "bg-primary text-white" : "bg-surface text-foreground"
-        )}>
-          <Icon size={16} strokeWidth={1.7} className="sm:hidden" />
-          <Icon size={16} strokeWidth={1.7} className="hidden sm:block" />
-        </div>
-        {trend && !isLoading && (
-          <div className={cn(
-            "text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-widest",
-            trend.isPositive ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
-          )}>
-            {trend.isPositive ? "+" : "-"}{Math.abs(trend.value)}%
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-1">
-        <p className="text-xs font-medium text-stone-500">{title}</p>
-        {isLoading ? (
-          <div className="h-6 w-20 bg-stone-100 animate-pulse rounded-2xl" />
-        ) : (
-          <h3 className="text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-            {typeof value === 'number' ? value.toLocaleString() : value}
-          </h3>
-        )}
-        {subtitle && !isLoading && (
-          <p className="text-[11px] text-stone-500 mt-1">{subtitle}</p>
-        )}
-      </div>
-      
-      {/* Subtle hover effect */}
-      <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-    </div>
-  );
+export function MetricCard({title,value,subtitle,icon:Icon,trend,className,isLoading}:MetricCardProps) {
+  return <div className={cn("rounded-xl p-3 bg-[#FFFDF9] border border-stone-200",className)}>
+    <div className="flex justify-between items-center gap-1 mb-1"><p className="text-xs text-stone-500 font-medium">{title}</p><Icon size={15} strokeWidth={1.6} className="text-accent shrink-0" aria-hidden="true" /></div>
+    {isLoading ? <div className="h-6 w-20 bg-stone-100 animate-pulse rounded-md" /> : <h3 className="text-xl font-medium tabular-nums tracking-tight">{typeof value === "number" ? value.toLocaleString() : value}</h3>}
+    {trend && !isLoading ? <p className={cn("text-[11px]",trend.isPositive?"text-emerald-700":"text-red-700")}>{trend.isPositive?"+":"-"}{Math.abs(trend.value)}%</p> : subtitle && !isLoading ? <p className="text-[11px] text-stone-500 mt-0.5">{subtitle}</p> : null}
+  </div>;
 }

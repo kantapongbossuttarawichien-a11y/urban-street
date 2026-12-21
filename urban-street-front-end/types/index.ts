@@ -9,12 +9,22 @@ export interface MenuItem {
 }
 
 export interface SalesRecord {
+  /** Unique key in the app: the saleId, or "row-<n>" for rows saved before saleIds existed. */
   id: number | string;
   timestamp: string;
   items: string;
   total: number;
   status: "completed" | "voided";
+  /** Set on cups the app saved; GAS finds the row to void by it. */
+  saleId?: string;
+  /** Sheet row the sale was read from (GAS _rowNumber). */
+  rowNumber?: number;
 }
+
+/** How GAS finds the sales row to void: by saleId, or by row number checked against time and item. */
+export type SaleRowMatch =
+  | { saleId: string }
+  | { row: number; timestamp: string; items: string };
 
 export type Transaction = SalesRecord;
 export type Order = SalesRecord;

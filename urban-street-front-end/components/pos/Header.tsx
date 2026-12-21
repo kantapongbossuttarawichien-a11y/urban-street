@@ -17,7 +17,7 @@ export function Header({ dailyRevenue, isLoading, onNavigate }: HeaderProps) {
 
   return (
     <header className="brand-header px-3 py-2.5 sm:px-5 flex justify-between items-center sticky top-0 z-30">
-      <div>
+      <div className="flex items-center gap-2.5"><Image src="/brand/logo.svg" alt="" width={34} height={26} unoptimized /><div>
         <h1 className="brand-title">รินหลิวชา</h1>
         <div className="text-xs text-stone-500 flex items-center gap-1.5 mt-0.5 font-medium">
           <span>ยอดขายวันนี้:</span>
@@ -27,7 +27,7 @@ export function Header({ dailyRevenue, isLoading, onNavigate }: HeaderProps) {
             <span className="text-foreground">฿ {dailyRevenue.toLocaleString()}</span>
           )}
         </div>
-      </div>
+      </div></div>
       <div className="flex gap-1.5 items-center">
         {session?.user?.image && (
           <div className="relative w-8 h-8 rounded-full overflow-hidden border border-stone-100 shadow-sm">

@@ -25,7 +25,7 @@ export function InsightCard({
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-[#EFE8DA] p-3 sm:p-4 rounded-xl text-foreground shadow-sm relative overflow-hidden group border border-[#DED6C6]"
+      className="bg-[#EEE7DC] p-3 sm:p-4 rounded-xl text-foreground shadow-sm relative overflow-hidden group border border-[#DED6C6]"
     >
       {/* Decorative background element */}
       
@@ -33,31 +33,31 @@ export function InsightCard({
       <div className="relative z-10 flex flex-col h-full justify-between">
         <div>
           <div className="flex items-center gap-2 sm:gap-3 mb-3">
-            <div className="p-1.5 rounded-md bg-white/50 text-[#20334D] shadow-sm">
+            <div className="p-1.5 rounded-md bg-[#FFFDF9]/50 text-[#082D68] shadow-sm">
               <Zap size={15} fill="currentColor" className="sm:hidden" />
               <Zap size={15} fill="currentColor" className="hidden sm:block" />
             </div>
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-[0.2em] text-[#20334D]/80">{title}</span>
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-[0.2em] text-[#082D68]/80">{title}</span>
           </div>
 
           {isLoading ? (
             <div className="space-y-4">
-              <div className="h-8 sm:h-10 bg-white/30 animate-pulse rounded-xl sm:rounded-2xl w-40 sm:w-48" />
-              <div className="h-4 bg-white/30 animate-pulse rounded-xl w-full" />
+              <div className="h-8 sm:h-10 bg-[#FFFDF9]/30 animate-pulse rounded-xl sm:rounded-2xl w-40 sm:w-48" />
+              <div className="h-4 bg-[#FFFDF9]/30 animate-pulse rounded-xl w-full" />
             </div>
           ) : (
             <div className="space-y-2">
               <div>
-                <h3 className="text-lg font-semibold leading-snug mb-1 text-[#20334D]">
+                <h3 className="text-lg font-semibold leading-snug mb-1 text-[#082D68]">
                   {itemName}
                 </h3>
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <span className="text-base font-semibold text-[#20334D]">{metric}</span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-[#20334D]/60 uppercase tracking-wide sm:tracking-widest">{description}</span>
+                  <span className="text-base font-semibold text-[#082D68]">{metric}</span>
+                  <span className="text-[9px] sm:text-[10px] font-bold text-[#082D68]/60 uppercase tracking-wide sm:tracking-widest">{description}</span>
                 </div>
               </div>
               
-              <p className="text-xs text-[#20334D]/70 leading-relaxed font-medium max-w-full">
+              <p className="text-xs text-[#082D68]/70 leading-relaxed font-medium max-w-full">
                 รายการนี้มีอัตราการขายสูงสุดในช่วงเวลาที่เลือก ลองพิจารณาเตรียมวัตถุดิบเพิ่มสำหรับวันพรุ่งนี้
               </p>
             </div>

@@ -13,7 +13,7 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
   const maxCount = Math.max(...data.map(d => d.count), 1);
 
   return (
-    <div className="bg-white p-3 sm:p-4 rounded-xl border border-stone-200 relative overflow-hidden h-full">
+    <div className="bg-[#FFFDF9] p-3 sm:p-4 rounded-xl border border-stone-200 relative overflow-hidden h-full">
       <div className="flex justify-between items-start mb-3">
         <div>
           <h4 className="text-sm font-semibold text-foreground">เมนูขายดี</h4>
@@ -47,10 +47,10 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
                   transition={{ delay: i * 0.1, duration: 1, ease: [0.16, 1, 0.3, 1] }}
                   className={cn(
                     "absolute top-0 left-0 h-full rounded-full transition-all duration-300",
-                    i === 0 ? "bg-[#20334D]" :
-                    i === 1 ? "bg-[#60748C]" :
-                    i === 2 ? "bg-[#B49A70]" :
-                    i === 3 ? "bg-[#9D8C70]" :
+                    i === 0 ? "bg-[#082D68]" :
+                    i === 1 ? "bg-[#55769E]" :
+                    i === 2 ? "bg-[#829AB9]" :
+                    i === 3 ? "bg-[#A7B8CE]" :
                     "bg-stone-200"
                   )}
                 />
