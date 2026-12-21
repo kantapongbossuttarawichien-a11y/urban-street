@@ -35,6 +35,21 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Backend configuration
+
+Data lives in Google Sheets behind a Google Apps Script web app
+(`urban-street-document/document/gas-script.gs`). The browser only talks to
+`/api/proxy`, which requires a signed-in session and adds the GAS URL and token
+server-side. Set these environment variables (see `.env.example`):
+
+- `GAS_API_URL`: the Apps Script `/exec` URL. Server-only; do not use a `NEXT_PUBLIC_` name.
+- `GAS_API_TOKEN`: must equal the `API_TOKEN` Script Property in Apps Script.
+
+Add a `saleId` header to the `sales` sheet so retried cups are not written twice.
+Setup order and the API contract: `urban-street-document/document/endpoint.md`.
+
+Run the tests with `npm test`.
+
 ## PWA and mobile navigation
 
 The manifest installs Urban Street in standalone mode with generated 192/512px,
@@ -48,9 +63,10 @@ cart survives route changes in session storage and is cleared by sign-out.
 The service worker caches only public assets and a public offline fallback.
 Authenticated HTML, RSC responses, API calls and order mutations are never cached.
 Opening/reloading while offline displays the fallback; it does not bypass login
-or reopen the full POS offline. The existing in-page offline order queue remains
-unchanged. Reopen POS online to retry queued orders; background sync, conflict
-resolution and server-side idempotency are not added by this change.
+or reopen the full POS offline. Sales are queued in localStorage before they are
+sent, keep their time of sale, and carry a `saleId` the Apps Script uses to skip
+cups it already saved. Reopen POS online (or save the next order) to retry queued
+orders; there is no background sync.
 
 A waiting worker activates only after the user chooses Update; finish the current
 sale first. Increment the `urban-street-static-v1` cache suffix when changing
