@@ -1,4 +1,5 @@
-import { MenuItem, DailyStats, SalesRecord, GASResponse, PendingSaleLine } from "@/types";
+import { MenuItem, DailyStats, SalesRecord, GASResponse, PendingSaleLine, SaleRowMatch } from "@/types";
+import { normalizeSales, saleRowMatch } from "@/lib/sales";
 
 type SheetName = "menu" | "sales";
 
@@ -6,6 +7,8 @@ interface ProxyMutation {
   action: "add" | "update" | "delete";
   sheet: SheetName;
   id?: number | string;
+  /** Finds a sales row by saleId, or by row number checked against time and item. */
+  where?: SaleRowMatch;
   payload?: Record<string, unknown>;
 }
 
@@ -131,13 +134,12 @@ export const sheetyApi = {
       if (!data?.sales) return [];
 
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
-      return data.sales
+      return normalizeSales(data.sales as unknown as Record<string, unknown>[])
         .filter((s: SalesRecord) => {
           if (!s.timestamp) return false;
           const saleDate = new Date(s.timestamp).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
           return saleDate === today;
-        })
-        .sort((a: SalesRecord, b: SalesRecord) => String(b.id).localeCompare(String(a.id)));
+        });
     } catch (error) {
       console.error("sheetyApi.getTodaySales error:", error);
       return [];
@@ -152,7 +154,7 @@ export const sheetyApi = {
       const data = await this._get<SalesRecord>("sales");
       if (!data?.sales) return [];
 
-      return data.sales.sort((a: SalesRecord, b: SalesRecord) => String(b.id).localeCompare(String(a.id)));
+      return normalizeSales(data.sales as unknown as Record<string, unknown>[]);
     } catch (error) {
       console.error("sheetyApi.getAllSales error:", error);
       return [];
@@ -160,14 +162,17 @@ export const sheetyApi = {
   },
 
   /**
-   * Marks an order as voided.
+   * Marks a sale as voided.
    */
-  async voidOrder(id: number | string): Promise<unknown> {
+  async voidOrder(sale: SalesRecord): Promise<unknown> {
     try {
+      const where = saleRowMatch(sale);
+      if (!where) throw new Error("This sale cannot be located in the sheet");
+
       const payload: ProxyMutation = {
         action: "update",
         sheet: "sales",
-        id: id,
+        where,
         payload: { status: "voided" }
       };
 

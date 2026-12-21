@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { readSaleRowMatch } from "@/lib/sales";
 
 /**
  * Authenticated bridge to the Google Apps Script backend.
@@ -94,7 +95,8 @@ export async function POST(request: Request) {
   }
 
   if (!body || typeof body !== "object") return jsonError("Invalid request", 400);
-  const { action, sheet, id, payload } = body as Record<string, unknown>;
+  const { action, sheet, id, payload, where: rawWhere } = body as Record<string, unknown>;
+  const where = readSaleRowMatch(rawWhere);
 
   if (typeof action !== "string" || !ALLOWED_ACTIONS.has(action)) return jsonError("Unknown action", 400);
   if (typeof sheet !== "string" || !ALLOWED_SHEETS.has(sheet)) return jsonError("Unknown sheet", 400);
@@ -102,12 +104,13 @@ export async function POST(request: Request) {
   if (payload !== undefined && (payload === null || typeof payload !== "object" || Array.isArray(payload))) {
     return jsonError("Invalid payload", 400);
   }
+  if (where === null) return jsonError("Invalid where", 400);
 
   try {
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, sheet, id, payload, token: token || undefined }),
+      body: JSON.stringify({ action, sheet, id, where, payload, token: token || undefined }),
       redirect: "follow", // GAS answers through a redirect to googleusercontent.com
     });
     return await relay(response);

@@ -70,6 +70,59 @@ test('update and delete still find rows by id', () => {
   assert.equal(api.sheets.menu.data.length, 1);
 });
 
+// The live sales sheet has no id column: rows written by the app carry a saleId,
+// older rows only have their row number.
+const LIVE_SALES = [
+  ['timestamp', 'items', 'total', 'status', 'saleId'],
+  ['2026-05-16T15:00:00.000Z', 'Latte', 40, 'completed', ''],
+  ['2026-05-16T15:00:00.000Z', 'Mocha', 45, 'completed', ''],
+  ['2026-12-22T00:15:00.000Z', 'Latte', 60, 'completed', 'cup-1'],
+];
+
+function liveGas() {
+  return loadGasScript({ properties: { API_TOKEN: TOKEN }, sheets: { sales: LIVE_SALES } });
+}
+
+const voidSale = where => ({ action: 'update', sheet: 'sales', where, payload: { status: 'voided' }, token: TOKEN });
+const statuses = api => api.sheets.sales.data.slice(1).map(row => row[3]);
+
+test('a sale is voided by its saleId', () => {
+  const api = liveGas();
+  assert.deepEqual(api.post(voidSale({ saleId: 'cup-1' })), { success: true });
+  assert.deepEqual(statuses(api), ['completed', 'completed', 'voided']);
+  assert.match(api.post(voidSale({ saleId: 'nope' })).error, /saleId/);
+});
+
+test('an older sale without a saleId is voided by row number when time and item still match', () => {
+  const api = liveGas();
+  const mocha = api.get({ action: 'get', sheet: 'sales', token: TOKEN }).sales[1];
+  assert.deepEqual(
+    api.post(voidSale({ row: mocha._rowNumber, timestamp: mocha.timestamp, items: mocha.items })),
+    { success: true },
+  );
+  assert.deepEqual(statuses(api), ['completed', 'voided', 'completed']);
+});
+
+test('a row that moved is not voided by mistake', () => {
+  const api = liveGas();
+  // The app saw the Mocha at row 3, but the sheet now has the Latte there.
+  api.sheets.sales.data.splice(1, 1);
+  assert.match(api.post(voidSale({ row: 3, timestamp: '2026-05-16T15:00:00.000Z', items: 'Mocha' })).error, /รีเฟรช/);
+  assert.match(api.post(voidSale({ row: 99, timestamp: 'x', items: 'y' })).error, /รีเฟรช/);
+  assert.match(api.post(voidSale({ row: 1, timestamp: 'timestamp', items: 'items' })).error, /รีเฟรช/, 'header row is never a target');
+  assert.deepEqual(statuses(api), ['completed', 'completed']);
+});
+
+test('a timestamp stored as a date cell matches the ISO text the app received', () => {
+  const api = loadGasScript({
+    properties: { API_TOKEN: TOKEN },
+    sheets: { sales: [LIVE_SALES[0], [new Date('2026-05-16T15:00:00.000Z'), 'Latte', 40, 'completed', '']] },
+  });
+  const [latte] = api.get({ action: 'get', sheet: 'sales', token: TOKEN }).sales;
+  assert.equal(latte.timestamp, '2026-05-16T15:00:00.000Z');
+  assert.deepEqual(api.post(voidSale({ row: 2, timestamp: latte.timestamp, items: 'Latte' })), { success: true });
+});
+
 test('a malformed body is answered with an error, not an exception', () => {
   assert.equal(gas().postRaw('not json').error, 'Invalid JSON body');
 });

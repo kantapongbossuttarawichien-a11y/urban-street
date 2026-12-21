@@ -84,26 +84,12 @@ function doPost(e) {
   }
 
   if (data.action === "update") {
-    const targetId = String(data.id);
     const allData = sheet.getDataRange().getValues();
     const headers = allData[0];
 
-    // ค้นหา row โดยจับคู่ค่าในคอลัมน์ "id" แทนการใช้ตัวเลข row โดยตรง
-    const idColIndex = headers.indexOf("id");
-    let rowNumber = -1;
-
-    if (idColIndex >= 0) {
-      for (let i = 1; i < allData.length; i++) {
-        if (String(allData[i][idColIndex]) === targetId) {
-          rowNumber = i + 1; // +1 เพราะ array เริ่มที่ 0 แต่ Sheets เริ่มที่ 1
-          break;
-        }
-      }
-    }
-
-    if (rowNumber === -1) {
-      return JSONResponse({ error: "ไม่พบรายการที่มี id: " + targetId });
-    }
+    const target = findRowToUpdate_(allData, data);
+    if (target.error) return JSONResponse({ error: target.error });
+    const rowNumber = target.row;
 
     for (let key in data.payload) {
       if (key === "_rowNumber") continue; // ข้ามฟิลด์ internal
@@ -137,6 +123,47 @@ function doPost(e) {
   }
 
   return JSONResponse({ error: "Unknown action: " + data.action });
+}
+
+// หาแถวที่จะแก้ไข (คืนเลขแถวของ Sheets ซึ่งเริ่มที่ 1 หรือ error)
+// - where.saleId: แถวที่มี saleId นี้ (ยอดขายที่แอปบันทึก)
+// - where.row + where.timestamp + where.items: แถวเลขนั้น เฉพาะเมื่อเวลาขายและรายการยังตรงกับที่แอปเห็น
+//   (ยอดขายเก่าที่บันทึกก่อนมีคอลัมน์ saleId) ถ้าแถวเลื่อนไปแล้วจะไม่แก้แถวผิด
+// - id: แถวที่คอลัมน์ "id" ตรงกัน (เมนู)
+function findRowToUpdate_(allData, data) {
+  const headers = allData[0];
+  const where = data.where || {};
+
+  if (where.saleId) {
+    const saleIdCol = headers.indexOf("saleId");
+    for (let i = 1; saleIdCol >= 0 && i < allData.length; i++) {
+      if (String(allData[i][saleIdCol]) === String(where.saleId)) return { row: i + 1 };
+    }
+    return { error: "ไม่พบรายการที่มี saleId: " + where.saleId };
+  }
+
+  if (where.row !== undefined) {
+    const row = Number(where.row);
+    const values = Number.isInteger(row) && row >= 2 && row <= allData.length ? allData[row - 1] : null;
+    const matches = values && ["timestamp", "items"].every(field => {
+      const col = headers.indexOf(field);
+      return col >= 0 && cellText_(values[col]) === String(where[field]);
+    });
+    if (!matches) return { error: "รายการนี้เปลี่ยนไปแล้ว กรุณารีเฟรชแล้วลองใหม่" };
+    return { row: row };
+  }
+
+  const targetId = String(data.id);
+  const idCol = headers.indexOf("id");
+  for (let i = 1; idCol >= 0 && i < allData.length; i++) {
+    if (String(allData[i][idCol]) === targetId) return { row: i + 1 };
+  }
+  return { error: "ไม่พบรายการที่มี id: " + targetId };
+}
+
+// ค่าในเซลล์เป็นข้อความแบบเดียวกับที่ doGet ส่งให้แอป (วันที่ออกมาเป็น ISO เหมือน JSON.stringify)
+function cellText_(value) {
+  return Object.prototype.toString.call(value) === "[object Date]" ? value.toISOString() : String(value);
 }
 
 function columnHasValue_(sheet, column, value) {

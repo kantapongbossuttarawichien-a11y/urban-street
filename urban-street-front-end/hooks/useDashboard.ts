@@ -26,10 +26,12 @@ export function useDashboard() {
   }, [activeTab, refreshSales]);
 
   const handleVoid = async (id: number | string) => {
+    const sale = sales.find((record) => String(record.id) === String(id));
+    if (!sale) return;
     if (!confirm("Are you sure you want to void this transaction?")) return;
 
     try {
-      await sheetyApi.voidOrder(id);
+      await sheetyApi.voidOrder(sale);
       invalidateDailyStats();
       await fetchSales();
     } catch (error) {
