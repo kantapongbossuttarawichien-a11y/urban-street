@@ -13,10 +13,10 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
   const maxCount = Math.max(...data.map(d => d.count), 1);
 
   return (
-    <div className="bg-white p-5 sm:p-10 rounded-3xl sm:rounded-[3rem] border border-stone-100 shadow-sm relative overflow-hidden h-full">
+    <div className="bg-white p-5 sm:p-6 rounded-2xl sm:rounded-2xl border border-stone-100 shadow-sm relative overflow-hidden h-full">
       <div className="flex justify-between items-start mb-5 sm:mb-8">
         <div>
-          <h4 className="text-sm font-black uppercase tracking-[0.1em] text-black">เมนูขายดี</h4>
+          <h4 className="text-sm font-bold uppercase tracking-[0.1em] text-foreground">เมนูขายดี</h4>
           <p className="text-[9px] sm:text-[10px] font-bold text-stone-300 uppercase tracking-tighter mt-1">5 อันดับที่ลูกค้าเลือกมากที่สุด</p>
         </div>
       </div>
@@ -33,10 +33,10 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
           data.slice(0, 5).map((item, i) => (
             <div key={item.name} className="space-y-2 group/row">
               <div className="flex justify-between items-center px-1">
-                <span className="text-[10px] font-black text-black uppercase tracking-tight truncate max-w-[70%]">
+                <span className="text-[10px] font-bold text-foreground uppercase tracking-tight truncate max-w-[70%]">
                   {item.name}
                 </span>
-                <span className="text-[10px] font-black text-stone-400 tabular-nums uppercase">
+                <span className="text-[10px] font-bold text-stone-400 tabular-nums uppercase">
                   {item.count} แก้ว
                 </span>
               </div>
@@ -47,10 +47,10 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
                   transition={{ delay: i * 0.1, duration: 1, ease: [0.16, 1, 0.3, 1] }}
                   className={cn(
                     "absolute top-0 left-0 h-full rounded-full transition-all duration-300",
-                    i === 0 ? "bg-[#b08d7d]" :
-                    i === 1 ? "bg-[#fdf2d8]" :
-                    i === 2 ? "bg-[#fff9c4]" :
-                    i === 3 ? "bg-[#fce4ec]" :
+                    i === 0 ? "bg-[#20334D]" :
+                    i === 1 ? "bg-[#60748C]" :
+                    i === 2 ? "bg-[#B49A70]" :
+                    i === 3 ? "bg-[#9D8C70]" :
                     "bg-stone-200"
                   )}
                 />

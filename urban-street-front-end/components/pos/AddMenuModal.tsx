@@ -83,20 +83,20 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
         <motion.div 
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="bg-white w-full max-w-md max-h-full overflow-y-auto rounded-3xl sm:rounded-[3rem] p-5 sm:p-8 shadow-2xl relative z-10"
+          className="bg-white w-full max-w-md max-h-full overflow-y-auto rounded-2xl sm:rounded-2xl p-5 sm:p-8 shadow-lg relative z-10"
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-menu-title"
         >
             <div className="flex justify-between items-center mb-5 sm:mb-8">
               <div>
-                <h2 id="add-menu-title" className="text-2xl sm:text-3xl font-black tracking-tight">เพิ่มเมนูใหม่</h2>
+                <h2 id="add-menu-title" className="text-2xl sm:text-3xl font-bold tracking-tight">เพิ่มเมนูใหม่</h2>
                 <p className="text-[10px] font-bold text-stone-400 uppercase tracking-[0.2em] mt-1">Create new item</p>
               </div>
               <button 
                 onClick={onClose}
                 aria-label="Close modal"
-                className="p-2.5 sm:p-3 bg-stone-50 rounded-xl sm:rounded-2xl hover:bg-stone-100 transition-colors text-stone-400 hover:text-black"
+                className="p-2.5 sm:p-3 bg-stone-50 rounded-xl sm:rounded-2xl hover:bg-stone-100 transition-colors text-stone-400 hover:text-foreground"
               >
                 <X size={24} />
               </button>
@@ -107,7 +107,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
               <div className="space-y-2">
                 <label 
                   htmlFor="menu-name"
-                  className="text-[10px] font-black text-black uppercase tracking-[0.2em] ml-1 flex items-center gap-2"
+                  className="text-[10px] font-bold text-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2"
                 >
                   <Coffee size={14} strokeWidth={2.5} />
                   ชื่อรายการ
@@ -123,7 +123,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                     required
                     autoFocus
                   />
-                  <Coffee className="absolute left-5 top-1/2 -translate-y-1/2 text-stone-300 group-focus-within:text-black transition-colors" size={20} />
+                  <Coffee className="absolute left-5 top-1/2 -translate-y-1/2 text-stone-300 group-focus-within:text-foreground transition-colors" size={20} />
                 </div>
               </div>
 
@@ -131,7 +131,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
               <div className="space-y-2">
                 <label 
                   htmlFor="menu-price"
-                  className="text-[10px] font-black text-black uppercase tracking-[0.2em] ml-1 flex items-center gap-2"
+                  className="text-[10px] font-bold text-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2"
                 >
                   <Tag size={14} strokeWidth={2.5} />
                   ราคาจำหน่าย
@@ -146,13 +146,13 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                     className="w-full bg-stone-50 border-2 border-transparent rounded-xl sm:rounded-2xl p-4 sm:p-5 pl-12 sm:pl-14 text-sm font-bold outline-none focus:bg-white focus:border-black transition-all group-hover:bg-stone-100/50"
                     required
                   />
-                  <span className="absolute left-5 top-1/2 -translate-y-1/2 text-stone-300 font-black text-xl group-focus-within:text-black transition-colors">฿</span>
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 text-stone-300 font-bold text-xl group-focus-within:text-foreground transition-colors">฿</span>
                 </div>
               </div>
 
               {/* Color Selection */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-black uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                <label className="text-[10px] font-bold text-foreground uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
                   <Palette size={14} strokeWidth={2.5} />
                   เลือกธีมสี
                 </label>
@@ -172,7 +172,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                       title={option.name}
                     >
                       {newColor === option.value && (
-                        <Check size={20} strokeWidth={3} className={option.value.includes('text-white') ? 'text-white' : 'text-black'} />
+                        <Check size={20} strokeWidth={3} className={option.value.includes('text-white') ? 'text-white' : 'text-foreground'} />
                       )}
                     </button>
                   ))}
@@ -183,14 +183,14 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                 <button 
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-4 sm:py-5 font-black text-[10px] sm:text-[11px] uppercase tracking-wide sm:tracking-widest text-stone-400 hover:text-black transition-colors"
+                  className="flex-1 py-4 sm:py-5 font-bold text-[10px] sm:text-[11px] uppercase tracking-wide sm:tracking-widest text-stone-400 hover:text-foreground transition-colors"
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit"
                   disabled={isLoading}
-                  className="flex-[2] bg-black text-white py-4 sm:py-5 rounded-xl sm:rounded-2xl font-black text-[10px] sm:text-[11px] uppercase tracking-wide sm:tracking-widest flex items-center justify-center gap-2 sm:gap-3 active:scale-95 transition-all disabled:opacity-50 shadow-xl shadow-black/10 hover:bg-stone-900"
+                  className="flex-[2] bg-primary text-white py-4 sm:py-5 rounded-xl sm:rounded-2xl font-bold text-[10px] sm:text-[11px] uppercase tracking-wide sm:tracking-widest flex items-center justify-center gap-2 sm:gap-3 active:scale-95 transition-all disabled:opacity-50 shadow-xl shadow-black/10 hover:bg-primary/90"
                 >
                   {isLoading ? (
                     <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />

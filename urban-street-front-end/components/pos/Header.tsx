@@ -16,17 +16,15 @@ export function Header({ dailyRevenue, isLoading, onNavigate }: HeaderProps) {
   const { data: session } = useSession();
 
   return (
-    <header className="p-4 sm:p-6 border-b border-stone-50 flex justify-between items-center bg-white sticky top-0 z-30">
+    <header className="brand-header p-4 sm:px-8 sm:py-5 flex justify-between items-center sticky top-0 z-30">
       <div>
-        <h1 className="text-xl sm:text-2xl font-black tracking-tighter text-black uppercase leading-none">
-          Urban <span className="text-stone-400 font-medium">Street</span>
-        </h1>
-        <div className="text-[10px] sm:text-[11px] text-stone-400 flex items-center gap-1.5 sm:gap-2 mt-1 font-bold uppercase tracking-wide sm:tracking-widest">
+        <p className="brand-kicker">FLORAL TEA / POS</p><h1 className="brand-title">รินหลิวชา</h1>
+        <div className="text-xs sm:text-sm text-stone-400 flex items-center gap-1.5 sm:gap-2 mt-1 font-bold uppercase tracking-wide sm:tracking-widest">
           <span>ยอดขายวันนี้:</span>
           {isLoading ? (
             <div className="h-4 w-16 bg-stone-100 rounded-md animate-pulse" />
           ) : (
-            <span className="text-black">฿ {dailyRevenue.toLocaleString()}</span>
+            <span className="text-foreground">฿ {dailyRevenue.toLocaleString()}</span>
           )}
         </div>
       </div>
@@ -45,7 +43,7 @@ export function Header({ dailyRevenue, isLoading, onNavigate }: HeaderProps) {
           <button
             type="button"
             onClick={() => onNavigate("dashboard")}
-            className="hidden md:block p-2.5 rounded-2xl hover:bg-stone-50 transition-colors text-stone-600 hover:text-black"
+            className="hidden md:block p-2.5 rounded-2xl hover:bg-stone-50 transition-colors text-stone-600 hover:text-foreground"
             aria-label="View Analytics Dashboard"
             title="Dashboard"
           >
@@ -54,7 +52,7 @@ export function Header({ dailyRevenue, isLoading, onNavigate }: HeaderProps) {
           <button
             type="button"
             onClick={() => onNavigate("menu")}
-            className="hidden md:block p-2.5 rounded-2xl hover:bg-stone-50 transition-colors text-stone-600 hover:text-black"
+            className="hidden md:block p-2.5 rounded-2xl hover:bg-stone-50 transition-colors text-stone-600 hover:text-foreground"
             aria-label="Manage Menu Items"
             title="Manage Menu"
           >

@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #000000;
-  --primary: #efff00;
-  --surface: #f4f4f4;
+  --background: #F7F3E9;
+  --foreground: #20334D;
+  --primary: #20334D;
+  --surface: #EFE8DA;
+  --accent: #B49A70;
 }
 
 @theme inline {
@@ -12,6 +13,7 @@
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-surface: var(--surface);
+  --color-accent: var(--accent);
   --font-sans: var(--font-noto-sans-thai), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -39,7 +41,7 @@ html {
 /* Custom Utilities */
 @layer utilities {
   .btn-primary {
-    @apply bg-primary text-black font-bold py-4 px-6 rounded-2xl shadow-lg active:scale-95 transition-all;
+    @apply bg-primary text-white font-bold py-4 px-6 rounded-2xl shadow-lg active:scale-95 transition-all;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -72,14 +74,14 @@ main > header { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
 body:has(.app-navigation) { padding-bottom: var(--app-nav-height); }
 .modal-open { overflow: hidden; overscroll-behavior: none; }
 .app-modal-layer { position: fixed; inset: 0; z-index: 1000; min-height: 100dvh; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgb(28 25 23 / 0.6); backdrop-filter: blur(4px); }
-.app-navigation { position: fixed; bottom: 0; left: 0; right: 0; z-index: 35; display: flex; justify-content: center; gap: 6px; padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: rgb(255 255 255 / 96%); border-top: 1px solid #e7e5e4; backdrop-filter: blur(16px); }
+.app-navigation { position: fixed; bottom: 0; left: 0; right: 0; z-index: 35; display: flex; justify-content: center; gap: 6px; padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: rgb(255 253 248 / 98%); border-top: 1px solid #DED6C6; backdrop-filter: blur(16px); }
 .app-tab { min-height: 56px; max-width: 180px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #57534e; font-size: 12px; font-weight: 500; border-radius: 16px; text-decoration: none; }
 .app-tab-icon { padding: 3px 16px; border-radius: 12px; }
-.app-tab[aria-pressed="true"] { color: #171717; font-weight: 700; }
-.app-tab[aria-pressed="true"] .app-tab-icon { background: #e4ff00; }
+.app-tab[aria-pressed="true"] { color: #20334D; font-weight: 700; }
+.app-tab[aria-pressed="true"] .app-tab-icon { background: #20334D; color: #fff; }
 .app-tab:active { background: #f5f5f4; }
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible { outline: 3px solid #78716c; outline-offset: 3px; }
+button:focus-visible, a:focus-visible { outline: 3px solid #B49A70; outline-offset: 3px; }
 .checkout-sheet { bottom: var(--app-nav-height); }
 .pwa-status { padding: 12px 20px; background: #fef3c7; color: #78350f; font-size: 14px; }
 .pwa-status button { margin-left: 12px; text-decoration: underline; font-weight: 700; }
@@ -120,3 +122,20 @@ button:focus-visible, a:focus-visible { outline: 3px solid #78716c; outline-offs
   width: 0;
   height: 0;
 }
+
+@theme {
+  --color-stone-50: #F7F3E9;
+  --color-stone-100: #EAE3D6;
+  --color-stone-200: #DED6C6;
+  --color-stone-300: #8A8174;
+  --color-stone-400: #70695F;
+  --color-stone-500: #615B52;
+}
+.brand-kicker { font-size: 10px; font-weight: 500; letter-spacing: .18em; color: #70695F; }
+.brand-title { font-size: clamp(1.4rem, 3vw, 1.85rem); font-weight: 700; line-height: 1.4; color: var(--foreground); }
+.brand-header { background: #fffdf8; border-bottom: 1px solid #DED6C6; }
+.pos-card { min-height: 132px; background: #fffdf8; border: 1px solid #DED6C6; border-radius: 16px; }
+.pos-card:hover { border-color: #B49A70; }
+.checkout-sheet { border-top: 1px solid #DED6C6; }
+.app-modal-layer { background: rgb(32 51 77 / 55%); }
+@media (min-width: 768px) { .pos-card { min-height: 164px; } }

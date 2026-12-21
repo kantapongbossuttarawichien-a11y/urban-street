@@ -12,16 +12,16 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "Urban Street | Coffee POS & Analytics",
-  description: "ขายสินค้า จัดการเมนู และดูรายงานยอดขายสำหรับร้าน Urban Street",
+  title: "รินหลิวชา | POS & Analytics",
+  description: "ขายสินค้า จัดการเมนู และดูรายงานยอดขายสำหรับร้านรินหลิวชา",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
   keywords: ["coffee", "pos", "sales tracker", "analytics", "urban street", "cafe"],
-  authors: [{ name: "Urban Street Team" }],
+  authors: [{ name: "รินหลิวชา" }],
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Urban Street",
+    title: "รินหลิวชา",
   },
   formatDetection: {
     telephone: false,
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F3E9" },
+    { media: "(prefers-color-scheme: dark)", color: "#F7F3E9" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -50,7 +50,7 @@ export default function RootLayout({
       lang="th"
       className={`${notoSansThai.variable} h-full antialiased font-sans selection:bg-stone-200`}
     >
-      <body className="min-h-full flex flex-col bg-white">
+      <body className="min-h-full flex flex-col bg-background">
         <Providers><PWAProvider /><NativeAppShell>{children}</NativeAppShell></Providers>
       </body>
     </html>

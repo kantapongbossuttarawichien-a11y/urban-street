@@ -25,7 +25,7 @@ export function InsightCard({
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-[#fdf2d8] p-5 sm:p-10 rounded-3xl sm:rounded-[3rem] text-black shadow-sm relative overflow-hidden group border border-[#f5e7c1]"
+      className="bg-[#EFE8DA] p-5 sm:p-6 rounded-2xl sm:rounded-2xl text-foreground shadow-sm relative overflow-hidden group border border-[#DED6C6]"
     >
       {/* Decorative background element */}
       <div className="absolute top-0 right-0 p-5 sm:p-10 opacity-10 group-hover:scale-110 transition-transform">
@@ -36,11 +36,11 @@ export function InsightCard({
       <div className="relative z-10 flex flex-col h-full justify-between">
         <div>
           <div className="flex items-center gap-2 sm:gap-3 mb-5 sm:mb-8">
-            <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/50 text-[#856404] shadow-sm">
+            <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/50 text-[#20334D] shadow-sm">
               <Zap size={18} fill="currentColor" className="sm:hidden" />
               <Zap size={20} fill="currentColor" className="hidden sm:block" />
             </div>
-            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wide sm:tracking-[0.2em] text-[#856404]/80">{title}</span>
+            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-[0.2em] text-[#20334D]/80">{title}</span>
           </div>
 
           {isLoading ? (
@@ -51,16 +51,16 @@ export function InsightCard({
           ) : (
             <div className="space-y-4 sm:space-y-5">
               <div>
-                <h3 className="text-2xl sm:text-4xl font-black tracking-tighter leading-none mb-2 sm:mb-3 text-[#5d4037]">
+                <h3 className="text-2xl sm:text-4xl font-bold tracking-tighter leading-none mb-2 sm:mb-3 text-[#20334D]">
                   {itemName}
                 </h3>
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <span className="text-xl sm:text-2xl font-black text-[#856404]">{metric}</span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-[#856404]/60 uppercase tracking-wide sm:tracking-widest">{description}</span>
+                  <span className="text-xl sm:text-2xl font-bold text-[#20334D]">{metric}</span>
+                  <span className="text-[9px] sm:text-[10px] font-bold text-[#20334D]/60 uppercase tracking-wide sm:tracking-widest">{description}</span>
                 </div>
               </div>
               
-              <p className="text-xs text-[#856404]/70 leading-relaxed font-medium max-w-[90%]">
+              <p className="text-xs text-[#20334D]/70 leading-relaxed font-medium max-w-[90%]">
                 รายการนี้มีอัตราการขายสูงสุดในช่วงเวลาที่เลือก ลองพิจารณาเตรียมวัตถุดิบเพิ่มสำหรับวันพรุ่งนี้
               </p>
             </div>

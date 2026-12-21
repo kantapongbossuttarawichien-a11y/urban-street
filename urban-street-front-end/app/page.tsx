@@ -99,7 +99,8 @@ export default function POSPage() {
     <main className="flex flex-col min-h-screen bg-background text-foreground font-sans selection:bg-stone-200">
       <Header dailyRevenue={dailyRevenue} isLoading={isLoading} onNavigate={selectTab} />
 
-      <section className="flex-1 p-4 pb-56 sm:p-6 sm:pb-64">
+      <section className="flex-1 w-full max-w-7xl mx-auto p-4 pb-56 sm:p-8 sm:pb-64">
+        <div className="flex justify-between items-end gap-3 mb-5"><div><p className="brand-kicker">01 / POINT OF SALE</p><h2 className="brand-title mt-1">เลือกเครื่องดื่ม</h2><p className="text-sm text-stone-500 mt-1">แตะเมนูเพื่อเพิ่มลงในออเดอร์</p></div><span className="text-xs text-stone-500 shrink-0">{menus.filter(item => item.isActive !== false).length} เมนู</span></div>
         {pendingSyncCount > 0 && (
           <div className="mb-4 sm:mb-6 bg-amber-50 border border-amber-200 p-3 sm:p-4 rounded-2xl flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-500">
             <div className="flex items-center gap-2 sm:gap-3">
@@ -120,9 +121,9 @@ export default function POSPage() {
         )}
 
         {isLoading && menus.length === 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-40 sm:h-48 rounded-3xl sm:rounded-[3rem] bg-white border border-stone-100 p-4 sm:p-6 animate-pulse flex flex-col justify-between">
+              <div key={i} className="h-[132px] md:h-[164px] rounded-2xl sm:rounded-2xl bg-white border border-stone-100 p-4 sm:p-6 animate-pulse flex flex-col justify-between">
                 <div className="flex justify-between items-start">
                   <div className="w-14 h-14 rounded-2xl bg-stone-50" />
                   <div className="w-16 h-8 rounded-xl bg-stone-50" />
@@ -144,7 +145,7 @@ export default function POSPage() {
               items={menus.map(m => m.id)}
               strategy={rectSortingStrategy}
             >
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
                 {menus
                   .filter(item => item.isActive !== false)
                   .map((item) => (
@@ -155,11 +156,11 @@ export default function POSPage() {
                 <button 
                   onClick={() => setShowAddModal(true)}
                   aria-label="Add new menu item"
-                  className="flex flex-col items-center justify-center p-4 sm:p-5 rounded-3xl sm:rounded-[2rem] h-40 sm:h-48 border-2 border-dashed border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-500 hover:bg-stone-50 active:scale-95 transition-all duration-200 group"
+                  className="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl sm:rounded-2xl h-[132px] md:h-[164px] border-2 border-dashed border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-500 hover:bg-stone-50 active:scale-95 transition-all duration-200 group"
                 >
                   <Plus size={30} strokeWidth={1.5} className="sm:hidden group-hover:scale-110 transition-transform" />
                   <Plus size={40} strokeWidth={1.5} className="hidden sm:block group-hover:scale-110 transition-transform" />
-                  <span className="text-xs sm:text-sm font-bold mt-2 uppercase tracking-wide sm:tracking-widest">Add Menu</span>
+                  <span className="text-xs sm:text-sm font-bold mt-2 uppercase tracking-wide sm:tracking-widest">เพิ่มเมนู</span>
                 </button>
               </div>
             </SortableContext>

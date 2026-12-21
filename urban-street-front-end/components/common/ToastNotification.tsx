@@ -26,14 +26,14 @@ export function ToastNotification({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           className={cn(
-            "fixed top-4 sm:top-10 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-md bg-black text-white px-5 sm:px-14 py-4 sm:py-5 rounded-2xl sm:rounded-[3rem] shadow-2xl flex items-center gap-3 sm:gap-5 border justify-center",
+            "fixed top-4 sm:top-10 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-md bg-primary text-white px-5 sm:px-14 py-4 sm:py-5 rounded-2xl sm:rounded-2xl shadow-lg flex items-center gap-3 sm:gap-5 border justify-center",
             type === "success" ? "border-stone-800" : "border-red-900/50"
           )}
         >
           <div
             className={cn(
               "w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0",
-              type === "success" ? "bg-[#e4ff00] text-black" : "bg-red-500 text-white"
+              type === "success" ? "bg-[#E7DCC6] text-foreground" : "bg-red-500 text-white"
             )}
             >
             {type === "success" ? (
@@ -49,11 +49,11 @@ export function ToastNotification({
             )}
           </div>
           <div>
-              <p className="font-black uppercase tracking-tight text-sm">
+              <p className="font-bold uppercase tracking-tight text-sm">
               {type === "success" ? title : title || "เกิดข้อผิดพลาด!"}
             </p>
             {subtitle && (
-              <p className="text-[9px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-wide sm:tracking-widest mt-0.5">
+              <p className="text-[9px] sm:text-[10px] font-bold text-white/80 uppercase tracking-wide sm:tracking-widest mt-0.5">
                 {subtitle}
               </p>
             )}

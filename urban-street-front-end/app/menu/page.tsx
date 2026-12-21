@@ -136,15 +136,15 @@ export default function MenuManagementPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8F9FA] pb-20">
+    <main className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <header className="p-4 sm:p-6 bg-white border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
+      <header className="brand-header p-4 sm:p-6 border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
         <div>
-          <h1 className="text-lg sm:text-xl font-black tracking-tight">จัดการเมนู</h1>
+          <p className="brand-kicker">03 / MENU MANAGEMENT</p><h1 className="brand-title">จัดการเมนู</h1><p className="text-xs text-stone-500">รินหลิวชา</p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="bg-black text-white px-3.5 sm:px-5 py-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 active:scale-95 transition-transform"
+          className="bg-primary text-white px-3.5 sm:px-5 py-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 active:scale-95 transition-transform"
         >
           <Plus size={16} className="sm:hidden" />
           <Plus size={18} className="hidden sm:block" />
@@ -152,11 +152,12 @@ export default function MenuManagementPage() {
         </button>
       </header>
 
-      <div className="p-4 sm:p-6 max-w-2xl mx-auto space-y-3 sm:space-y-4">
+      <div className="p-4 sm:p-8 max-w-4xl mx-auto space-y-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="bg-white border border-stone-200 rounded-xl p-3 sm:p-5"><p className="text-xs text-stone-500">{label}</p><p className="text-xl sm:text-2xl font-bold mt-1 tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
           <div className="grid gap-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="bg-white p-4 sm:p-5 rounded-3xl sm:rounded-[2rem] border border-stone-100 flex items-center justify-between animate-pulse">
+              <div key={i} className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-2xl border border-stone-100 flex items-center justify-between animate-pulse">
                 <div className="flex items-center gap-3 sm:gap-4 flex-1">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-stone-100 shrink-0" />
                   <div className="space-y-2 flex-1">
@@ -174,7 +175,7 @@ export default function MenuManagementPage() {
         ) : (
           <>
             <div className="flex items-center justify-between ml-1">
-              <p className="text-xs font-black text-stone-400 uppercase tracking-widest">
+              <p className="text-xs font-bold text-stone-400 uppercase tracking-widest">
                 รายการเมนูทั้งหมด ({menus.length})
               </p>
             </div>
@@ -188,7 +189,8 @@ export default function MenuManagementPage() {
                 items={menus.map(m => m.id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="grid gap-3">
+                <div className="grid gap-2">
+                  {menus.length === 0 && <p className="text-sm text-stone-500 text-center p-8 border border-dashed border-stone-200 rounded-xl">ยังไม่มีเมนู เพิ่มเมนูเพื่อเริ่มขาย</p>}
                   {menus.map((item) => (
                     <SortableMenuListItem
                       key={item.id}
@@ -263,7 +265,7 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-white p-4 sm:p-5 rounded-3xl sm:rounded-[2rem] border border-stone-100 shadow-sm flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-2xl ring-2 ring-black/5 z-50' : ''}`}
+      className={`bg-white p-4 sm:p-5 rounded-2xl sm:rounded-2xl border border-stone-100 shadow-sm flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-lg ring-2 ring-black/5 z-50' : ''}`}
     >
       <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
         <div {...attributes} {...listeners} className="flex items-center gap-2 sm:gap-4 cursor-grab active:cursor-grabbing flex-1 touch-none min-w-0">
@@ -275,8 +277,8 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
             <div className="w-2 h-2 rounded-full bg-white/50" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-black text-base sm:text-lg leading-tight truncate">{item.name}</h3>
-            <p className="text-stone-400 font-bold text-xs sm:text-sm">฿ {item.price}</p>
+            <h3 className="font-bold text-base sm:text-lg leading-tight truncate">{item.name}</h3>
+            <p className="text-stone-500 font-medium text-xs sm:text-sm">฿ {item.price} · {item.isActive !== false ? "เปิดขาย" : "ปิดขาย"}</p>
           </div>
         </div>
       </div>
@@ -284,6 +286,7 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
       <div className="flex items-center gap-1.5 sm:gap-2 relative z-10">
         <button
           onClick={() => onToggle(item)}
+          aria-label={`${item.isActive ? "ปิดขาย" : "เปิดขาย"} ${item.name}`}
           className={`p-2.5 sm:p-3 rounded-xl sm:rounded-2xl transition-colors ${item.isActive ? 'bg-green-50 text-green-600' : 'bg-stone-100 text-stone-400'}`}
         >
           <Power size={18} className="sm:hidden" />
@@ -291,6 +294,7 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
         </button>
         <button
           onClick={() => onDelete(item.id)}
+          aria-label={`ลบ ${item.name}`}
           className="p-2.5 sm:p-3 bg-stone-50 text-stone-400 rounded-xl sm:rounded-2xl hover:bg-red-50 hover:text-red-600 transition-colors"
         >
           <Trash2 size={18} className="sm:hidden" />
