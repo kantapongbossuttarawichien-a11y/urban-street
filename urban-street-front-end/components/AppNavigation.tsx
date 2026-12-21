@@ -27,7 +27,7 @@ export function AppNavigation({ activeTab, onTabChange }: AppNavigationProps) {
           className="app-tab"
           onClick={() => onTabChange(id)}
         >
-          <span className="app-tab-icon"><Icon size={23} strokeWidth={activeTab === id ? 2.3 : 1.7} /></span>
+          <span className="app-tab-icon"><Icon size={19} strokeWidth={activeTab === id ? 2 : 1.7} /></span>
           <span>{label}</span>
         </button>
       ))}

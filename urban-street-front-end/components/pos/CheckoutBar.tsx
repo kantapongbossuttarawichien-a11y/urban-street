@@ -49,32 +49,26 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
         transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
         style={{ willChange: "transform" }}
         className={cn(
-          "checkout-sheet fixed left-0 right-0 bg-white shadow-[0_-8px_30px_rgb(0,0,0,0.10)] z-50 rounded-t-2xl flex flex-col overflow-hidden",
+          "checkout-sheet fixed left-0 right-0 bg-white shadow-[0_-2px_12px_rgb(0,0,0,0.04)] z-50 rounded-t-xl flex flex-col overflow-hidden",
           isExpanded ? "h-[65dvh]" : "h-auto"
         )}
       >
         {/* Pull Handle / Toggle Header */}
-        <div
+        <button type="button" aria-expanded={isExpanded} aria-label={isExpanded ? 'ย่อรายการ' : 'ดูรายการ'}
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex flex-col items-center py-2 cursor-pointer group"
+          className="flex items-center justify-center gap-1.5 min-h-8 cursor-pointer group text-xs text-stone-500"
         >
-          <div className="w-12 h-1.5 bg-stone-100 rounded-full group-hover:bg-stone-200 transition-colors mb-2" />
-          {!isExpanded && (
-            <div className="flex items-center gap-1 text-[10px] font-bold text-stone-500 uppercase tracking-[0.2em]">
-              <ChevronUp size={12} />
-              ดูรายการ
-              <ChevronUp size={12} />
-            </div>
-          )}
-        </div>
+          <ChevronUp size={14} className={isExpanded ? 'rotate-180' : ''} />
+          {isExpanded ? 'ย่อรายการ' : 'ดูรายการ'}
+        </button>
 
-        <div className="px-4 sm:px-5 pb-3 sm:pb-4 flex flex-col h-full">
+        <div className="px-3 sm:px-5 pb-2 flex flex-col min-h-0 flex-1">
           {/* Main Info Bar */}
-          <div className="flex gap-2 sm:gap-3 items-center mb-3">
+          <div className="flex gap-2 items-center mb-1">
             <div className="flex-1">
-              <p className="text-[9px] sm:text-[10px] text-stone-400 font-bold uppercase tracking-wide sm:tracking-widest mb-1">ยอดรวม ({itemCount} แก้ว)</p>
+              <p className="text-xs text-stone-500 font-medium">ยอดรวม ({itemCount} แก้ว)</p>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-bold text-foreground tracking-tighter">฿ {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                <span className="text-lg font-semibold text-foreground tabular-nums">฿ {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
               </div>
             </div>
             <button
@@ -84,13 +78,13 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
                 onSave();
               }}
               disabled={isLoading}
-              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 sm:gap-3 px-3 sm:px-4 h-12 sm:h-14 rounded-xl sm:rounded-2xl disabled:opacity-50 transition-all active:scale-95 shadow-sm group"
+              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 h-11 rounded-lg disabled:opacity-50 transition-all active:scale-95 shadow-sm group"
             >
-              <span className="text-sm sm:text-base font-bold uppercase tracking-tight">
+              <span className="text-sm font-medium">
                 {isLoading ? "กำลังบันทึก..." : "บันทึกการขาย"}
               </span>
-              {!isLoading && <ShoppingCart size={19} strokeWidth={2.5} className="sm:hidden group-hover:rotate-12 transition-transform" />}
-              {!isLoading && <ShoppingCart size={22} strokeWidth={2.5} className="hidden sm:block group-hover:rotate-12 transition-transform" />}
+              {!isLoading && <ShoppingCart size={16} strokeWidth={1.8} className="sm:hidden group-hover:rotate-12 transition-transform" />}
+              {!isLoading && <ShoppingCart size={16} strokeWidth={1.8} className="hidden sm:block group-hover:rotate-12 transition-transform" />}
               {isLoading && <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
             </button>
           </div>
@@ -104,28 +98,28 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
                 exit={{ opacity: 0, y: 20 }}
                 className="flex-1 flex flex-col overflow-hidden"
               >
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base sm:text-lg font-bold uppercase tracking-tight">รายละเอียดออเดอร์</h3>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-semibold">รายละเอียดออเดอร์</h3>
                 </div>
 
-                <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-3 pb-20">
+                <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-2 pb-3">
                   {cart.map((item, index) => (
                     <div
                       key={`${item.id}-${index}`}
-                      className="flex items-center justify-between p-3 sm:p-4 bg-stone-50 rounded-xl sm:rounded-2xl border border-stone-100"
+                      className="flex items-center justify-between p-2 bg-stone-50 rounded-lg border border-stone-100"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center text-black/40", item.color || "bg-stone-200")}>
+                      <div className="flex items-center gap-2">
+                        <div className={cn("w-7 h-7 rounded-md flex items-center justify-center text-black/40", item.color || "bg-stone-200")}>
                           <span className="text-xs font-bold">{index + 1}</span>
                         </div>
                         <div>
-                          <p className="font-bold text-sm uppercase tracking-tight">{item.name}</p>
+                          <p className="font-medium text-sm">{item.name}</p>
                           <p className="text-[10px] font-bold text-stone-400">฿ {item.price.toLocaleString()}</p>
                         </div>
                       </div>
                       <button
                         onClick={() => onRemoveItem(index)}
-                        className="p-2 text-stone-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                        className="min-h-11 min-w-11 grid place-items-center text-stone-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
                         aria-label={`Remove ${item.name}`}
                       >
                         <Trash2 size={18} />

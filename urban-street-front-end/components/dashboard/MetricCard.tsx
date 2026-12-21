@@ -28,20 +28,20 @@ export function MetricCard({
 }: MetricCardProps) {
   return (
     <div className={cn(
-      "relative overflow-hidden rounded-2xl sm:rounded-2xl p-4 sm:p-5 bg-white border border-stone-100 shadow-sm transition-all hover:shadow-md group",
+      "relative overflow-hidden rounded-xl p-3 bg-white border border-stone-200 transition-all hover:shadow-md group",
       className
     )}>
-      <div className="flex justify-between items-start mb-3 sm:mb-4">
+      <div className="flex justify-between items-start mb-2">
         <div className={cn(
-          "p-2.5 sm:p-4 rounded-xl sm:rounded-[1.5rem] transition-colors",
+          "p-1.5 rounded-md transition-colors",
           title === "ยอดขายรวม" ? "bg-primary text-white" : "bg-surface text-foreground"
         )}>
-          <Icon size={20} strokeWidth={2.5} className="sm:hidden" />
-          <Icon size={24} strokeWidth={2.5} className="hidden sm:block" />
+          <Icon size={16} strokeWidth={1.7} className="sm:hidden" />
+          <Icon size={16} strokeWidth={1.7} className="hidden sm:block" />
         </div>
         {trend && !isLoading && (
           <div className={cn(
-            "text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-widest",
+            "text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-widest",
             trend.isPositive ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
           )}>
             {trend.isPositive ? "+" : "-"}{Math.abs(trend.value)}%
@@ -50,16 +50,16 @@ export function MetricCard({
       </div>
 
       <div className="space-y-1">
-        <p className="text-[9px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-wide sm:tracking-[0.15em]">{title}</p>
+        <p className="text-xs font-medium text-stone-500">{title}</p>
         {isLoading ? (
-          <div className="h-10 w-24 bg-stone-100 animate-pulse rounded-2xl" />
+          <div className="h-6 w-20 bg-stone-100 animate-pulse rounded-2xl" />
         ) : (
-          <h3 className="text-2xl sm:text-3xl font-bold tracking-tighter text-foreground">
+          <h3 className="text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-foreground">
             {typeof value === 'number' ? value.toLocaleString() : value}
           </h3>
         )}
         {subtitle && !isLoading && (
-          <p className="text-[9px] sm:text-[10px] font-bold text-stone-300 uppercase tracking-tighter mt-1">{subtitle}</p>
+          <p className="text-[11px] text-stone-500 mt-1">{subtitle}</p>
         )}
       </div>
       

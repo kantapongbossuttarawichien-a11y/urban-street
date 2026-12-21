@@ -99,12 +99,12 @@ export default function POSPage() {
     <main className="flex flex-col min-h-screen bg-background text-foreground font-sans selection:bg-stone-200">
       <Header dailyRevenue={dailyRevenue} isLoading={isLoading} onNavigate={selectTab} />
 
-      <section className="flex-1 w-full max-w-7xl mx-auto p-4 pb-56 sm:p-8 sm:pb-64">
-        <div className="flex justify-between items-end gap-3 mb-5"><div><p className="brand-kicker">01 / POINT OF SALE</p><h2 className="brand-title mt-1">เลือกเครื่องดื่ม</h2><p className="text-sm text-stone-500 mt-1">แตะเมนูเพื่อเพิ่มลงในออเดอร์</p></div><span className="text-xs text-stone-500 shrink-0">{menus.filter(item => item.isActive !== false).length} เมนู</span></div>
+      <section className={`flex-1 w-full max-w-6xl mx-auto px-3 pt-3 sm:px-5 sm:pt-4 ${cart.length ? 'pb-28' : 'pb-4'}`}>
+        <div className="flex justify-between items-center gap-2 mb-3"><h2 className="text-sm font-semibold">เลือกเครื่องดื่ม</h2><span className="text-xs text-stone-500 shrink-0">{menus.filter(item => item.isActive !== false).length} เมนู</span></div>
         {pendingSyncCount > 0 && (
-          <div className="mb-4 sm:mb-6 bg-amber-50 border border-amber-200 p-3 sm:p-4 rounded-2xl flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="mb-3 bg-amber-50 border border-amber-200 p-2.5 rounded-lg flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-500">
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
+              <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
                 <WifiOff size={18} className="sm:hidden" />
                 <WifiOff size={20} className="hidden sm:block" />
               </div>
@@ -121,15 +121,15 @@ export default function POSPage() {
         )}
 
         {isLoading && menus.length === 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid pos-menu-grid gap-2">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-[132px] md:h-[164px] rounded-2xl sm:rounded-2xl bg-white border border-stone-100 p-4 sm:p-6 animate-pulse flex flex-col justify-between">
+              <div key={i} className="h-[84px] md:h-[92px] rounded-lg bg-white border border-stone-100 p-3 animate-pulse flex flex-col justify-between">
                 <div className="flex justify-between items-start">
-                  <div className="w-14 h-14 rounded-2xl bg-stone-50" />
-                  <div className="w-16 h-8 rounded-xl bg-stone-50" />
+                  <div className="w-7 h-7 rounded-md bg-stone-50" />
+                  <div className="w-10 h-4 rounded-md bg-stone-50" />
                 </div>
                 <div className="space-y-2">
-                  <div className="h-6 bg-stone-50 rounded-md w-24" />
+                  <div className="h-3 bg-stone-50 rounded-md w-20" />
                   <div className="h-4 bg-stone-50 rounded-md w-16" />
                 </div>
               </div>
@@ -145,7 +145,7 @@ export default function POSPage() {
               items={menus.map(m => m.id)}
               strategy={rectSortingStrategy}
             >
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+              <div className="grid pos-menu-grid gap-2">
                 {menus
                   .filter(item => item.isActive !== false)
                   .map((item) => (
@@ -156,11 +156,10 @@ export default function POSPage() {
                 <button 
                   onClick={() => setShowAddModal(true)}
                   aria-label="Add new menu item"
-                  className="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl sm:rounded-2xl h-[132px] md:h-[164px] border-2 border-dashed border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-500 hover:bg-stone-50 active:scale-95 transition-all duration-200 group"
+                  className="flex flex-col items-center justify-center p-2 rounded-lg min-h-[84px] md:min-h-[92px] border border-dashed border-stone-200 text-stone-400 hover:border-stone-300 hover:text-stone-500 hover:bg-stone-50 active:scale-95 transition-all duration-200 group"
                 >
-                  <Plus size={30} strokeWidth={1.5} className="sm:hidden group-hover:scale-110 transition-transform" />
-                  <Plus size={40} strokeWidth={1.5} className="hidden sm:block group-hover:scale-110 transition-transform" />
-                  <span className="text-xs sm:text-sm font-bold mt-2 uppercase tracking-wide sm:tracking-widest">เพิ่มเมนู</span>
+                  <Plus size={20} strokeWidth={1.5} />
+                  <span className="text-xs font-medium mt-1">เพิ่มเมนู</span>
                 </button>
               </div>
             </SortableContext>
