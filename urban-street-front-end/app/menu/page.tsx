@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Plus, Trash2, GripVertical } from "lucide-react";
+import { Plus, Trash2, GripVertical, Coffee } from "lucide-react";
 import { MenuItem } from "@/types";
 import { ProductThumbnail } from "@/components/pos/ProductThumbnail";
 import { sheetyApi } from "@/lib/api";
@@ -56,7 +56,7 @@ export default function MenuManagementPage() {
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = (type: "success" | "error", title: string, subtitle: string) => {
+  const showToast = (type: "success" | "error", title: string, subtitle = "") => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ show: true, type, title, subtitle });
     toastTimerRef.current = setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3000);
@@ -127,7 +127,7 @@ export default function MenuManagementPage() {
       replaceMenus(menus.filter(m => String(m.id) !== String(id)));
       await sheetyApi.deleteMenuItem(id);
       
-      showToast("success", "ลบสำเร็จ!", "MENU HAS BEEN REMOVED");
+      showToast("success", "ลบเมนูสำเร็จ");
     } catch {
       showToast("error", "เกิดข้อผิดพลาด", "ไม่สามารถลบเมนูได้");
       fetchMenus();
@@ -137,24 +137,24 @@ export default function MenuManagementPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background pb-4">
+    <main className="min-h-[calc(100dvh-var(--app-nav-height))] bg-background pb-4">
       {/* Header */}
-      <header className="brand-header px-3 py-2.5 sm:px-5 border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
+      <header className="brand-header menu-management-header px-3 sm:px-5 border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
         <div>
           <h1 className="brand-title">จัดการเมนู</h1>
         </div>
         <button
+          type="button"
           onClick={() => setShowAddModal(true)}
-          className="border border-primary text-primary px-3 min-h-11 rounded-full text-xs font-medium flex items-center gap-1.5 sm:gap-2 active:scale-95 transition-transform"
+          className="text-primary px-2 min-h-11 rounded-lg text-xs font-medium flex items-center gap-1 hover:bg-surface transition-colors"
         >
-          <Plus size={16} className="sm:hidden" />
-          <Plus size={16} className="hidden sm:block" />
+          <Plus size={16} strokeWidth={1.7} aria-hidden="true" />
           เพิ่มเมนู
         </button>
       </header>
 
       <div className="px-3 py-3 sm:px-5 sm:py-4 max-w-3xl mx-auto space-y-3">
-        <div className="grid grid-cols-3 gap-1 bg-[#EEE7DC] rounded-full p-1">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-2 rounded-full"><p className="text-xs text-stone-500">{label}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
+        <div className="grid grid-cols-3 gap-1 bg-surface rounded-lg p-1">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{label}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
           <div className="grid gap-3">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -191,7 +191,17 @@ export default function MenuManagementPage() {
                 strategy={verticalListSortingStrategy}
               >
                 <div className="grid gap-2">
-                  {menus.length === 0 && <p className="text-sm text-stone-500 text-center p-8 border border-dashed border-stone-200 rounded-xl">ยังไม่มีเมนู เพิ่มเมนูเพื่อเริ่มขาย</p>}
+                  {menus.length === 0 && (
+                    <div className="flex flex-col items-center text-center py-6 px-3">
+                      <Coffee size={24} strokeWidth={1.5} className="text-accent mb-2" aria-hidden="true" />
+                      <p className="text-sm font-medium">ยังไม่มีเมนู</p>
+                      <p className="text-xs text-stone-500 mt-1">เพิ่มเครื่องดื่มเพื่อเริ่มขาย</p>
+                      <button type="button" onClick={() => setShowAddModal(true)}
+                        className="mt-2 min-h-11 inline-flex items-center justify-center gap-1 px-3 text-xs font-medium text-primary rounded-lg hover:bg-surface">
+                        <Plus size={15} strokeWidth={1.7} aria-hidden="true" /> เพิ่มเมนูแรก
+                      </button>
+                    </div>
+                  )}
                   {menus.map((item) => (
                     <SortableMenuListItem
                       key={item.id}
@@ -212,10 +222,10 @@ export default function MenuManagementPage() {
         onClose={() => setShowAddModal(false)}
         onSuccess={() => {
           fetchMenus();
-          showToast("success", "เพิ่มเมนูสำเร็จ!", "MENU HAS BEEN ADDED");
+          showToast("success", "เพิ่มเมนูสำเร็จ");
         }}
         onError={(msg) => {
-          showToast("error", "เกิดข้อผิดพลาด", msg || "PLEASE TRY AGAIN");
+          showToast("error", "เกิดข้อผิดพลาด", msg || "กรุณาลองใหม่อีกครั้ง");
         }}
         maxOrderIndex={Math.max(0, ...menus.map(m => Number(m.orderIndex) || 0))}
       />

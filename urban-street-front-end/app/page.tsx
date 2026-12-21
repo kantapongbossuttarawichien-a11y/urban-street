@@ -55,7 +55,7 @@ export default function POSPage() {
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = (type: "success" | "error", title: string, subtitle: string) => {
+  const showToast = (type: "success" | "error", title: string, subtitle = "") => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ show: true, type, title, subtitle });
     toastTimerRef.current = setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3000);
@@ -89,7 +89,7 @@ export default function POSPage() {
   const onSaveOrder = async () => {
     const result = await saveOrder();
     if (result?.success) {
-      showToast("success", "บันทึกสำเร็จ!", "ORDER HAS BEEN SAVED");
+      showToast("success", "บันทึกการขายสำเร็จ");
     } else if (result?.offline) {
       showToast("error", "เน็ตขัดข้อง!", "ระบบบันทึกข้อมูลลงเครื่องให้แล้ว");
     }
@@ -179,10 +179,10 @@ export default function POSPage() {
         onClose={() => setShowAddModal(false)}
         onSuccess={() => {
           fetchMenus();
-          showToast("success", "เพิ่มเมนูสำเร็จ!", "MENU HAS BEEN ADDED");
+          showToast("success", "เพิ่มเมนูสำเร็จ");
         }}
         onError={(msg) => {
-          showToast("error", "เกิดข้อผิดพลาด!", msg || "Something went wrong");
+          showToast("error", "เกิดข้อผิดพลาด!", msg || "กรุณาลองใหม่อีกครั้ง");
         }}
         maxOrderIndex={Math.max(0, ...menus.map(m => Number(m.orderIndex) || 0))}
       />

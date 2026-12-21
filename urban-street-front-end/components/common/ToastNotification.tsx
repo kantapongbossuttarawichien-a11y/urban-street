@@ -1,7 +1,6 @@
 "use client";
 
-import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -16,50 +15,35 @@ export function ToastNotification({
   show,
   type,
   title,
-  subtitle
+  subtitle,
 }: ToastNotificationProps) {
+  const reduceMotion = useReducedMotion();
+  const Icon = type === "success" ? CheckCircle2 : AlertCircle;
+
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className={cn(
-            "fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100%-2rem)] max-w-xs bg-primary text-white px-3 py-2.5 rounded-lg shadow-md flex items-center gap-2 border justify-center",
-            type === "success" ? "border-stone-800" : "border-red-900/50"
-          )}
-        >
-          <div
-            className={cn(
-              "w-7 h-7 rounded-full flex items-center justify-center shrink-0",
-              type === "success" ? "bg-[#E7DCC6] text-foreground" : "bg-red-500 text-white"
-            )}
-            >
-            {type === "success" ? (
-              <>
-                <CheckCircle2 size={16} strokeWidth={2} className="sm:hidden" />
-                <CheckCircle2 size={16} strokeWidth={2} className="hidden sm:block" />
-              </>
-            ) : (
-              <>
-                <AlertCircle size={16} strokeWidth={2} className="sm:hidden" />
-                <AlertCircle size={16} strokeWidth={2} className="hidden sm:block" />
-              </>
-            )}
-          </div>
-          <div>
-              <p className="font-medium text-sm">
-              {type === "success" ? title : title || "เกิดข้อผิดพลาด!"}
-            </p>
-            {subtitle && (
-              <p className="text-[11px] text-white/80 mt-0.5">
-                {subtitle}
+    <div className="app-toast-layer" role={type === "error" ? "alert" : "status"} aria-atomic="true">
+      <AnimatePresence initial={false}>
+        {show && (
+          <motion.div
+            initial={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
+            transition={{ duration: reduceMotion ? 0 : 0.16 }}
+            className="app-toast"
+          >
+            <Icon size={17} strokeWidth={1.8} aria-hidden="true"
+              className={cn("shrink-0", type === "success" ? "text-primary" : "text-red-700")} />
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium leading-snug break-words">
+                {title || (type === "error" ? "เกิดข้อผิดพลาด" : "สำเร็จ")}
               </p>
-            )}
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+              {subtitle && (
+                <p className="mt-0.5 text-xs text-stone-500 leading-snug break-words">{subtitle}</p>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
