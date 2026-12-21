@@ -1,84 +1,119 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
-export async function POST(request: Request) {
-  try {
-    const { url, method, body } = await request.json();
-    console.log(`Proxy POST to: ${url}`);
+/**
+ * Authenticated bridge to the Google Apps Script backend.
+ *
+ * The browser never sees the GAS URL or token: it names a sheet and an action,
+ * and this route adds both before calling GAS server-side.
+ */
 
-    const response = await fetch(url, {
-      method: method || "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-      redirect: "follow", // ให้เดินตาม Redirect ของ Google Script ไปจนสุด
-    });
+const ALLOWED_SHEETS = new Set(["menu", "sales"]);
+const ALLOWED_ACTIONS = new Set(["add", "update", "delete"]);
 
-    if (response.status === 404) {
-      return NextResponse.json(
-        { error: "Google Script returned 404. Please check your Web App URL and Deployment status." },
-        { status: 404 }
-      );
-    }
+function getBackendConfig() {
+  // NEXT_PUBLIC_SHEETY_API_URL is the old name, still read here (server-side only)
+  // so existing deployments keep working until GAS_API_URL is set.
+  const url = process.env.GAS_API_URL || process.env.NEXT_PUBLIC_SHEETY_API_URL || "";
+  const token = process.env.GAS_API_TOKEN || "";
+  return { url, token };
+}
 
-    const contentType = response.headers.get("content-type");
-    if (contentType && contentType.includes("application/json")) {
-      const data = await response.json();
-      return NextResponse.json(data);
-    } else {
-      const text = await response.text();
-      console.error("Proxy POST: GAS returned non-JSON response:", text.substring(0, 500));
-      return NextResponse.json(
-        {
-          error: "Google Script returned non-JSON response.",
-          details: text.substring(0, 500),
-        },
-        { status: 502 }
-      );
-    }
-  } catch (error: unknown) {
-    console.error("Proxy POST Error:", error);
-    const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: "Failed to connect to GAS", details: message }, { status: 500 });
+function jsonError(error: string, status: number, details?: string) {
+  return NextResponse.json(details ? { error, details } : { error }, { status });
+}
+
+async function requireSession() {
+  const session = await getServerSession(authOptions);
+  return session ? null : jsonError("Unauthorized", 401);
+}
+
+/** Turns a GAS reply into a route response. GAS always answers 200, so its errors arrive in the body. */
+async function relay(response: Response) {
+  if (response.status === 404) {
+    return jsonError("Google Script returned 404. Please check your Web App URL and Deployment status.", 502);
   }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    const text = await response.text();
+    console.error("Proxy: GAS returned non-JSON response:", text.substring(0, 200));
+    return jsonError("Google Script returned non-JSON response.", 502, text.substring(0, 500));
+  }
+
+  const data = await response.json();
+  if (data && typeof data === "object" && "error" in data && data.error) {
+    return jsonError("Google Script error", 502, String(data.error));
+  }
+
+  return NextResponse.json(data);
 }
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const url = searchParams.get("url");
-  
-  if (!url) return NextResponse.json({ error: "URL is required" }, { status: 400 });
+  const unauthorized = await requireSession();
+  if (unauthorized) return unauthorized;
 
-  console.log(`Proxy GET to: ${url}`);
+  const { url, token } = getBackendConfig();
+  if (!url) return jsonError("GAS_API_URL is not configured", 500);
+
+  const sheet = new URL(request.url).searchParams.get("sheet") || "";
+  if (!ALLOWED_SHEETS.has(sheet)) return jsonError("Unknown sheet", 400);
+
+  const target = new URL(url);
+  target.searchParams.set("action", "get");
+  target.searchParams.set("sheet", sheet);
+  if (token) target.searchParams.set("token", token);
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(target, {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
       cache: "no-store",
       redirect: "follow",
     });
-
-    if (response.status === 404) {
-      return NextResponse.json({ error: "Google Script returned 404. Please check your Web App URL and Deployment status." }, { status: 404 });
-    }
-
-    const contentType = response.headers.get("content-type");
-    if (contentType && contentType.includes("application/json")) {
-      const data = await response.json();
-      return NextResponse.json(data);
-    } else {
-      const text = await response.text();
-      return NextResponse.json({ 
-        error: "Google Script returned non-JSON response.", 
-        details: text.substring(0, 500) // ส่ง 500 ตัวอักษรแรกไปดูเพื่อประหยัด bandwidth
-      }, { status: 500 });
-    }
+    return await relay(response);
   } catch (error: unknown) {
     console.error("Proxy GET Error:", error);
     const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: "Failed to connect to GAS", details: message }, { status: 500 });
+    return jsonError("Failed to connect to GAS", 502, message);
+  }
+}
+
+export async function POST(request: Request) {
+  const unauthorized = await requireSession();
+  if (unauthorized) return unauthorized;
+
+  const { url, token } = getBackendConfig();
+  if (!url) return jsonError("GAS_API_URL is not configured", 500);
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonError("Invalid JSON body", 400);
+  }
+
+  if (!body || typeof body !== "object") return jsonError("Invalid request", 400);
+  const { action, sheet, id, payload } = body as Record<string, unknown>;
+
+  if (typeof action !== "string" || !ALLOWED_ACTIONS.has(action)) return jsonError("Unknown action", 400);
+  if (typeof sheet !== "string" || !ALLOWED_SHEETS.has(sheet)) return jsonError("Unknown sheet", 400);
+  if (id !== undefined && typeof id !== "string" && typeof id !== "number") return jsonError("Invalid id", 400);
+  if (payload !== undefined && (payload === null || typeof payload !== "object" || Array.isArray(payload))) {
+    return jsonError("Invalid payload", 400);
+  }
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, sheet, id, payload, token: token || undefined }),
+      redirect: "follow", // GAS answers through a redirect to googleusercontent.com
+    });
+    return await relay(response);
+  } catch (error: unknown) {
+    console.error("Proxy POST Error:", error);
+    const message = error instanceof Error ? error.message : String(error);
+    return jsonError("Failed to connect to GAS", 502, message);
   }
 }

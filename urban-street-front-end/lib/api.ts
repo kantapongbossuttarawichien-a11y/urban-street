@@ -1,58 +1,41 @@
-import { MenuItem, DailyStats, SalesRecord, GASResponse } from "@/types";
+import { MenuItem, DailyStats, SalesRecord, GASResponse, PendingSaleLine } from "@/types";
 
-const API_URL = process.env.NEXT_PUBLIC_SHEETY_API_URL || "";
+type SheetName = "menu" | "sales";
+
+interface ProxyMutation {
+  action: "add" | "update" | "delete";
+  sheet: SheetName;
+  id?: number | string;
+  payload?: Record<string, unknown>;
+}
 
 /**
  * Service for interacting with the Google Apps Script backend.
+ * All calls go through /api/proxy, which holds the GAS URL and token server-side.
  */
 export const sheetyApi = {
-  /**
-   * Internal helper to handle proxy GET and POST requests cleanly.
-   */
-  async _fetchProxy<T>(params: {
-    targetUrl?: string;
-    method?: "GET" | "POST";
-    body?: unknown;
-  }): Promise<T | null> {
-    if (!API_URL) {
-      console.warn("SHEETY_API_URL environment variable is not configured.");
-      return null;
+  async _readProxyResponse<T>(response: Response): Promise<T> {
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.details || errorData.error || response.statusText);
     }
+    return (await response.json()) as T;
+  },
 
-    const method = params.method || (params.body ? "POST" : "GET");
+  /** Reads a whole sheet. */
+  async _get<T>(sheet: SheetName): Promise<GASResponse<T>> {
+    const response = await fetch(`/api/proxy?sheet=${sheet}`, { cache: "no-store" });
+    return this._readProxyResponse<GASResponse<T>>(response);
+  },
 
-    if (method === "POST") {
-      const response = await fetch("/api/proxy", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          url: params.targetUrl || API_URL,
-          method: "POST",
-          body: params.body,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.details || errorData.error || response.statusText);
-      }
-
-      return (await response.json()) as T;
-    } else {
-      const targetUrl = params.targetUrl || API_URL;
-      const response = await fetch(`/api/proxy?url=${encodeURIComponent(targetUrl)}`, {
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.details || errorData.error || response.statusText);
-      }
-
-      return (await response.json()) as T;
-    }
+  /** Runs add / update / delete on a sheet. Throws when the proxy or GAS reports an error. */
+  async _post(body: ProxyMutation): Promise<unknown> {
+    const response = await fetch("/api/proxy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return this._readProxyResponse<unknown>(response);
   },
 
   /**
@@ -60,9 +43,8 @@ export const sheetyApi = {
    */
   async getMenus(): Promise<MenuItem[]> {
     try {
-      const url = `${API_URL}?action=get&sheet=menu`;
-      const data = await this._fetchProxy<GASResponse<MenuItem>>({ targetUrl: url, method: "GET" });
-      
+      const data = await this._get<MenuItem>("menu");
+
       const menuList = data?.menu;
       if (!menuList) return [];
 
@@ -98,35 +80,21 @@ export const sheetyApi = {
   },
 
   /**
-   * Records a new order by sending items to the sales sheet.
+   * Writes one cup to the sales sheet (one row per cup) with the time it was sold.
+   * saleId lets GAS skip a cup it already saved when this call is retried.
    */
-  async createOrder(items: MenuItem[]): Promise<unknown[]> {
-    if (!API_URL || !items || items.length === 0) return [];
-    const timestamp = new Date().toISOString();
-
-    try {
-      const results: unknown[] = [];
-      for (const item of items) {
-        const payload = {
-          action: "add",
-          sheet: "sales",
-          payload: {
-            timestamp: timestamp,
-            items: item.name,
-            total: item.price,
-            status: "completed"
-          }
-        };
-
-        const res = await this._fetchProxy({ method: "POST", body: payload });
-        results.push(res);
-      }
-
-      return results;
-    } catch (error) {
-      console.error("sheetyApi.createOrder error:", error);
-      throw error;
-    }
+  async addSale(line: PendingSaleLine, timestamp: string): Promise<void> {
+    await this._post({
+      action: "add",
+      sheet: "sales",
+      payload: {
+        timestamp,
+        items: line.name,
+        total: line.price,
+        status: "completed",
+        saleId: line.saleId,
+      },
+    });
   },
 
   /**
@@ -134,8 +102,7 @@ export const sheetyApi = {
    */
   async getDailyStats(): Promise<DailyStats> {
     try {
-      const url = `${API_URL}?action=get&sheet=sales`;
-      const data = await this._fetchProxy<GASResponse<SalesRecord>>({ targetUrl: url, method: "GET" });
+      const data = await this._get<SalesRecord>("sales");
       if (!data?.sales) return { total: 0, count: 0 };
 
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
@@ -160,8 +127,7 @@ export const sheetyApi = {
    */
   async getTodaySales(): Promise<SalesRecord[]> {
     try {
-      const url = `${API_URL}?action=get&sheet=sales`;
-      const data = await this._fetchProxy<GASResponse<SalesRecord>>({ targetUrl: url, method: "GET" });
+      const data = await this._get<SalesRecord>("sales");
       if (!data?.sales) return [];
 
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
@@ -183,8 +149,7 @@ export const sheetyApi = {
    */
   async getAllSales(): Promise<SalesRecord[]> {
     try {
-      const url = `${API_URL}?action=get&sheet=sales`;
-      const data = await this._fetchProxy<GASResponse<SalesRecord>>({ targetUrl: url, method: "GET" });
+      const data = await this._get<SalesRecord>("sales");
       if (!data?.sales) return [];
 
       return data.sales.sort((a: SalesRecord, b: SalesRecord) => String(b.id).localeCompare(String(a.id)));
@@ -199,14 +164,14 @@ export const sheetyApi = {
    */
   async voidOrder(id: number | string): Promise<unknown> {
     try {
-      const payload = {
+      const payload: ProxyMutation = {
         action: "update",
         sheet: "sales",
         id: id,
         payload: { status: "voided" }
       };
 
-      return await this._fetchProxy({ method: "POST", body: payload });
+      return await this._post(payload);
     } catch (error) {
       console.error("sheetyApi.voidOrder error:", error);
       throw error;
@@ -223,13 +188,13 @@ export const sheetyApi = {
         id: item.id || Math.floor(Date.now() / 1000)
       };
 
-      const payload = {
+      const payload: ProxyMutation = {
         action: "add",
         sheet: "menu",
         payload: newItem
       };
 
-      return await this._fetchProxy({ method: "POST", body: payload });
+      return await this._post(payload);
     } catch (error) {
       console.error("sheetyApi.addMenuItem error:", error);
       throw error;
@@ -258,14 +223,14 @@ export const sheetyApi = {
   async updateMenuItem(id: number | string, updates: Partial<MenuItem>): Promise<unknown> {
     try {
       const sanitizedUpdates = this._sanitizeForGAS(updates as Record<string, unknown>);
-      const payload = {
+      const payload: ProxyMutation = {
         action: "update",
         sheet: "menu",
         id: id,
         payload: sanitizedUpdates
       };
 
-      return await this._fetchProxy({ method: "POST", body: payload });
+      return await this._post(payload);
     } catch (error) {
       console.error("sheetyApi.updateMenuItem error:", error);
       throw error;
@@ -277,13 +242,13 @@ export const sheetyApi = {
    */
   async deleteMenuItem(id: number | string): Promise<unknown> {
     try {
-      const payload = {
+      const payload: ProxyMutation = {
         action: "delete",
         sheet: "menu",
         id: id,
       };
 
-      return await this._fetchProxy({ method: "POST", body: payload });
+      return await this._post(payload);
     } catch (error) {
       console.error("sheetyApi.deleteMenuItem error:", error);
       throw error;

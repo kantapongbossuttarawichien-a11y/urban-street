@@ -1,28 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MenuItem, OfflineOrder } from "@/types";
+import { MenuItem } from "@/types";
 import { sheetyApi } from "@/lib/api";
+import {
+  createOfflineOrder,
+  drainQueue,
+  enqueueOrder,
+  getQueueStorage,
+  isOrderSent,
+  loadQueue,
+  type SendSaleLine,
+} from "@/lib/offlineQueue";
 import { useDataCache } from "@/components/DataCacheProvider";
 import { useNativeNavigation } from "@/components/NativeNavigationContext";
 import { useMenuOrderSync } from "./useMenuOrderSync";
 
-const getOfflineQueue = (): OfflineOrder[] => {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem("offline_orders");
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-const setOfflineQueue = (queue: OfflineOrder[]) => {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem("offline_orders", JSON.stringify(queue));
-  } catch (error) {
-    console.error("Failed to write to localStorage", error);
-  }
-};
+const sendSaleLine: SendSaleLine = (line, timestamp) => sheetyApi.addSale(line, timestamp);
 
 export function usePOS() {
   const { activeTab } = useNativeNavigation();
@@ -74,29 +66,16 @@ export function usePOS() {
     [refreshMenus],
   );
 
-  const attemptSync = useCallback(async (queue: OfflineOrder[]) => {
-    if (queue.length === 0) return;
+  /** Sends every queued cup, then refreshes the totals if any reached the sheet. */
+  const syncQueue = useCallback(async () => {
+    const result = await drainQueue(getQueueStorage(), sendSaleLine);
+    setPendingSyncCount(result.pendingOrders);
 
-    const remainingQueue: OfflineOrder[] = [];
-    let successfulCount = 0;
-
-    for (const order of queue) {
-      try {
-        await sheetyApi.createOrder(order.items);
-        successfulCount++;
-      } catch (error) {
-        console.error("Sync failed", error);
-        remainingQueue.push(order);
-      }
-    }
-
-    setOfflineQueue(remainingQueue);
-    setPendingSyncCount(remainingQueue.length);
-
-    if (successfulCount > 0) {
+    if (result.sent > 0) {
       invalidateSales();
-      await refreshDailyStats({ force: true });
+      void refreshDailyStats({ force: true });
     }
+    return result;
   }, [invalidateSales, refreshDailyStats]);
 
   useEffect(() => {
@@ -108,11 +87,11 @@ export function usePOS() {
       await Promise.all([refreshMenus(), refreshDailyStats()]);
       if (!isCurrent) return;
 
-      const offlineQueue = getOfflineQueue();
-      setPendingSyncCount(offlineQueue.length);
+      const pendingOrders = loadQueue(getQueueStorage()).length;
+      setPendingSyncCount(pendingOrders);
 
-      if (offlineQueue.length > 0) {
-        void attemptSync(offlineQueue);
+      if (pendingOrders > 0) {
+        void syncQueue();
       }
     };
 
@@ -121,7 +100,7 @@ export function usePOS() {
     return () => {
       isCurrent = false;
     };
-  }, [activeTab, attemptSync, refreshDailyStats, refreshMenus]);
+  }, [activeTab, syncQueue, refreshDailyStats, refreshMenus]);
 
   const addToCart = (item: MenuItem) => {
     setCart((currentCart) => [...currentCart, item]);
@@ -144,35 +123,31 @@ export function usePOS() {
     if (cart.length === 0) return;
 
     setIsSaving(true);
-    const orderData: OfflineOrder = { items: cart, total };
+    const orderTotal = total;
+    const cupCount = cart.length;
+    const storage = getQueueStorage();
+
+    // Queue the order before sending it, stamped with the time of sale: if the
+    // network drops or the page closes part-way, only the unsent cups are retried.
+    const order = createOfflineOrder(cart);
+    enqueueOrder(storage, order);
+    setCart([]);
 
     try {
-      await sheetyApi.createOrder(orderData.items);
-      replaceDailyStats({
-        total: dailyStats.total + total,
-        count: dailyStats.count + cart.length,
-      });
-      setCart([]);
-      invalidateSales();
-
-      const offlineQueue = getOfflineQueue();
-      if (offlineQueue.length > 0) {
-        void attemptSync(offlineQueue);
-      }
-
-      void refreshDailyStats({ force: true });
-      return { success: true, total };
-    } catch (error) {
-      console.error("Order save failed, saving to offline queue", error);
-      const offlineQueue = getOfflineQueue();
-      offlineQueue.push(orderData);
-      setOfflineQueue(offlineQueue);
-      setPendingSyncCount(offlineQueue.length);
-      setCart([]);
-      return { success: false, offline: true };
+      await syncQueue();
     } finally {
       setIsSaving(false);
     }
+
+    if (isOrderSent(storage, order)) {
+      replaceDailyStats({
+        total: dailyStats.total + orderTotal,
+        count: dailyStats.count + cupCount,
+      });
+      return { success: true, total: orderTotal };
+    }
+
+    return { success: false, offline: true };
   };
 
   return {

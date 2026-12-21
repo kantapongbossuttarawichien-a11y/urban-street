@@ -1,74 +1,104 @@
 # API Endpoints Documentation - Coffee Sales Tracker
 
-เอกสารฉบับนี้สรุปรายการ Endpoint ทั้งหมดที่ใช้ในแอปพลิเคชัน Urban Street Coffee Tracker โดยแบ่งออกเป็น 2 ส่วนคือ Internal Proxy และ Sheety (Google Sheets)
+เอกสารฉบับนี้สรุปรายการ Endpoint ที่ใช้ในแอปพลิเคชัน Urban Street Coffee Tracker แบ่งเป็น 2 ส่วน คือ Internal Proxy (Next.js) และ Google Apps Script (GAS) ที่อ่าน/เขียน Google Sheets
+
+```
+Browser ──► /api/proxy (Next.js, ต้องล็อกอิน) ──► GAS Web App (ต้องมี token) ──► Google Sheets
+```
 
 ## 1. Internal Proxy API (Next.js Server)
 
-เพื่อความปลอดภัย แอปพลิเคชันจะไม่เรียกใช้ API Key โดยตรงจากฝั่งเบราว์เซอร์ แต่จะส่งผ่านตัวกลางนี้:
+เบราว์เซอร์ไม่รู้ URL และ token ของ GAS เลย: ส่งมาแค่ชื่อใบงานกับ action แล้ว proxy เติม URL และ token ฝั่ง server
 
 - **Endpoint**: `/api/proxy`
-- **Method**: `GET`, `POST`
-- **หน้าที่**: 
-    - รับคำสั่งจาก Client-side
-    - แนบ `SHEETY_AUTH_TOKEN` จาก Environment Variables ในฝั่ง Server
-    - ส่งคำขอต่อไปยัง Sheety API
-    - ป้องกันรหัสผ่านรั่วไหลไปยังเบราว์เซอร์ของผู้ใช้
+- **ต้องล็อกอิน**: ไม่มี session ของ NextAuth จะได้ `401 Unauthorized`
+- **ใบงานที่อนุญาต**: `menu`, `sales` เท่านั้น (อื่นๆ ได้ `400`)
+
+| Method | รูปแบบคำขอ | หน้าที่ |
+| :--- | :--- | :--- |
+| **GET** | `/api/proxy?sheet=menu` | อ่านทั้งใบงาน |
+| **POST** | `{ "action": "add" \| "update" \| "delete", "sheet": "...", "id"?: ..., "payload"?: {...} }` | เพิ่ม / แก้ไข / ลบแถว |
+
+**การตอบกลับ**
+- สำเร็จ: ส่ง JSON จาก GAS ต่อให้ตามเดิม
+- GAS ตอบ `{ "error": ... }` (GAS ตอบ 200 เสมอ): proxy แปลงเป็น `502` พร้อม `details` เพื่อให้แอปรู้ว่าบันทึกไม่สำเร็จ
+- ต่อ GAS ไม่ได้ / GAS ตอบไม่ใช่ JSON: `502`
+
+### Environment Variables (Next.js)
+
+| ตัวแปร | คำอธิบาย |
+| :--- | :--- |
+| `GAS_API_URL` | URL ของ GAS Web App (`.../exec`) ใช้ฝั่ง server เท่านั้น ห้ามขึ้นต้นด้วย `NEXT_PUBLIC_` |
+| `GAS_API_TOKEN` | token ลับ ต้องตรงกับ Script Property `API_TOKEN` ของ GAS |
+| `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | ตั้งค่า NextAuth |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | บัญชีเข้าระบบ |
+
+> `NEXT_PUBLIC_SHEETY_API_URL` เป็นชื่อเดิม proxy ยังอ่านให้ถ้าไม่ได้ตั้ง `GAS_API_URL` แต่ควรเปลี่ยนชื่อ เพราะค่าที่ขึ้นต้นด้วย `NEXT_PUBLIC_` เคยถูกฝังไปในไฟล์ JS ฝั่งเบราว์เซอร์
 
 ---
 
-## 2. Sheety API Endpoints (Database)
+## 2. Google Apps Script (Database)
 
-ฐานข้อมูลหลักถูกเก็บไว้ใน Google Sheets และเชื่อมต่อผ่าน Sheety โดยมี 2 แผ่นงานหลักดังนี้:
+สคริปต์อยู่ที่ [gas-script.gs](gas-script.gs) ทุกคำขอต้องมี `token` ตรงกับ Script Property `API_TOKEN` (GET ส่งเป็น query `token`, POST ส่งใน body) ถ้าไม่ตรง หรือยังไม่ได้ตั้ง `API_TOKEN` จะตอบ `{ "error": ... }`
 
 ### 📂 แผ่นงาน `menu` (รายการกาแฟ)
-ใช้สำหรับจัดการสิ่งที่แสดงบนหน้าขาย (POS)
 
-| Method | Endpoint | หน้าที่ |
-| :--- | :--- | :--- |
-| **GET** | `/menu` | ดึงรายการเมนูทั้งหมด (ชื่อ, ราคา, สี, สถานะเปิด/ปิด) |
-| **POST** | `/menu` | เพิ่มรายการเมนูใหม่ลงในฐานข้อมูล |
-| **PUT** | `/menu/[id]` | แก้ไขข้อมูลเมนู (เช่น เปิด/ปิด เมนูที่ของหมด, เปลี่ยนราคา) |
-| **DELETE** | `/menu/[id]` | ลบรายการเมนูออกจากฐานข้อมูลถาวร |
+| Action | หน้าที่ |
+| :--- | :--- |
+| `GET ?action=get&sheet=menu` | ดึงรายการเมนูทั้งหมด (ชื่อ, ราคา, สี, สถานะเปิด/ปิด, ลำดับ) |
+| `add` | เพิ่มเมนูใหม่ |
+| `update` (ตาม `id`) | แก้ไขเมนู เช่น เปิด/ปิดเมนูที่ของหมด, เปลี่ยนลำดับ |
+| `delete` (ตาม `id`) | ลบเมนูออกจากใบงานถาวร |
 
 ### 📂 แผ่นงาน `sales` (ประวัติการขาย)
-ใช้สำหรับบันทึกยอดขาย โดยระบบจะทำการบันทึก **แยก 1 แถว ต่อ 1 แก้ว** (เพื่อให้นำข้อมูลไปสรุปยอดขายแยกตามเมนูได้ง่ายใน Google Sheets)
+บันทึก **1 แถว ต่อ 1 แก้ว** แก้วในออเดอร์เดียวกันใช้ `timestamp` เดียวกัน (หน้ารายงานนับจำนวนออเดอร์จาก timestamp ที่ไม่ซ้ำกัน)
 
 | Column Header | คำอธิบาย |
 | :--- | :--- |
-| `timestamp` | เวลาที่บันทึก (UTC) |
-| `items` | ชื่อเมนู (บันทึกเพียง 1 รายการต่อแถว) |
+| `id` | รหัสแถว ใช้ตอน Void (`update` ค้นหาแถวจากคอลัมน์นี้) |
+| `timestamp` | เวลาที่ขาย (UTC, ISO 8601) เป็นเวลาที่กดขายจริง แม้ส่งช้าเพราะออฟไลน์ |
+| `items` | ชื่อเมนู (1 รายการต่อแถว) |
 | `total` | ราคาของแก้วนั้นๆ |
-| `status` | สถานะ (`completed` หรือ `voided`) |
+| `status` | `completed` หรือ `voided` |
+| `saleId` | รหัสสุ่มของแก้ว แอปสร้างตอนกดขาย ใช้กันบันทึกซ้ำ |
 
-#### 📋 ตัวอย่างข้อมูลเมื่อขาย 2 แก้ว (Espresso + Latte):
-ระบบจะส่งคำขอไป 2 ครั้ง ได้ข้อมูลใน Sheet ดังนี้:
-1. `2024-03-20...`, `Espresso`, `60`, `completed`
-2. `2024-03-20...`, `Latte`, `80`, `completed`
-
-#### 📋 โครงสร้างข้อมูล (JSON Payload) สำหรับ POST:
+#### 📋 โครงสร้าง JSON สำหรับ POST (เพิ่ม 1 แก้ว):
 ```json
 {
-  "sale": {
+  "action": "add",
+  "sheet": "sales",
+  "payload": {
     "timestamp": "2024-03-20T10:00:00.000Z",
     "items": "Espresso",
     "total": 60,
-    "status": "completed"
+    "status": "completed",
+    "saleId": "9f2c4e0b7a1d4c3e8b6f5a2d1c0e9b8a"
   }
 }
 ```
 
-#### 📋 โครงสร้างข้อมูลสำหรับการยกเลิก (PUT):
+#### 📋 การกันบันทึกซ้ำ
+ถ้าใบงาน `sales` มีคอลัมน์ `saleId` แล้ว GAS ได้รับแก้วที่มี `saleId` ซ้ำกับแถวที่มีอยู่ จะไม่เพิ่มแถวใหม่และตอบ `{ "success": true, "duplicate": true }` (เกิดได้เมื่อ GAS บันทึกแล้วแต่คำตอบหายระหว่างทาง แอปจึงส่งซ้ำ) ถ้าไม่มีคอลัมน์นี้ ระบบยังทำงานได้แต่ไม่มีการเช็กซ้ำ
+
+#### 📋 โครงสร้างข้อมูลสำหรับการยกเลิก (Void):
 ```json
-{
-  "sale": {
-    "status": "voided"
-  }
-}
+{ "action": "update", "sheet": "sales", "id": "<id>", "payload": { "status": "voided" } }
 ```
 
 ---
 
 ## ⚡ Offline Synchronization
-ระบบมีการจัดการ Endpoint ในสถานะออฟไลน์ผ่าน **LocalStorage**:
-1. หากเรียก **POST** ไปยัง `/sales` แล้วล้มเหลว ข้อมูลจะถูกเก็บลงใน `offline_orders` คิวในเครื่อง
-2. ระบบจะพยายามส่งข้อมูล (Auto-Sync) ไปยัง Endpoint อีกครั้งเมื่อมีการบันทึกออเดอร์ถัดไป หรือเมื่อเปิดแอปพลิเคชันใหม่ในสถานะออนไลน์
+ออเดอร์ทุกรายการถูกเก็บลงคิว `offline_orders` ใน **LocalStorage ก่อน** แล้วจึงส่ง ([lib/offlineQueue.ts](../../urban-street-front-end/lib/offlineQueue.ts)):
+1. ตอนกดบันทึก แอปเก็บออเดอร์พร้อม `timestamp` ณ เวลาขาย และ `saleId` ของแต่ละแก้ว
+2. ส่งทีละแก้ว แก้วที่ GAS ยืนยันแล้วจะถูกลบออกจากคิวทันที ถ้าเน็ตหลุดกลางออเดอร์ จะเหลือในคิวเฉพาะแก้วที่ยังไม่ได้ส่ง
+3. คิวถูกส่งอีกครั้งเมื่อเปิดหน้าขายหรือบันทึกออเดอร์ถัดไป ส่งเรียงจากเก่าไปใหม่ และไม่ส่งพร้อมกันสองรอบ
+4. ส่งซ้ำด้วย `timestamp` และ `saleId` เดิมเสมอ: ยอดยังตกอยู่ในช่วงเวลาที่ขายจริง และ GAS ข้ามแก้วที่บันทึกไปแล้ว
+
+---
+
+## 🔐 ขั้นตอนตั้งค่า / อัปเดตระบบ (ทำตามลำดับเพื่อไม่ให้ระบบหยุด)
+1. Deploy Next.js เวอร์ชันใหม่ (ทำงานกับ GAS เวอร์ชันเดิมได้)
+2. สร้าง token ยาวแบบสุ่ม แล้วตั้ง `GAS_API_TOKEN` และ `GAS_API_URL` ใน Vercel (ลบ `NEXT_PUBLIC_SHEETY_API_URL` ทิ้ง) แล้ว redeploy
+3. ใน Google Sheets: เพิ่มหัวคอลัมน์ `saleId` ในใบงาน `sales`
+4. ใน Apps Script: ตั้ง Script Property `API_TOKEN` ให้ตรงกับข้อ 2, วางโค้ด `gas-script.gs` ใหม่ แล้ว Deploy > Manage deployments > แก้ deployment เดิมเป็น New version (URL เดิม)
+5. URL เดิมเคยถูกส่งไปกับไฟล์ JS ฝั่งเบราว์เซอร์ หลังข้อ 4 URL นั้นใช้ไม่ได้ถ้าไม่มี token แล้ว

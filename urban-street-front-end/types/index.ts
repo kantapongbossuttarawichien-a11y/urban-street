@@ -40,8 +40,17 @@ export interface GASResponse<T> {
   details?: string;
 }
 
+/** One cup waiting to be written to the sales sheet. */
+export interface PendingSaleLine {
+  /** Random id GAS uses to ignore a cup it already saved. */
+  saleId: string;
+  name: string;
+  price: number;
+}
+
+/** An order in the offline queue: the cups not yet confirmed, with the time they were sold. */
 export interface OfflineOrder {
-  items: MenuItem[];
-  total: number;
+  timestamp: string;
+  lines: PendingSaleLine[];
 }
 
