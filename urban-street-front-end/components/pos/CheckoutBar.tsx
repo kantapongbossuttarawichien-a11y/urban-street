@@ -4,7 +4,6 @@ import { useLanguage } from "@/components/LanguageProvider";
 import React, { useState, useEffect } from "react";
 import { ShoppingCart, ChevronUp, Trash2 } from "lucide-react";
 import { CartCup } from "@/types";
-import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface CheckoutBarProps {
@@ -33,24 +32,9 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
   return (
     <>
       {/* Backdrop when expanded — no backdrop-blur for perf */}
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={() => setIsExpanded(false)}
-            className="fixed inset-0 bg-black/50 z-40"
-          />
-        )}
-      </AnimatePresence>
+      {isExpanded && <div onClick={() => setIsExpanded(false)} className="fixed inset-0 bg-black/50 z-40" />}
 
-      <motion.div
-        initial={{ y: "100%" }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
-        style={{ willChange: "transform" }}
+      <div
         className={cn(
           "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFFFF] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden",
           isExpanded ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
@@ -90,13 +74,8 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
           </div>
 
           {/* Expanded Content: Item List */}
-          <AnimatePresence>
             {isExpanded && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                className="flex-1 flex flex-col overflow-hidden mt-3"
+              <div className="flex-1 flex flex-col overflow-hidden mt-3"
               >
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-semibold">{t("รายละเอียดออเดอร์")}</h3>
@@ -123,11 +102,10 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
                     </div>;
                   })}
                 </div>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
         </div>
-      </motion.div>
+      </div>
     </>
   );
 }

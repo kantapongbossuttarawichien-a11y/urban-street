@@ -92,12 +92,12 @@ export default function POSPage() {
     }
   };
 
-  const onSaveOrder = async () => {
-    const result = await saveOrder();
-    if (result?.success) {
-      showToast("success", t("บันทึกการขายสำเร็จ"));
-    } else if (result?.offline) {
-      showToast("error", t("เน็ตขัดข้อง!"), t("ระบบบันทึกข้อมูลลงเครื่องให้แล้ว"));
+  const onSaveOrder = () => {
+    const result = saveOrder();
+    if (result?.queued) {
+      showToast("success", t("รับรายการขายแล้ว"), t("กำลังส่งข้อมูลไปยัง Google Sheets"));
+    } else if (result && !result.queued) {
+      showToast("error", t("เกิดข้อผิดพลาด!"), t("กรุณาลองใหม่อีกครั้ง"));
     }
   };
 
@@ -124,10 +124,10 @@ export default function POSPage() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-bold text-amber-800 flex items-center gap-2">
-                  มี {pendingSyncCount} {t("ออเดอร์")}ค้างในเครื่อง (ออฟไลน์)
+                  {pendingSyncCount} {t("ออเดอร์รอส่ง")}
                 </p>
                 <p className="text-[9px] sm:text-[10px] font-medium text-amber-600 uppercase tracking-wide sm:tracking-widest">
-                  เปิดหน้าขายอีกครั้งเมื่อเน็ตกลับมาเพื่อส่งรายการ
+                  {t("ระบบจะส่งข้อมูลเมื่อเชื่อมต่อได้")}
                 </p>
               </div>
             </div>

@@ -1,4 +1,8 @@
 export const messages: Record<string,string> = {
+  "รับรายการขายแล้ว": "Sale queued",
+  "กำลังส่งข้อมูลไปยัง Google Sheets": "Syncing to Google Sheets",
+  "ออเดอร์รอส่ง": "orders pending sync",
+  "ระบบจะส่งข้อมูลเมื่อเชื่อมต่อได้": "Sync resumes when connected",
   "เกิดข้อผิดพลาด": "Error",
   "ไม่สามารถอัปเดตสถานะได้": "Unable to update status",
   "ลบเมนูสำเร็จ": "Menu deleted",

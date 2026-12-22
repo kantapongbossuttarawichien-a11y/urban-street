@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MenuItem, CartCup } from "@/types";
 import { sheetyApi } from "@/lib/api";
 import {
@@ -6,7 +6,6 @@ import {
   drainQueue,
   enqueueOrder,
   getQueueStorage,
-  isOrderSent,
   loadQueue,
   type SendSaleLine,
 } from "@/lib/offlineQueue";
@@ -30,7 +29,9 @@ export function usePOS() {
   } = useDataCache();
   const [cart, setCart] = useState<CartCup[]>([]);
   const [cartReady, setCartReady] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const submitting = useRef(false);
+  const isSaving = false;
+  useEffect(() => { submitting.current = false; }, [cart]);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const { reorderMenus } = useMenuOrderSync();
 
@@ -96,9 +97,12 @@ export function usePOS() {
     };
 
     void loadActiveScreen();
+    const onOnline = () => { void syncQueue().catch(console.error); };
+    window.addEventListener("online", onOnline);
 
     return () => {
       isCurrent = false;
+      window.removeEventListener("online", onOnline);
     };
   }, [activeTab, syncQueue, refreshDailyStats, refreshMenus]);
 
@@ -130,30 +134,21 @@ export function usePOS() {
     }
   };
 
-  const saveOrder = async () => {
-    if (cart.length === 0) return;
-
-    setIsSaving(true);
-    const orderTotal = total;
-    const storage = getQueueStorage();
-
-    // Queue the order before sending it, stamped with the time of sale: if the
-    // network drops or the page closes part-way, only the unsent cups are retried.
-    const order = createOfflineOrder(cart);
-    enqueueOrder(storage, order);
-    setCart([]);
-
+  const saveOrder = () => {
+    if (cart.length === 0 || submitting.current) return;
+    submitting.current = true;
     try {
-      await syncQueue();
-    } finally {
-      setIsSaving(false);
+      const storage = getQueueStorage();
+      enqueueOrder(storage, createOfflineOrder(cart));
+      setPendingSyncCount(loadQueue(storage).length);
+      setCart([]);
+      void syncQueue().catch(console.error);
+      return { queued: true };
+    } catch (error) {
+      submitting.current = false;
+      console.error("Unable to queue sale", error);
+      return { queued: false };
     }
-
-    if (isOrderSent(storage, order)) {
-      return { success: true, total: orderTotal };
-    }
-
-    return { success: false, offline: true };
   };
 
   return {
