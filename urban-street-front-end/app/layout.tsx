@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "รินหลิวชา | POS & Analytics",
   description: "ขายสินค้า จัดการเมนู และดูรายงานยอดขายสำหรับร้านรินหลิวชา",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/brand/logo.svg", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: "/brand/logo.svg", apple: "/pwa-icon-v6/180" },
   keywords: ["coffee", "pos", "sales tracker", "analytics", "urban street", "cafe"],
   authors: [{ name: "รินหลิวชา" }],
   appleWebApp: {
