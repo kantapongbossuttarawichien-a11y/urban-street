@@ -26,7 +26,7 @@ import { AddMenuModal } from "@/components/pos/AddMenuModal";
 import { ConfirmModal } from "@/components/pos/ConfirmModal";
 import { ToastNotification } from "@/components/common/ToastNotification";
 import { useMenuOrderSync } from "@/hooks/useMenuOrderSync";
-import { useDataCache } from "@/components/DataCacheProvider";
+import { useMenuCache } from "@/components/DataCacheProvider";
 import { useNativeNavigation } from "@/components/NativeNavigationContext";
 
 export default function MenuManagementPage() {
@@ -37,7 +37,7 @@ export default function MenuManagementPage() {
     isMenusInitialLoading: isLoading,
     refreshMenus,
     replaceMenus,
-  } = useDataCache();
+  } = useMenuCache();
   const [openSwipe, setOpenSwipe] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);

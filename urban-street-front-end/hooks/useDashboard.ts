@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { sheetyApi } from "@/lib/api";
-import { useDataCache } from "@/components/DataCacheProvider";
+import { useSalesCache } from "@/components/DataCacheProvider";
 import { useNativeNavigation } from "@/components/NativeNavigationContext";
 
 const bangkokDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -15,7 +15,7 @@ export function useDashboard() {
     isSalesInitialLoading,
     refreshSales,
     invalidateDailyStats,
-  } = useDataCache();
+  } = useSalesCache();
   const [period, setPeriod] = useState<TimePeriod>("today");
 
   const fetchSales = useCallback(

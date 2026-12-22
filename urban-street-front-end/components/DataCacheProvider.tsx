@@ -46,7 +46,10 @@ interface DataCacheContextValue {
   invalidateDailyStats: () => void;
 }
 
-const DataCacheContext = createContext<DataCacheContextValue | null>(null);
+type MenuCache = Pick<DataCacheContextValue, "menus" | "isMenusInitialLoading" | "isMenusRefreshing" | "refreshMenus" | "replaceMenus">;
+type SalesCache = Omit<DataCacheContextValue, keyof MenuCache>;
+const MenuContext = createContext<MenuCache | null>(null);
+const SalesContext = createContext<SalesCache | null>(null);
 
 function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedResource<T> {
   const [data, setData] = useState<T>(initialData);
@@ -145,20 +148,18 @@ export function DataCacheProvider({ children }: { children: ReactNode }) {
   const refreshDailyStats = useCallback(async (options?: RefreshOptions) =>
     summarize(await salesCache.refresh(options)), [salesCache.refresh, summarize]);
 
-  const value = useMemo<DataCacheContextValue>(() => ({
-    menus: menusCache.data,
+  const menuValue = useMemo<MenuCache>(() => ({
+    menus: menusCache.data, isMenusInitialLoading: menusCache.isInitialLoading, isMenusRefreshing: menusCache.isRefreshing, refreshMenus: menusCache.refresh, replaceMenus: menusCache.replace,
+  }), [menusCache.data, menusCache.isInitialLoading, menusCache.isRefreshing, menusCache.refresh, menusCache.replace]);
+  const salesValue = useMemo<SalesCache>(() => ({
     sales: salesCache.data,
     dailyStats: dailyStats,
-    isMenusInitialLoading: menusCache.isInitialLoading,
     isSalesInitialLoading: salesCache.isInitialLoading,
     isDailyStatsInitialLoading: salesCache.isInitialLoading,
-    isMenusRefreshing: menusCache.isRefreshing,
     isSalesRefreshing: salesCache.isRefreshing,
     isDailyStatsRefreshing: salesCache.isRefreshing,
-    refreshMenus: menusCache.refresh,
     refreshSales: salesCache.refresh,
     refreshDailyStats: refreshDailyStats,
-    replaceMenus: menusCache.replace,
     invalidateSales: salesCache.invalidate,
     invalidateDailyStats: salesCache.invalidate,
   }), [
@@ -167,11 +168,6 @@ export function DataCacheProvider({ children }: { children: ReactNode }) {
     salesCache.isRefreshing,
     refreshDailyStats,
     salesCache.invalidate,
-    menusCache.data,
-    menusCache.isInitialLoading,
-    menusCache.isRefreshing,
-    menusCache.refresh,
-    menusCache.replace,
     salesCache.data,
     salesCache.isInitialLoading,
     salesCache.isRefreshing,
@@ -179,15 +175,19 @@ export function DataCacheProvider({ children }: { children: ReactNode }) {
     salesCache.invalidate,
   ]);
 
-  return <DataCacheContext.Provider value={value}>{children}</DataCacheContext.Provider>;
+  return <MenuContext.Provider value={menuValue}><SalesContext.Provider value={salesValue}>{children}</SalesContext.Provider></MenuContext.Provider>;
 }
 
+export function useMenuCache() {
+  const value = useContext(MenuContext);
+  if (!value) throw new Error("Missing menu cache provider");
+  return value;
+}
+export function useSalesCache() {
+  const value = useContext(SalesContext);
+  if (!value) throw new Error("Missing sales cache provider");
+  return value;
+}
 export function useDataCache() {
-  const dataCache = useContext(DataCacheContext);
-
-  if (!dataCache) {
-    throw new Error("useDataCache must be used inside DataCacheProvider");
-  }
-
-  return dataCache;
+  return { ...useMenuCache(), ...useSalesCache() };
 }
