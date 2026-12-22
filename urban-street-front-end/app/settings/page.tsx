@@ -44,12 +44,12 @@ export default function SettingsPage() {
 
   return (
     <main className="min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground">
-      <header className="brand-header pos-header px-3 sm:px-5 sticky top-0 z-30">
+      <header className="brand-header pos-header ui-page-padding sticky top-0 z-30">
         <h1 className="brand-title">{t("ตั้งค่า")}</h1>
         <p className="brand-subtitle">{t("บัญชีและการตั้งค่าแอป")}</p>
       </header>
 
-      <section className="max-w-xl mx-auto px-3 py-4 space-y-4">
+      <section className="max-w-xl mx-auto ui-page-padding py-4 space-y-3">
         <div className="flex items-center gap-3 rounded-2xl border ui-surface bg-white p-3">
           <span className="grid place-items-center rounded-full bg-surface w-12 h-12">
             <UserRound size={20} />
@@ -67,7 +67,7 @@ export default function SettingsPage() {
         <div>
           <h2 className="text-xs text-stone-500 mb-2">{t("ทั่วไป")}</h2>
           <div className="rounded-2xl border ui-surface bg-white px-3">
-            <label className="flex items-center gap-3 min-h-14 text-sm">
+            <label className="flex items-center gap-3 min-h-12 text-sm">
               <Languages size={18} />
               <span className="flex-1">{t("ภาษาแอป")}</span>
               <select
@@ -92,7 +92,7 @@ export default function SettingsPage() {
               type="button"
               disabled={checking}
               onClick={update?.available ? update.apply : checkUpdate}
-              className="flex items-center gap-3 min-h-14 w-full text-left text-sm"
+              className="flex items-center gap-3 min-h-12 w-full text-left text-sm"
             >
               <RefreshCw size={18} />
               <span className="flex-1">
@@ -115,7 +115,7 @@ export default function SettingsPage() {
               </p>
             )}
 
-            <div className="flex items-center gap-3 min-h-14 text-sm">
+            <div className="flex items-center gap-3 min-h-12 text-sm">
               <Info size={18} />
               <span className="flex-1">{t("เกี่ยวกับแอป")}</span>
               <span className="text-xs text-stone-500">RIN LIU CHA POS</span>
@@ -125,7 +125,7 @@ export default function SettingsPage() {
 
         <button
           type="button"
-          className="flex items-center gap-3 min-h-14 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-red-700"
+          className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-red-700"
           onClick={handleSignOut}
         >
           <LogOut size={18} />
