@@ -1,11 +1,13 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 import { Plus } from "lucide-react";
 import { MenuItem } from "@/types";
 import { ProductThumbnail } from "./ProductThumbnail";
 interface MenuCardProps { item: MenuItem; onAdd: (item: MenuItem) => void; }
 export function MenuCard({ item, onAdd }: MenuCardProps) {
+  const { t } = useLanguage();
   return (
-    <button type="button" onClick={() => onAdd(item)} aria-label={`เพิ่ม ${item.name} ราคา ${item.price} บาท`} className="pos-card flex flex-col w-full h-full text-left overflow-hidden transition-[transform,background-color] active:bg-stone-50">
+    <button type="button" onClick={() => onAdd(item)} aria-label={`${t("เพิ่ม")} ${item.name} ${t("ราคา")} ${item.price} ${t("บาท")}`} className="pos-card flex flex-col w-full h-full text-left overflow-hidden transition-[transform,background-color] active:bg-stone-50">
       <div className="pos-product-image bg-surface">
         <ProductThumbnail name={item.name} size={320} />
       </div>

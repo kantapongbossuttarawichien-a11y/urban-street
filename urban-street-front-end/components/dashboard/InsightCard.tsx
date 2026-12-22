@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 
 import React from "react";
 import { Zap } from "lucide-react";
@@ -19,6 +20,7 @@ export function InsightCard({
   description,
   isLoading
 }: InsightCardProps) {
+  const { t } = useLanguage();
   if (!isLoading && metric.startsWith("0")) return null;
 
   return (

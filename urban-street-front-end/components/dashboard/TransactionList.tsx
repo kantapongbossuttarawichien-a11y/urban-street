@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 
 import React from "react";
 import { Transaction } from "@/types";
@@ -13,15 +14,16 @@ interface TransactionListProps {
 }
 
 export function TransactionList({ transactions, onVoid, isLoading, showDate }: TransactionListProps) {
+  const { t } = useLanguage();
   return (
     <div className="bg-white rounded-2xl border ui-surface overflow-hidden">
       <div className="p-3 sm:p-4 border-b border-stone-50 flex justify-between items-center bg-stone-50/30">
         <div>
-          <h4 className="text-sm font-semibold text-foreground">รายการขายล่าสุด</h4>
-          <p className="text-[11px] text-stone-500 mt-1">ประวัติการขายในช่วงเวลาที่เลือก</p>
+          <h4 className="text-sm font-semibold text-foreground">{t(t("รายการขายล่าสุด"))}</h4>
+          <p className="text-[11px] text-stone-500 mt-1">{t(t("ประวัติการขายในช่วงเวลาที่เลือก"))}</p>
         </div>
         <div className="px-2 py-1 rounded-full bg-white border border-stone-100 text-[9px] sm:text-[10px] font-bold text-foreground uppercase tracking-wide sm:tracking-widest shadow-sm whitespace-nowrap">
-          {transactions.length} รายการ
+          {transactions.length} {t("รายการ")}
         </div>
       </div>
 
@@ -30,11 +32,11 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
           <thead>
             <tr className="border-b border-stone-50">
               <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500">
-                {showDate ? "วันที่/เวลา" : "เวลา"}
+                {showDate ? t("วันที่/เวลา") : t("เวลา")}
               </th>
-              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500">รายการ</th>
-              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">ราคา</th>
-              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">จัดการ</th>
+              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500">{t(t("รายการ"))}</th>
+              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">{t(t("ราคา"))}</th>
+              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">{t(t("จัดการ"))}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-50">
@@ -88,13 +90,13 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
                       {tx.status !== 'voided' ? (
                         <button 
                           onClick={() => onVoid(tx.id)}
-                          aria-label="ยกเลิกรายการขาย"
+                          aria-label={t("ยกเลิกรายการขาย")}
                           className="min-h-11 min-w-11 grid place-items-center rounded-2xl bg-white border border-stone-100 text-stone-300 hover:text-red-500 hover:border-red-100 hover:shadow-md transition-all opacity-100"
                         >
                           <Trash2 size={16} />
                         </button>
                       ) : (
-                        <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest bg-red-50 px-2 py-1 rounded-lg">ยกเลิก</span>
+                        <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest bg-red-50 px-2 py-1 rounded-lg">{t(t("ยกเลิก"))}</span>
                       )}
                     </div>
                   </td>
@@ -105,7 +107,7 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
             {!isLoading && transactions.length === 0 && (
               <tr key="empty">
                 <td colSpan={4} className="px-3 sm:px-5 py-10 text-center">
-                  <p className="text-[10px] font-bold text-stone-200 uppercase tracking-[0.3em]">ไม่มีรายการขาย</p>
+                  <p className="text-[10px] font-bold text-stone-200 uppercase tracking-[0.3em]">{t(t("ไม่มีรายการขาย"))}</p>
                 </td>
               </tr>
             )}
