@@ -39,12 +39,12 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="login-landscape min-h-[100dvh] bg-background flex items-center justify-center px-5 pt-10 pb-24">
-      <section className="w-full max-w-[360px]">
-        <div className="mb-8 text-center"><Image src="/brand/logo.svg" alt="" width={96} height={73} className="mx-auto mb-3" unoptimized /><h1 className="text-2xl font-medium">รินหลิวชา</h1><p className="text-[11px] tracking-[.24em] font-medium mt-1">RIN LIU CHA</p></div>
+    <main className="login-landscape min-h-[100dvh] bg-background flex items-start justify-center px-5">
+      <section className="w-full max-w-[340px]">
+        <div className="mb-6 text-center"><Image src="/brand/logo.svg" alt="" width={84} height={64} className="mx-auto mb-2.5" unoptimized /><h1 className="text-xl font-medium">รินหลิวชา</h1><p className="text-[10px] tracking-[.24em] font-normal mt-1">RIN LIU CHA</p></div>
         <div className="px-1 sm:px-4">
-          <h2 className="text-lg font-medium">เข้าสู่ระบบ</h2>
-          <p className="text-xs text-stone-500 mt-1 mb-4">สำหรับเจ้าของร้านและพนักงาน</p>
+          <h2 className="text-base font-medium">เข้าสู่ระบบ</h2>
+          <p className="text-xs text-stone-500 mt-1 mb-3">สำหรับเจ้าของร้านและพนักงาน</p>
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="space-y-1">
               <label htmlFor="login-user" className="text-xs font-medium">ชื่อผู้ใช้</label>

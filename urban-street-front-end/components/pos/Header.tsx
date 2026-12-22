@@ -16,10 +16,10 @@ export function Header({ dailyRevenue, isLoading, onNavigate }: HeaderProps) {
   const { data: session } = useSession();
 
   return (
-    <header className="brand-header px-3 py-2.5 sm:px-5 flex justify-between items-center sticky top-0 z-30">
-      <div className="flex items-center gap-2.5"><Image src="/brand/logo.svg" alt="" width={34} height={26} unoptimized /><div>
+    <header className="brand-header pos-header px-3 sm:px-5 flex justify-between items-center sticky top-0 z-30">
+      <div className="flex items-center gap-2"><Image src="/brand/logo.svg" alt="" width={30} height={23} unoptimized /><div>
         <h1 className="brand-title">รินหลิวชา</h1>
-        <div className="text-xs text-stone-500 flex items-center gap-1.5 mt-0.5 font-medium">
+        <div className="text-xs text-stone-500 flex items-center gap-1.5 font-normal">
           <span>ยอดขายวันนี้:</span>
           {isLoading ? (
             <div className="h-4 w-16 bg-stone-100 rounded-md animate-pulse" />

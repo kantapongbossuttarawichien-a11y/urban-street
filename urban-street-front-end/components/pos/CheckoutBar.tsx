@@ -49,28 +49,21 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
         transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
         style={{ willChange: "transform" }}
         className={cn(
-          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFDF9] border border-stone-200 shadow-sm z-50 rounded-xl flex flex-col overflow-hidden",
-          isExpanded ? "h-[65dvh]" : "h-auto mb-1.5"
+          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFDF9] border border-stone-200 z-50 rounded-lg flex flex-col overflow-hidden",
+          isExpanded ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
         )}
       >
-        {/* Pull Handle / Toggle Header */}
-        <button type="button" aria-expanded={isExpanded} aria-label={isExpanded ? 'ย่อรายการ' : 'ดูรายการ'}
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="flex items-center justify-center gap-1.5 min-h-7 cursor-pointer group text-xs text-stone-500"
-        >
-          <ChevronUp size={14} className={isExpanded ? 'rotate-180' : ''} />
-          {isExpanded ? 'ย่อรายการ' : 'ดูรายการ'}
-        </button>
-
-        <div className="px-3 sm:px-5 pb-2 flex flex-col min-h-0 flex-1">
-          {/* Main Info Bar */}
-          <div className="flex gap-2 items-center mb-1">
-            <div className="flex-1">
-              <p className="text-xs text-stone-500 font-medium">ยอดรวม ({itemCount} แก้ว)</p>
-              <div className="flex items-baseline gap-2">
-                <span className="text-lg font-semibold text-foreground tabular-nums">฿ {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        <div className="px-3 sm:px-5 py-2 flex flex-col min-h-0 flex-1">
+          <div className="flex gap-2 items-center">
+            <button type="button" aria-expanded={isExpanded} aria-label={isExpanded ? "ย่อรายการ" : "ดูรายการ"}
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left rounded-md">
+              <div className="min-w-0">
+                <p className="text-[11px] text-stone-500">ยอดรวม ({itemCount} แก้ว)</p>
+                <p className="text-base font-semibold text-foreground tabular-nums">฿ {total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
               </div>
-            </div>
+              <ChevronUp size={16} strokeWidth={1.7} className={cn("text-stone-500 shrink-0", isExpanded && "rotate-180")} aria-hidden="true" />
+            </button>
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -78,7 +71,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
                 onSave();
               }}
               disabled={isLoading}
-              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 h-11 rounded-full disabled:opacity-50 transition-all active:scale-95 shadow-sm group"
+              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 min-h-11 rounded-lg disabled:opacity-50 transition-colors group shrink-0"
             >
               <span className="text-sm font-medium">
                 {isLoading ? "กำลังบันทึก..." : "บันทึกการขาย"}
@@ -96,7 +89,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
-                className="flex-1 flex flex-col overflow-hidden"
+                className="flex-1 flex flex-col overflow-hidden mt-3"
               >
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-semibold">รายละเอียดออเดอร์</h3>

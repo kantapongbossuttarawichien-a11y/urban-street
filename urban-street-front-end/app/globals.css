@@ -154,5 +154,66 @@ button:focus-visible, a:focus-visible { outline: 3px solid #829AB9; outline-offs
 .pos-card { background: var(--brand-paper); border-color: var(--brand-line); border-radius: 10px; min-height: 118px; }
 .pos-card:hover { border-color: #829AB9; }
 .product-thumb { background: #EEE7DC; object-fit: cover; }
-.login-landscape { background: url('/brand/landscape.webp') center bottom / min(100%, 520px) auto no-repeat; }
+.login-landscape {
+  position: relative;
+  isolation: isolate;
+  padding-top: max(clamp(36px, 15dvh, 132px), env(safe-area-inset-top, 0px));
+  padding-bottom: max(120px, calc(100px + env(safe-area-inset-bottom, 0px)));
+}
+.login-landscape::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: clamp(88px, 14dvh, 140px);
+  background: url('/brand/landscape.webp') right bottom / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+}
+@media (max-height: 620px) {
+  .login-landscape { padding-top: max(24px, env(safe-area-inset-top, 0px)); padding-bottom: 80px; }
+  .login-landscape::before { height: 64px; }
+}
+.pos-header { padding-top: max(5px, env(safe-area-inset-top, 0px)); padding-bottom: 5px; }
+.pos-header .brand-title { font-size: 16px; }
+.pos-product-image { aspect-ratio: 16 / 10; width: 100%; overflow: hidden; }
+.pos-product-image .product-thumb { width: 100%; height: 100%; object-fit: cover; object-position: 50% 43%; display: block; }
+.pos-card { min-height: 0; }
+
 @media (min-width: 640px) { .pos-menu-grid { grid-template-columns: repeat(auto-fill,minmax(168px,1fr)); } }
+
+/* Keep notifications below the OS status bar, including edge-to-edge PWAs. */
+.app-toast-layer {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  z-index: 1100;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.app-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(100%, 320px);
+  padding: 9px 12px;
+  background: var(--brand-paper);
+  color: var(--foreground);
+  border: 1px solid var(--brand-line);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgb(8 45 104 / 0.08);
+}
+@media (max-width: 767px) {
+  html.pwa-standalone .app-toast-layer {
+    /* Some Android PWAs report a zero inset even with a visible status bar. */
+    top: calc(max(40px, env(safe-area-inset-top, 0px)) + 8px);
+  }
+}
+main > header.menu-management-header {
+  padding-top: max(6px, env(safe-area-inset-top, 0px));
+  padding-bottom: 6px;
+}
+.menu-management-header .brand-title { font-size: 16px; }
