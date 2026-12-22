@@ -9,10 +9,10 @@ export function MenuCard({ item, onAdd }: MenuCardProps) {
       <div className="pos-product-image bg-surface">
         <ProductThumbnail name={item.name} size={320} />
       </div>
-      <div className="flex flex-col flex-1 justify-between px-2.5 py-1.5 gap-1">
-        <h3 className="text-[13px] font-medium leading-snug break-words">{item.name}</h3>
+      <div className="flex flex-col flex-1 justify-between px-3 py-2.5 gap-1">
+        <h3 className="text-sm font-semibold leading-snug break-words">{item.name}</h3>
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-sm tabular-nums">฿{item.price.toLocaleString()}</span>
+          <span className="font-semibold text-base tabular-nums">฿{item.price.toLocaleString()}</span>
           <span className="w-7 h-7 rounded-full bg-primary text-white grid place-items-center"><Plus size={14} strokeWidth={1.8} aria-hidden="true" /></span>
         </div>
       </div>

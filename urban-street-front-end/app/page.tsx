@@ -100,9 +100,9 @@ export default function POSPage() {
       <Header dailyRevenue={dailyRevenue} isLoading={isRevenueLoading} />
 
       <section className={`flex-1 w-full max-w-6xl mx-auto px-3 pt-3 sm:px-5 sm:pt-4 ${cart.length ? 'pb-24' : 'pb-4'}`}>
-        <div className="flex justify-between items-center gap-2 mb-2">
+        <div className="flex justify-between items-center gap-2 mb-3">
           <div className="flex items-baseline gap-2 min-w-0">
-            <h2 className="text-sm font-medium">เลือกเครื่องดื่ม</h2>
+            <h2 className="text-base font-semibold">เลือกเครื่องดื่ม</h2>
             <span className="text-[11px] text-stone-500 shrink-0">{menus.filter(item => item.isActive !== false).length} เมนู</span>
           </div>
           <button type="button" onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-1 min-h-11 px-2 text-xs font-medium text-primary shrink-0 rounded-xl hover:bg-surface" aria-label="เพิ่มเมนู">

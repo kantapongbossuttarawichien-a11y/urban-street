@@ -141,12 +141,12 @@ export default function MenuManagementPage() {
       {/* Header */}
       <header className="brand-header menu-management-header px-3 sm:px-5 border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
         <div>
-          <h1 className="brand-title">จัดการเมนู</h1>
+          <h1 className="brand-title">จัดการเมนู</h1><p className="brand-subtitle">จัดการรายการเครื่องดื่ม</p>
         </div>
         <button
           type="button"
           onClick={() => setShowAddModal(true)}
-          className="text-primary px-2 min-h-11 rounded-xl text-xs font-medium flex items-center gap-1 hover:bg-surface transition-colors"
+          className="bg-primary text-white px-3 min-h-11 rounded-full text-xs font-medium flex items-center gap-1 hover:bg-primary/90 transition-colors"
         >
           <Plus size={16} strokeWidth={1.7} aria-hidden="true" />
           เพิ่มเมนู
@@ -154,11 +154,11 @@ export default function MenuManagementPage() {
       </header>
 
       <div className="px-3 py-3 sm:px-5 sm:py-4 max-w-3xl mx-auto space-y-3">
-        <div className="grid grid-cols-3 gap-1 bg-surface rounded-xl p-1">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{label}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
+        <div className="menu-summary">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{label}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
           <div className="grid gap-3">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="bg-[#FFFDF9] p-2 rounded-2xl border ui-surface flex items-center justify-between animate-pulse">
+              <div key={i} className="bg-white p-2.5 rounded-2xl border ui-surface flex items-center justify-between animate-pulse">
                 <div className="flex items-center gap-2 flex-1">
                   <div className="w-8 h-8 rounded-lg bg-stone-100 shrink-0" />
                   <div className="space-y-2 flex-1">
@@ -276,7 +276,7 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-[#FFFDF9] p-2 rounded-2xl border ui-surface flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-lg ring-2 ring-black/5 z-50' : ''}`}
+      className={`bg-[#FFFFFF] p-2 rounded-2xl border ui-surface flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-lg ring-2 ring-black/5 z-50' : ''}`}
     >
       <div className="flex items-center gap-2 flex-1 min-w-0">
         <div {...attributes} {...listeners} className="flex items-center gap-2 cursor-grab active:cursor-grabbing flex-1 touch-none min-w-0">
@@ -284,9 +284,9 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
             <GripVertical size={16} />
           </div>
 
-          <ProductThumbnail name={item.name} size={44} className="w-11 h-11 rounded-lg" />
+          <ProductThumbnail name={item.name} size={48} className="w-12 h-12 rounded-xl" />
           <div className="min-w-0">
-            <h3 className="font-medium text-sm leading-snug break-words">{item.name}</h3>
+            <h3 className="font-semibold text-sm leading-snug break-words">{item.name}</h3>
             <p className="text-stone-500 text-xs">฿ {item.price} · {item.isActive !== false ? "เปิดขาย" : "ปิดขาย"}</p>
           </div>
         </div>
@@ -305,7 +305,7 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
         <button
           onClick={() => onDelete(item.id)}
           aria-label={`ลบ ${item.name}`}
-          className="min-h-11 min-w-11 grid place-items-center bg-stone-50 text-stone-400 rounded-xl hover:bg-red-50 hover:text-red-600 transition-colors"
+          className="min-h-11 min-w-11 grid place-items-center text-stone-400 rounded-full hover:bg-red-50 hover:text-red-600 transition-colors"
         >
           <Trash2 size={16} className="sm:hidden" />
           <Trash2 size={16} className="hidden sm:block" />
