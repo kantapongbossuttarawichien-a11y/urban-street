@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Plus, Trash2, GripVertical, Coffee, Pencil } from "lucide-react";
+import { Plus, Trash2, GripVertical, Coffee, ChevronRight, Tag } from "lucide-react";
 import { MenuItem } from "@/types";
 import { ProductThumbnail } from "@/components/pos/ProductThumbnail";
 import { sheetyApi } from "@/lib/api";
@@ -36,6 +36,7 @@ export default function MenuManagementPage() {
     refreshMenus,
     replaceMenus,
   } = useDataCache();
+  const [openSwipe, setOpenSwipe] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -92,6 +93,7 @@ export default function MenuManagementPage() {
   }, [activeTab, refreshMenus]);
 
   const handleDragEnd = (event: DragEndEvent) => {
+    setOpenSwipe(null);
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
@@ -208,6 +210,8 @@ export default function MenuManagementPage() {
                       key={item.id}
                       item={item}
                       onEdit={setEditingItem}
+                      revealed={openSwipe === String(item.id)}
+                      onReveal={(value) => setOpenSwipe(value ? String(item.id) : null)}
                       onToggle={toggleActive}
                       onDelete={handleDelete}
                     />
@@ -255,67 +259,69 @@ export default function MenuManagementPage() {
   );
 }
 
-function SortableMenuListItem({ item, onToggle, onDelete, onEdit }: {
-  item: MenuItem,
-  onToggle: (item: MenuItem) => void,
-  onEdit: (item: MenuItem) => void,
-  onDelete: (id: number | string) => void
+function SortableMenuListItem({ item, onToggle, onDelete, onEdit, revealed, onReveal }: {
+  item: MenuItem;
+  onToggle: (item: MenuItem) => void;
+  onEdit: (item: MenuItem) => void;
+  onDelete: (id: number | string) => void;
+  revealed: boolean;
+  onReveal: (value: boolean) => void;
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: item.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 50 : 0,
-    opacity: isDragging ? 0.5 : 1,
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const start = useRef<{x:number;y:number;id:number;horizontal:boolean;vertical:boolean} | null>(null);
+  const suppressClick = useRef(false);
+  const [offset, setOffset] = useState<number | null>(null);
+  const width = 76;
+  const active = item.isActive !== false;
+  const finish = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const gesture = start.current;
+    if (!gesture || gesture.id !== e.pointerId) return;
+    start.current = null;
+    setOffset(null);
+    if (gesture.horizontal) {
+      suppressClick.current = true;
+      if (!cancelled) {
+        const dx = e.clientX - gesture.x;
+        onReveal(revealed ? dx < 28 : dx < -35);
+      }
+    }
   };
-
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`bg-[#FFFFFF] p-2 rounded-2xl border ui-surface flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-lg ring-2 ring-black/5 z-50' : ''}`}
-    >
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        <div {...attributes} {...listeners} className="flex items-center gap-2 cursor-grab active:cursor-grabbing flex-1 touch-none min-w-0">
-          <div className="p-1 text-stone-300 hover:text-stone-500 transition-colors">
-            <GripVertical size={16} />
-          </div>
-
-          <ProductThumbnail name={item.name} size={48} className="w-12 h-12 rounded-xl" />
-          <div className="min-w-0">
+    <div ref={setNodeRef} style={{transform: CSS.Transform.toString(transform), transition, zIndex:isDragging?50:0}} className="relative overflow-hidden rounded-2xl shadow-sm">
+      <button type="button" tabIndex={revealed?0:-1} aria-hidden={!revealed} aria-label={`ลบ ${item.name}`} onClick={()=>{onReveal(false);onDelete(item.id);}} className="absolute inset-y-0 right-0 w-[76px] bg-red-600 text-white flex flex-col items-center justify-center gap-1 text-xs"><Trash2 size={20}/>ลบ</button>
+      <div
+        className={`relative flex items-center gap-2 bg-white p-3 rounded-2xl border border-stone-100 ${isDragging?"shadow-lg":""}`}
+        style={{transform:`translateX(${offset ?? (revealed?-width:0)}px)`,transition:offset===null?"transform 180ms ease": "none",touchAction:"pan-y"}}
+        onPointerDown={e=>{
+          suppressClick.current=false;
+          if(e.button!==0 || (e.target as Element).closest("button[data-control]")) return;
+          start.current={x:e.clientX,y:e.clientY,id:e.pointerId,horizontal:false,vertical:false};
+        }}
+        onPointerMove={e=>{
+          const g=start.current;
+          if(!g || g.id!==e.pointerId || g.vertical) return;
+          const dx=e.clientX-g.x,dy=e.clientY-g.y;
+          if(!g.horizontal && Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)){g.vertical=true;return;}
+          if(!g.horizontal && Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)){g.horizontal=true;e.currentTarget.setPointerCapture(e.pointerId);}
+          if(g.horizontal) setOffset(Math.max(-width,Math.min(0,(revealed?-width:0)+dx)));
+        }}
+        onPointerUp={e=>finish(e)}
+        onPointerCancel={e=>finish(e,true)}
+        onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}if((e.target as Element).closest("button[data-control]"))return;if(revealed)onReveal(false);else onEdit(item);}}
+      >
+        <button type="button" data-control {...attributes} {...listeners} aria-label={`จัดลำดับ ${item.name}`} className="shrink-0 touch-none cursor-grab text-stone-400 min-h-11 w-6 grid place-items-center"><GripVertical size={17}/></button>
+        <button type="button" aria-label={`แก้ไข ${item.name}`} className="flex items-center gap-3 flex-1 min-w-0 text-left" onKeyDown={e=>{if(e.key==="Delete"){e.preventDefault();onReveal(true);}}}>
+          <ProductThumbnail name={item.name} size={80} className="w-16 h-20 sm:w-20 rounded-xl shrink-0 object-cover"/>
+          <div className="min-w-0 flex-1">
             <h3 className="font-semibold text-sm leading-snug break-words">{item.name}</h3>
-            <p className="text-stone-500 text-xs">฿ {item.price} · {item.isActive !== false ? "เปิดขาย" : "ปิดขาย"}</p>
+            {item.details?.description && <p className="text-xs text-stone-500 line-clamp-2 mt-1">{item.details.description}</p>}
+            <span className="inline-flex items-center gap-1.5 mt-2 rounded-full bg-stone-100 px-2.5 py-1 text-sm font-semibold text-primary"><Tag size={13}/>฿ {item.price}</span>
           </div>
+        </button>
+        <div className="flex flex-col items-center gap-1 shrink-0">
+          <button type="button" data-control onClick={()=>{onReveal(false);onToggle(item);}} role="switch" aria-checked={active} aria-label={`เปิดขาย ${item.name}`} className="min-h-11 min-w-11 grid place-items-center"><span className={`w-10 h-6 rounded-full p-0.5 flex items-center ${active?"bg-primary justify-end":"bg-stone-300 justify-start"}`}><span className="w-5 h-5 bg-white rounded-full shadow-sm"/></span></button>
+          <ChevronRight size={18} className="text-stone-400" aria-hidden="true"/>
         </div>
-      </div>
-
-      <div className="flex items-center gap-0.5 sm:gap-2 relative z-10 shrink-0">
-        <button type="button" onClick={() => onEdit(item)} aria-label={`แก้ไข ${item.name}`} className="min-h-11 min-w-11 grid place-items-center rounded-full text-primary hover:bg-surface transition-colors"><Pencil size={16} /></button>
-        <button
-          onClick={() => onToggle(item)}
-          role="switch"
-          aria-checked={item.isActive !== false}
-          aria-label={`เปิดขาย ${item.name}`}
-          className="min-h-11 min-w-11 grid place-items-center rounded-xl"
-        >
-          <span aria-hidden="true" className={`w-9 h-5 rounded-full p-0.5 flex transition-colors ${item.isActive !== false ? "bg-primary justify-end" : "bg-stone-300 justify-start"}`}><span className="w-4 h-4 bg-white rounded-full shadow-sm" /></span>
-        </button>
-        <button
-          onClick={() => onDelete(item.id)}
-          aria-label={`ลบ ${item.name}`}
-          className="min-h-11 min-w-11 grid place-items-center text-stone-400 rounded-full hover:bg-red-50 hover:text-red-600 transition-colors"
-        >
-          <Trash2 size={16} className="sm:hidden" />
-          <Trash2 size={16} className="hidden sm:block" />
-        </button>
       </div>
     </div>
   );
