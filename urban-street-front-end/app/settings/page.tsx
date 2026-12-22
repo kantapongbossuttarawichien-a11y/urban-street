@@ -1,25 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { UserRound, Languages, RefreshCw, Info, LogOut } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { useAppUpdate } from "@/components/PWAProvider";
 
 export default function SettingsPage() {
   const { data: session } = useSession();
   const update = useAppUpdate();
-  const [language, setLanguage] = useState("th");
+  const {language,setLanguage:changeLanguage} = useLanguage();
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
-  useEffect(() => {
-    try { setLanguage(localStorage.getItem("urban-language") === "en" ? "en" : "th"); } catch { /* Keep the default language when storage is unavailable. */ }
-  }, []);
-  const en = language === "en";
-  const t = (th: string, english: string) => en ? english : th;
-  const changeLanguage = (value: string) => {
-    setLanguage(value);
-    try { localStorage.setItem("urban-language", value); } catch { /* Keep the selected language for this session. */ }
-  };
+  const t = (th: string, english: string) => language === "en" ? english : th;
   const checkUpdate = async () => {
     setChecking(true); setMessage("");
     try {
@@ -39,8 +32,8 @@ export default function SettingsPage() {
         <div>
           <h2 className="text-xs text-stone-500 mb-2">{t("ทั่วไป","General")}</h2>
           <div className="rounded-2xl border ui-surface bg-white px-3">
-            <label className="flex items-center gap-3 min-h-14 text-sm"><Languages size={18}/><span className="flex-1">{t("ภาษาหน้าตั้งค่า","Settings language")}</span><select className="bg-transparent text-sm min-h-11" value={language} onChange={e => changeLanguage(e.target.value)}><option value="th">ไทย</option><option value="en">English</option></select></label>
-            <p className="text-xs text-stone-500 pb-3">{t("ภาษาอื่นของระบบยังไม่เปลี่ยนตาม","Other screens remain in Thai for now.")}</p>
+            <label className="flex items-center gap-3 min-h-14 text-sm"><Languages size={18}/><span className="flex-1">{t("ภาษาแอป","App language")}</span><select className="bg-transparent text-sm min-h-11" value={language} onChange={e => changeLanguage(e.target.value)}><option value="th">ไทย</option><option value="en">English</option></select></label>
+            <p className="text-xs text-stone-500 pb-3">{t("เปลี่ยนภาษาทั้งแอป","Changes language across the app.")}</p>
           </div>
         </div>
         <div>

@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from "@/components/LanguageProvider";
 
 import { Coffee, BarChart3, List, Settings } from 'lucide-react';
 
@@ -17,8 +18,9 @@ interface AppNavigationProps {
 }
 
 export function AppNavigation({ activeTab, onTabChange }: AppNavigationProps) {
+  const { t } = useLanguage();
   return (
-    <nav className="app-navigation" aria-label="เมนูหลัก">
+    <nav className="app-navigation" aria-label={t("เมนูหลัก")}>
       {tabs.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
@@ -29,7 +31,7 @@ export function AppNavigation({ activeTab, onTabChange }: AppNavigationProps) {
           onClick={() => onTabChange(id)}
         >
           <span className="app-tab-icon"><Icon size={19} strokeWidth={activeTab === id ? 2 : 1.7} /></span>
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </button>
       ))}
     </nav>

@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 
 import React from "react";
 import { 
@@ -47,6 +48,7 @@ const TIME_PERIODS: { id: TimePeriod; label: string; fullLabel: string }[] = [
 ];
 
 export default function DashboardPage() {
+  const { t } = useLanguage();
   const {
     period,
     setPeriod,
@@ -63,7 +65,7 @@ export default function DashboardPage() {
       <header className="brand-header px-3 py-2.5 sm:px-5 sticky top-0 z-20 border-b border-stone-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="brand-title">รายงาน</h1><p className="brand-subtitle">ภาพรวมยอดขายของร้าน</p>
+            <h1 className="brand-title">{t(t("รายงาน"))}</h1><p className="brand-subtitle">{t(t("ภาพรวมยอดขายของร้าน"))}</p>
           </div>
           <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-xl border border-stone-100">
              {TIME_PERIODS.map(({ id, label }) => (
@@ -81,7 +83,7 @@ export default function DashboardPage() {
                      className="absolute inset-0 bg-primary rounded-xl"
                    />
                  )}
-                 <span className="relative z-10">{label}</span>
+                 <span className="relative z-10">{t(label)}</span>
                </button>
              ))}
           </div>
@@ -107,7 +109,7 @@ export default function DashboardPage() {
                  : "text-stone-500"
               )}
             >
-              {fullLabel === "7 วันล่าสุด" ? "7 วัน" : fullLabel}
+              {t(fullLabel === "7 วันล่าสุด" ? "7 วัน" : fullLabel)}
             </button>
           ))}
         </div>
@@ -115,35 +117,35 @@ export default function DashboardPage() {
         <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-6 gap-2.5 sm:gap-3">
           <MetricCard 
             className="col-span-2 lg:col-span-3 metric-hero"
-            title="ยอดขายรวม"
+            title={t("ยอดขายรวม")}
             value={`฿${metrics.revenue.toLocaleString()}`}
             icon={DollarSign}
             isLoading={isLoading}
-            subtitle="ยอดขายสุทธิทั้งหมด"
+            subtitle={t("ยอดขายสุทธิทั้งหมด")}
           />
           <MetricCard 
             className="lg:col-span-1"
-            title="จำนวนแก้ว"
+            title={t("จำนวนแก้ว")}
             value={metrics.cupCount}
             icon={Coffee}
             isLoading={isLoading}
-            subtitle="จำนวนที่ขายได้"
+            subtitle={t("จำนวนที่ขายได้")}
           />
           <MetricCard 
             className="lg:col-span-1"
-            title="จำนวนออเดอร์"
+            title={t("จำนวนออเดอร์")}
             value={metrics.orderCount}
             icon={ShoppingBag}
             isLoading={isLoading}
-            subtitle="รายการสั่งซื้อ"
+            subtitle={t("รายการสั่งซื้อ")}
           />
           <MetricCard 
             className="col-span-2 lg:col-span-1"
-            title="เฉลี่ยต่อบิล"
+            title={t("เฉลี่ยต่อบิล")}
             value={`฿${Math.round(metrics.aov)}`}
             icon={TrendingUp}
             isLoading={isLoading}
-            subtitle="ยอดเฉลี่ยต่อออเดอร์"
+            subtitle={t("ยอดเฉลี่ยต่อออเดอร์")}
           />
         </motion.div>
 
@@ -160,10 +162,10 @@ export default function DashboardPage() {
           {(!isLoading && fastestItem) && (
             <motion.div variants={itemVariants} className="lg:col-span-1">
               <InsightCard 
-                title="ขายดีที่สุด"
+                title={t("ขายดีที่สุด")}
                 itemName={fastestItem?.name || "-"}
-                metric={`${fastestItem?.count || 0} แก้ว`}
-                description="ขายได้ในช่วงนี้"
+                metric={`${fastestItem?.count || 0} ${t("แก้ว")}`}
+                description={t("ขายได้ในช่วงนี้")}
                 isLoading={isLoading}
               />
             </motion.div>
@@ -171,10 +173,10 @@ export default function DashboardPage() {
           {isLoading && (
             <motion.div variants={itemVariants} className="lg:col-span-1">
               <InsightCard 
-                title="ขายดีที่สุด"
+                title={t("ขายดีที่สุด")}
                 itemName="-"
-                metric="0 แก้ว"
-                description="ขายได้ในช่วงนี้"
+                metric={t("0 แก้ว")}
+                description={t("ขายได้ในช่วงนี้")}
                 isLoading={true}
               />
             </motion.div>

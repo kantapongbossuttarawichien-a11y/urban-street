@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 
 import React, { useState, useRef, useEffect } from "react";
 import { Plus, WifiOff } from "lucide-react";
@@ -24,6 +25,7 @@ import { ToastNotification } from "@/components/common/ToastNotification";
 import { usePOS } from "@/hooks/usePOS";
 
 export default function POSPage() {
+  const { t } = useLanguage();
   const {
     menus,
     cart,
@@ -35,6 +37,7 @@ export default function POSPage() {
     pendingSyncCount,
     addToCart,
     removeFromCart,
+    updateCup,
     handleDragEnd,
     saveOrder,
     fetchMenus,
@@ -89,9 +92,9 @@ export default function POSPage() {
   const onSaveOrder = async () => {
     const result = await saveOrder();
     if (result?.success) {
-      showToast("success", "บันทึกการขายสำเร็จ");
+      showToast("success", t("บันทึกการขายสำเร็จ"));
     } else if (result?.offline) {
-      showToast("error", "เน็ตขัดข้อง!", "ระบบบันทึกข้อมูลลงเครื่องให้แล้ว");
+      showToast("error", t("เน็ตขัดข้อง!"), t("ระบบบันทึกข้อมูลลงเครื่องให้แล้ว"));
     }
   };
 
@@ -102,10 +105,10 @@ export default function POSPage() {
       <section className={`flex-1 w-full max-w-6xl mx-auto px-3 pt-3 sm:px-5 sm:pt-4 ${cart.length ? 'pb-24' : 'pb-4'}`}>
         <div className="flex justify-between items-center gap-2 mb-3">
           <div className="flex items-baseline gap-2 min-w-0">
-            <h2 className="text-base font-semibold">เลือกเครื่องดื่ม</h2>
-            <span className="text-[11px] text-stone-500 shrink-0">{menus.filter(item => item.isActive !== false).length} เมนู</span>
+            <h2 className="text-base font-semibold">{t(t("เลือกเครื่องดื่ม"))}</h2>
+            <span className="text-[11px] text-stone-500 shrink-0">{menus.filter(item => item.isActive !== false).length} {t("เมนู")}</span>
           </div>
-          <button type="button" onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-1 min-h-11 px-2 text-xs font-medium text-primary shrink-0 rounded-xl hover:bg-surface" aria-label="เพิ่มเมนู">
+          <button type="button" onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-1 min-h-11 px-2 text-xs font-medium text-primary shrink-0 rounded-xl hover:bg-surface" aria-label={t("เพิ่มเมนู")}>
             <Plus size={16} strokeWidth={1.7} aria-hidden="true" /> เพิ่มเมนู
           </button>
         </div>
@@ -118,7 +121,7 @@ export default function POSPage() {
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-bold text-amber-800 flex items-center gap-2">
-                  มี {pendingSyncCount} ออเดอร์ค้างในเครื่อง (ออฟไลน์)
+                  มี {pendingSyncCount} {t("ออเดอร์")}ค้างในเครื่อง (ออฟไลน์)
                 </p>
                 <p className="text-[9px] sm:text-[10px] font-medium text-amber-600 uppercase tracking-wide sm:tracking-widest">
                   เปิดหน้าขายอีกครั้งเมื่อเน็ตกลับมาเพื่อส่งรายการ
@@ -128,7 +131,7 @@ export default function POSPage() {
           </div>
         )}
 
-        {!isLoading && !menus.some(item => item.isActive !== false) && <p className="py-10 text-center text-sm text-stone-500">ยังไม่มีเมนูที่เปิดขาย</p>}
+        {!isLoading && !menus.some(item => item.isActive !== false) && <p className="py-10 text-center text-sm text-stone-500">{t(t("ยังไม่มีเมนูที่เปิดขาย"))}</p>}
         {isLoading && menus.length === 0 ? (
           <div className="grid pos-menu-grid gap-3">
             {[...Array(8)].map((_, i) => (
@@ -171,6 +174,7 @@ export default function POSPage() {
         total={total} 
         onSave={onSaveOrder} 
         onRemoveItem={removeFromCart}
+        onUpdateCup={updateCup}
         isLoading={isSaving}
       />
 
@@ -179,10 +183,10 @@ export default function POSPage() {
         onClose={() => setShowAddModal(false)}
         onSuccess={() => {
           fetchMenus();
-          showToast("success", "เพิ่มเมนูสำเร็จ");
+          showToast("success", t("เพิ่มเมนูสำเร็จ"));
         }}
         onError={(msg) => {
-          showToast("error", "เกิดข้อผิดพลาด!", msg || "กรุณาลองใหม่อีกครั้ง");
+          showToast("error", t("เกิดข้อผิดพลาด!"), msg || t("กรุณาลองใหม่อีกครั้ง"));
         }}
         maxOrderIndex={Math.max(0, ...menus.map(m => Number(m.orderIndex) || 0))}
       />

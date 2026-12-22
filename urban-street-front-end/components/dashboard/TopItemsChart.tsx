@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 
 import React from "react";
 import { motion } from "framer-motion";
@@ -10,14 +11,15 @@ interface TopItemsChartProps {
 }
 
 export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
+  const { t } = useLanguage();
   const maxCount = Math.max(...data.map(d => d.count), 1);
 
   return (
     <div className="bg-[#FFFFFF] p-3 sm:p-4 rounded-2xl border ui-surface relative overflow-hidden h-full">
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h4 className="text-sm font-semibold text-foreground">เมนูขายดี</h4>
-          <p className="text-[11px] text-stone-500 mt-1">5 อันดับที่ลูกค้าเลือกมากที่สุด</p>
+          <h4 className="text-sm font-semibold text-foreground">{t(t("เมนูขายดี"))}</h4>
+          <p className="text-[11px] text-stone-500 mt-1">{t(t("5 อันดับที่ลูกค้าเลือกมากที่สุด"))}</p>
         </div>
       </div>
 
@@ -37,7 +39,7 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
                   {item.name}
                 </span>
                 <span className="text-xs text-stone-500 tabular-nums">
-                  {item.count} แก้ว
+                  {item.count} {t("แก้ว")}
                 </span>
               </div>
               <div className="relative h-2 w-full bg-stone-50 rounded-full overflow-hidden">

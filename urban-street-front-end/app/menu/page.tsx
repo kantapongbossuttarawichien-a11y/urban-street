@@ -1,7 +1,8 @@
 "use client";
+import { useLanguage } from "@/components/LanguageProvider";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Plus, Trash2, GripVertical, Coffee, Pencil } from "lucide-react";
+import { Plus, Trash2, GripVertical, Coffee, ChevronRight, Tag } from "lucide-react";
 import { MenuItem } from "@/types";
 import { ProductThumbnail } from "@/components/pos/ProductThumbnail";
 import { sheetyApi } from "@/lib/api";
@@ -29,6 +30,7 @@ import { useDataCache } from "@/components/DataCacheProvider";
 import { useNativeNavigation } from "@/components/NativeNavigationContext";
 
 export default function MenuManagementPage() {
+  const { t } = useLanguage();
   const { activeTab } = useNativeNavigation();
   const {
     menus,
@@ -36,6 +38,7 @@ export default function MenuManagementPage() {
     refreshMenus,
     replaceMenus,
   } = useDataCache();
+  const [openSwipe, setOpenSwipe] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -92,6 +95,7 @@ export default function MenuManagementPage() {
   }, [activeTab, refreshMenus]);
 
   const handleDragEnd = (event: DragEndEvent) => {
+    setOpenSwipe(null);
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
@@ -110,7 +114,7 @@ export default function MenuManagementPage() {
 
       await sheetyApi.updateMenuItem(item.id, { isActive: !item.isActive });
     } catch {
-      showToast("error", "เกิดข้อผิดพลาด", "ไม่สามารถอัปเดตสถานะได้");
+      showToast("error", t("เกิดข้อผิดพลาด"), t("ไม่สามารถอัปเดตสถานะได้"));
       fetchMenus();
     }
   };
@@ -128,9 +132,9 @@ export default function MenuManagementPage() {
       replaceMenus(menus.filter(m => String(m.id) !== String(id)));
       await sheetyApi.deleteMenuItem(id);
       
-      showToast("success", "ลบเมนูสำเร็จ");
+      showToast("success", t("ลบเมนูสำเร็จ"));
     } catch {
-      showToast("error", "เกิดข้อผิดพลาด", "ไม่สามารถลบเมนูได้");
+      showToast("error", t("เกิดข้อผิดพลาด"), t("ไม่สามารถลบเมนูได้"));
       fetchMenus();
     } finally {
       setItemToDelete(null);
@@ -142,7 +146,7 @@ export default function MenuManagementPage() {
       {/* Header */}
       <header className="brand-header menu-management-header px-3 sm:px-5 border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
         <div>
-          <h1 className="brand-title">จัดการเมนู</h1><p className="brand-subtitle">จัดการรายการเครื่องดื่ม</p>
+          <h1 className="brand-title">{t(t("จัดการเมนู"))}</h1><p className="brand-subtitle">{t(t("จัดการรายการเครื่องดื่ม"))}</p>
         </div>
         <button
           type="button"
@@ -155,7 +159,7 @@ export default function MenuManagementPage() {
       </header>
 
       <div className="px-3 py-3 sm:px-5 sm:py-4 max-w-3xl mx-auto space-y-3">
-        <div className="menu-summary">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{label}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
+        <div className="menu-summary">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{t(label)}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
           <div className="grid gap-3">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -178,7 +182,7 @@ export default function MenuManagementPage() {
           <>
             <div className="flex items-center justify-between ml-1">
               <p className="text-xs font-medium text-stone-500">
-                รายการเมนูทั้งหมด ({menus.length})
+                {t("รายการเมนูทั้งหมด")} ({menus.length})
               </p>
             </div>
 
@@ -195,8 +199,8 @@ export default function MenuManagementPage() {
                   {menus.length === 0 && (
                     <div className="flex flex-col items-center text-center py-6 px-3">
                       <Coffee size={24} strokeWidth={1.5} className="text-accent mb-2" aria-hidden="true" />
-                      <p className="text-sm font-medium">ยังไม่มีเมนู</p>
-                      <p className="text-xs text-stone-500 mt-1">เพิ่มเครื่องดื่มเพื่อเริ่มขาย</p>
+                      <p className="text-sm font-medium">{t(t("ยังไม่มีเมนู"))}</p>
+                      <p className="text-xs text-stone-500 mt-1">{t(t("เพิ่มเครื่องดื่มเพื่อเริ่มขาย"))}</p>
                       <button type="button" onClick={() => setShowAddModal(true)}
                         className="mt-2 min-h-11 inline-flex items-center justify-center gap-1 px-3 text-xs font-medium text-primary rounded-xl hover:bg-surface">
                         <Plus size={15} strokeWidth={1.7} aria-hidden="true" /> เพิ่มเมนูแรก
@@ -208,6 +212,8 @@ export default function MenuManagementPage() {
                       key={item.id}
                       item={item}
                       onEdit={setEditingItem}
+                      revealed={openSwipe === String(item.id)}
+                      onReveal={(value) => setOpenSwipe(value ? String(item.id) : null)}
                       onToggle={toggleActive}
                       onDelete={handleDelete}
                     />
@@ -226,10 +232,10 @@ export default function MenuManagementPage() {
         onClose={() => { setShowAddModal(false); setEditingItem(null); }}
         onSuccess={() => {
           fetchMenus();
-          showToast("success", editingItem ? "แก้ไขเมนูสำเร็จ" : "เพิ่มเมนูสำเร็จ");
+          showToast("success", editingItem ? t("แก้ไขเมนูสำเร็จ") : t("เพิ่มเมนูสำเร็จ"));
         }}
         onError={(msg) => {
-          showToast("error", "เกิดข้อผิดพลาด", msg || "กรุณาลองใหม่อีกครั้ง");
+          showToast("error", t("เกิดข้อผิดพลาด"), msg || t("กรุณาลองใหม่อีกครั้ง"));
         }}
         maxOrderIndex={Math.max(0, ...menus.map(m => Number(m.orderIndex) || 0))}
       />
@@ -238,10 +244,10 @@ export default function MenuManagementPage() {
         isOpen={showConfirmDelete}
         onClose={() => setShowConfirmDelete(false)}
         onConfirm={confirmDelete}
-        title="ยืนยันการลบเมนู"
-        message="คุณแน่ใจหรือไม่ที่จะลบเมนูนี้? ข้อมูลที่ลบแล้วไม่สามารถกู้คืนได้"
-        confirmText="ลบรายการ"
-        cancelText="ยกเลิก"
+        title={t("ยืนยันการลบเมนู")}
+        message={t("คุณแน่ใจหรือไม่ที่จะลบเมนูนี้? ข้อมูลที่ลบแล้วไม่สามารถกู้คืนได้")}
+        confirmText={t("ลบรายการ")}
+        cancelText={t("ยกเลิก")}
         variant="danger"
       />
 
@@ -255,67 +261,70 @@ export default function MenuManagementPage() {
   );
 }
 
-function SortableMenuListItem({ item, onToggle, onDelete, onEdit }: {
-  item: MenuItem,
-  onToggle: (item: MenuItem) => void,
-  onEdit: (item: MenuItem) => void,
-  onDelete: (id: number | string) => void
+function SortableMenuListItem({ item, onToggle, onDelete, onEdit, revealed, onReveal }: {
+  item: MenuItem;
+  onToggle: (item: MenuItem) => void;
+  onEdit: (item: MenuItem) => void;
+  onDelete: (id: number | string) => void;
+  revealed: boolean;
+  onReveal: (value: boolean) => void;
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: item.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 50 : 0,
-    opacity: isDragging ? 0.5 : 1,
+  const { t } = useLanguage();
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const start = useRef<{x:number;y:number;id:number;horizontal:boolean;vertical:boolean} | null>(null);
+  const suppressClick = useRef(false);
+  const [offset, setOffset] = useState<number | null>(null);
+  const width = 76;
+  const active = item.isActive !== false;
+  const finish = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const gesture = start.current;
+    if (!gesture || gesture.id !== e.pointerId) return;
+    start.current = null;
+    setOffset(null);
+    if (gesture.horizontal) {
+      suppressClick.current = true;
+      if (!cancelled) {
+        const dx = e.clientX - gesture.x;
+        onReveal(revealed ? dx < 28 : dx < -35);
+      }
+    }
   };
-
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`bg-[#FFFFFF] p-2 rounded-2xl border ui-surface flex items-center justify-between transition-all ${!item.isActive ? 'opacity-60 grayscale-[0.5]' : ''} ${isDragging ? 'shadow-lg ring-2 ring-black/5 z-50' : ''}`}
-    >
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        <div {...attributes} {...listeners} className="flex items-center gap-2 cursor-grab active:cursor-grabbing flex-1 touch-none min-w-0">
-          <div className="p-1 text-stone-300 hover:text-stone-500 transition-colors">
-            <GripVertical size={16} />
-          </div>
-
-          <ProductThumbnail name={item.name} size={48} className="w-12 h-12 rounded-xl" />
-          <div className="min-w-0">
+    <div ref={setNodeRef} style={{transform: CSS.Transform.toString(transform), transition, zIndex:isDragging?50:0}} className="relative overflow-hidden rounded-2xl shadow-sm">
+      <button type="button" tabIndex={revealed?0:-1} aria-hidden={!revealed} aria-label={`${t("ลบ")} ${item.name}`} onClick={()=>{onReveal(false);onDelete(item.id);}} className="absolute inset-y-0 right-0 w-[76px] bg-red-600 text-white flex flex-col items-center justify-center gap-1 text-xs"><Trash2 size={20}/>{t(t("ลบ"))}</button>
+      <div
+        className={`relative flex items-center gap-2 bg-white p-3 rounded-2xl border border-stone-100 ${isDragging?"shadow-lg":""}`}
+        style={{transform:`translateX(${offset ?? (revealed?-width:0)}px)`,transition:offset===null?"transform 180ms ease": "none",touchAction:"pan-y"}}
+        onPointerDown={e=>{
+          suppressClick.current=false;
+          if(e.button!==0 || (e.target as Element).closest("button[data-control]")) return;
+          start.current={x:e.clientX,y:e.clientY,id:e.pointerId,horizontal:false,vertical:false};
+        }}
+        onPointerMove={e=>{
+          const g=start.current;
+          if(!g || g.id!==e.pointerId || g.vertical) return;
+          const dx=e.clientX-g.x,dy=e.clientY-g.y;
+          if(!g.horizontal && Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)){g.vertical=true;return;}
+          if(!g.horizontal && Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)){g.horizontal=true;e.currentTarget.setPointerCapture(e.pointerId);}
+          if(g.horizontal) setOffset(Math.max(-width,Math.min(0,(revealed?-width:0)+dx)));
+        }}
+        onPointerUp={e=>finish(e)}
+        onPointerCancel={e=>finish(e,true)}
+        onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}if((e.target as Element).closest("button[data-control]"))return;if(revealed)onReveal(false);else onEdit(item);}}
+      >
+        <button type="button" data-control {...attributes} {...listeners} aria-label={`${t("จัดลำดับ")} ${item.name}`} className="shrink-0 touch-none cursor-grab text-stone-400 min-h-11 w-6 grid place-items-center"><GripVertical size={17}/></button>
+        <button type="button" aria-label={`${t("แก้ไข")} ${item.name}`} className="flex items-center gap-3 flex-1 min-w-0 text-left" onKeyDown={e=>{if(e.key==="Delete"){e.preventDefault();onReveal(true);}}}>
+          <ProductThumbnail name={item.name} size={80} className="w-16 h-20 sm:w-20 rounded-xl shrink-0 object-cover"/>
+          <div className="min-w-0 flex-1">
             <h3 className="font-semibold text-sm leading-snug break-words">{item.name}</h3>
-            <p className="text-stone-500 text-xs">฿ {item.price} · {item.isActive !== false ? "เปิดขาย" : "ปิดขาย"}</p>
+            {item.details?.description && <p className="text-xs text-stone-500 line-clamp-2 mt-1">{item.details.description}</p>}
+            <span className="inline-flex items-center gap-1.5 mt-2 rounded-full bg-stone-100 px-2.5 py-1 text-sm font-semibold text-primary"><Tag size={13}/>฿ {item.price}</span>
           </div>
+        </button>
+        <div className="flex flex-col items-center gap-1 shrink-0">
+          <button type="button" data-control onClick={()=>{onReveal(false);onToggle(item);}} role="switch" aria-checked={active} aria-label={`${t("เปิดขาย")} ${item.name}`} className="min-h-11 min-w-11 grid place-items-center"><span className={`w-10 h-6 rounded-full p-0.5 flex items-center ${active?"bg-primary justify-end":"bg-stone-300 justify-start"}`}><span className="w-5 h-5 bg-white rounded-full shadow-sm"/></span></button>
+          <ChevronRight size={18} className="text-stone-400" aria-hidden="true"/>
         </div>
-      </div>
-
-      <div className="flex items-center gap-0.5 sm:gap-2 relative z-10 shrink-0">
-        <button type="button" onClick={() => onEdit(item)} aria-label={`แก้ไข ${item.name}`} className="min-h-11 min-w-11 grid place-items-center rounded-full text-primary hover:bg-surface transition-colors"><Pencil size={16} /></button>
-        <button
-          onClick={() => onToggle(item)}
-          role="switch"
-          aria-checked={item.isActive !== false}
-          aria-label={`เปิดขาย ${item.name}`}
-          className="min-h-11 min-w-11 grid place-items-center rounded-xl"
-        >
-          <span aria-hidden="true" className={`w-9 h-5 rounded-full p-0.5 flex transition-colors ${item.isActive !== false ? "bg-primary justify-end" : "bg-stone-300 justify-start"}`}><span className="w-4 h-4 bg-white rounded-full shadow-sm" /></span>
-        </button>
-        <button
-          onClick={() => onDelete(item.id)}
-          aria-label={`ลบ ${item.name}`}
-          className="min-h-11 min-w-11 grid place-items-center text-stone-400 rounded-full hover:bg-red-50 hover:text-red-600 transition-colors"
-        >
-          <Trash2 size={16} className="sm:hidden" />
-          <Trash2 size={16} className="hidden sm:block" />
-        </button>
       </div>
     </div>
   );
