@@ -71,7 +71,7 @@ html {
 body { min-height: 100dvh; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 html.pwa-standalone,
 html.pwa-standalone body { touch-action: pan-x pan-y; }
-main > header { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+main > header { padding-top: max(10px, var(--app-top-inset)); }
 body:has(.app-navigation) { padding-bottom: var(--app-nav-height); }
 .modal-open { overflow: hidden; overscroll-behavior: none; }
 .app-modal-layer { position: fixed; inset: 0; z-index: 1000; min-height: 100dvh; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgb(28 25 23 / 0.6); backdrop-filter: blur(4px); }
@@ -84,8 +84,18 @@ body:has(.app-navigation) { padding-bottom: var(--app-nav-height); }
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible { outline: 3px solid #829AB9; outline-offset: 3px; }
 .checkout-sheet { bottom: var(--app-nav-height); }
-.pwa-status { padding: 12px 20px; background: #fef3c7; color: #78350f; font-size: 14px; }
-.pwa-status button { margin-left: 12px; text-decoration: underline; font-weight: 700; }
+.pwa-notices:empty { display: none; }
+.pwa-notices:not(:empty) { padding-top: var(--app-top-inset); }
+:root { --app-top-inset: env(safe-area-inset-top, 0px); }
+@media (max-width: 767px) {
+  html.pwa-standalone { --app-top-inset: max(40px, env(safe-area-inset-top, 0px)); }
+}
+.pwa-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 12px; background: var(--surface); color: var(--foreground); font-size: 12px; border-bottom: 1px solid var(--brand-line); }
+.pwa-status span { flex: 1; min-width: 0; }
+.pwa-status button { flex-shrink: 0; min-height: 44px; padding: 0 6px; color: var(--primary); font-weight: 500; text-decoration: underline; }
+body:has(.pwa-notices:not(:empty)) main > header { padding-top: 6px; }
+body:has(.pwa-notices:not(:empty)) .login-landscape { padding-top: clamp(24px, 8dvh, 72px); }
+
 .pwa-install { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f5f5f4; font-size: 14px; }
 .pwa-install img { border-radius: 10px; }
 .pwa-install div { flex: 1; }
@@ -174,7 +184,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #829AB9; outline-offs
   .login-landscape { padding-top: max(24px, env(safe-area-inset-top, 0px)); padding-bottom: 80px; }
   .login-landscape::before { height: 64px; }
 }
-.pos-header { padding-top: max(5px, env(safe-area-inset-top, 0px)); padding-bottom: 5px; }
+.pos-header { padding-top: max(5px, var(--app-top-inset)); padding-bottom: 5px; }
 .pos-header .brand-title { font-size: 16px; }
 .pos-product-image { aspect-ratio: 16 / 10; width: 100%; overflow: hidden; }
 .pos-product-image .product-thumb { width: 100%; height: 100%; object-fit: cover; object-position: 50% 43%; display: block; }
@@ -213,7 +223,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #829AB9; outline-offs
   }
 }
 main > header.menu-management-header {
-  padding-top: max(6px, env(safe-area-inset-top, 0px));
+  padding-top: max(6px, var(--app-top-inset));
   padding-bottom: 6px;
 }
 .menu-management-header .brand-title { font-size: 16px; }

@@ -75,9 +75,10 @@ export function PWAProvider() {
 
   return (
     <>
+      <div className="pwa-notices">
       {offline && <div className="pwa-status" role="status">ออฟไลน์ — รายการขายที่บันทึกในเครื่องยังอยู่ กรุณาเปิดหน้าขายอีกครั้งเมื่อเน็ตกลับมา</div>}
       {waiting && <div className="pwa-status" role="status">
-        มีเวอร์ชันใหม่ กรุณาบันทึกรายการก่อนอัปเดต
+        <span>มีเวอร์ชันใหม่ กรุณาบันทึกรายการก่อนอัปเดต</span>
         <button onClick={() => {
           navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
           waiting.postMessage({ type: 'SKIP_WAITING' });
@@ -91,6 +92,7 @@ export function PWAProvider() {
         }}>ติดตั้ง</button>}
         <button onClick={dismiss} aria-label="ปิดคำแนะนำติดตั้ง">×</button>
       </aside>}
+      </div>
     </>
   );
 }
