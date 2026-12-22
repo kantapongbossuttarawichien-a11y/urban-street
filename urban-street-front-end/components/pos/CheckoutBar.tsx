@@ -49,7 +49,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
         transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
         style={{ willChange: "transform" }}
         className={cn(
-          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFDF9] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden",
+          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFFFF] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden",
           isExpanded ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
         )}
       >

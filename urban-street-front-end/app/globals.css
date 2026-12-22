@@ -257,3 +257,27 @@ main > header.menu-management-header {
 .app-toast { border-radius: 14px; }
 .ui-surface { border-color: var(--brand-line); box-shadow: var(--card-shadow); }
 @media (prefers-reduced-motion: reduce) { .pos-card:active { transform: none; } }
+
+/* Contemporary Rin Liu Cha — warm white, navy and quiet surfaces. */
+:root { --background: #F8F6F3; --surface: #F0EEEB; --brand-paper: #FFFFFF; --brand-line: #EEECE9; --card-shadow: 0 2px 8px rgb(24 38 59 / .045); }
+.brand-header { background: var(--background); border: 0; }
+main > header.brand-header { padding-top: max(14px, var(--app-top-inset)); padding-bottom: 12px; }
+.brand-title, .pos-header .brand-title, .menu-management-header .brand-title { font-size: 23px; font-weight: 700; letter-spacing: -.025em; line-height: 1.35; }
+.brand-subtitle { color: #575B63; font-size: 12px; margin-top: 3px; }
+.ui-surface, .pos-card { background: var(--brand-paper); border-color: var(--brand-line); box-shadow: var(--card-shadow); }
+.app-navigation { background: rgb(255 255 255 / 97%); border-color: #EEECE9; border-radius: 24px; }
+.app-tab { color: #424955; }
+.app-tab[aria-pressed="true"] { background: #E9EDF3; }
+.pos-card { border-radius: 20px; }
+.metric-hero { position: relative; isolation: isolate; overflow: hidden; background: #123361; color: white; border-radius: 20px; padding: 18px; min-height: 120px; }
+.metric-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: url('/brand/logo.svg') right -18px center / 145px auto no-repeat; opacity: .12; filter: brightness(0) invert(1); pointer-events: none; }
+.metric-hero .metric-label, .metric-hero .metric-icon, .metric-hero .metric-subtitle { color: #E2EAF5; }
+.metric-hero .metric-value { font-size: 36px; line-height: 1.2; }
+.metric-tile { min-width: 0; }
+.menu-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; background: #F0EEEB; border-radius: 999px; padding: 4px; }
+.menu-summary > div { border-radius: 999px; min-height: 36px; }
+.menu-summary > div:first-child { background: var(--primary); color: white; }
+.menu-summary > div:first-child p { color: white; }
+.login-panel { background: white; border: 1px solid var(--brand-line); border-radius: 24px; padding: 20px; box-shadow: var(--card-shadow); }
+@media (max-width: 767px) { html.pwa-standalone main > header.brand-header { padding-top: max(40px, env(safe-area-inset-top,0px)); } }
+body:has(.pwa-notices:not(:empty)) main > header.brand-header { padding-top: 8px; }

@@ -63,7 +63,7 @@ export default function DashboardPage() {
       <header className="brand-header px-3 py-2.5 sm:px-5 sticky top-0 z-20 border-b border-stone-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="brand-title">รายงาน</h1>
+            <h1 className="brand-title">รายงาน</h1><p className="brand-subtitle">ภาพรวมยอดขายของร้าน</p>
           </div>
           <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-xl border border-stone-100">
              {TIME_PERIODS.map(({ id, label }) => (
@@ -95,7 +95,7 @@ export default function DashboardPage() {
         key={period}
         className="px-3 py-3 sm:px-5 sm:py-4 max-w-6xl mx-auto space-y-3"
       >
-        <div className="grid grid-cols-4 md:hidden gap-1 bg-[#EEE7DC] rounded-full p-1">
+        <div className="grid grid-cols-4 md:hidden gap-1 bg-[#F0EEEB] rounded-full p-1">
           {TIME_PERIODS.map(({ id, fullLabel }) => (
             <button
               key={id}
@@ -112,8 +112,9 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-6 gap-2.5 sm:gap-3">
           <MetricCard 
+            className="col-span-2 lg:col-span-3 metric-hero"
             title="ยอดขายรวม"
             value={`฿${metrics.revenue.toLocaleString()}`}
             icon={DollarSign}
@@ -121,6 +122,7 @@ export default function DashboardPage() {
             subtitle="ยอดขายสุทธิทั้งหมด"
           />
           <MetricCard 
+            className="lg:col-span-1"
             title="จำนวนแก้ว"
             value={metrics.cupCount}
             icon={Coffee}
@@ -128,6 +130,7 @@ export default function DashboardPage() {
             subtitle="จำนวนที่ขายได้"
           />
           <MetricCard 
+            className="lg:col-span-1"
             title="จำนวนออเดอร์"
             value={metrics.orderCount}
             icon={ShoppingBag}
@@ -135,6 +138,7 @@ export default function DashboardPage() {
             subtitle="รายการสั่งซื้อ"
           />
           <MetricCard 
+            className="col-span-2 lg:col-span-1"
             title="เฉลี่ยต่อบิล"
             value={`฿${Math.round(metrics.aov)}`}
             icon={TrendingUp}
