@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
-import { StartupSplash } from "@/components/StartupSplash";
 import { PWAProvider } from "@/components/PWAProvider";
 import { Providers } from "@/components/Providers";
 import { NativeAppShell } from "@/components/NativeAppShell";
@@ -52,7 +51,6 @@ export default function RootLayout({
       className={`${notoSansThai.variable} h-full antialiased font-sans selection:bg-stone-200`}
     >
       <body className="min-h-full flex flex-col bg-background">
-        <StartupSplash />
         <Providers><PWAProvider><NativeAppShell>{children}</NativeAppShell></PWAProvider></Providers>
       </body>
     </html>
