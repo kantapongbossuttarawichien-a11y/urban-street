@@ -35,6 +35,7 @@ export default function POSPage() {
     pendingSyncCount,
     addToCart,
     removeFromCart,
+    updateCup,
     handleDragEnd,
     saveOrder,
     fetchMenus,
@@ -171,6 +172,7 @@ export default function POSPage() {
         total={total} 
         onSave={onSaveOrder} 
         onRemoveItem={removeFromCart}
+        onUpdateCup={updateCup}
         isLoading={isSaving}
       />
 
