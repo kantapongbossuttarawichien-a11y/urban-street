@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: '/', name: 'รินหลิวชา', short_name: 'รินหลิวชา',
+    id: '/?app=rin-liu-cha', name: 'รินหลิวชา', short_name: 'รินหลิวชา',
     description: 'ขายสินค้า จัดการเมนู และดูยอดขาย รินหลิวชา',
     lang: 'th', start_url: '/', scope: '/', display: 'standalone',
     background_color: '#F8F3EB', theme_color: '#F8F3EB',

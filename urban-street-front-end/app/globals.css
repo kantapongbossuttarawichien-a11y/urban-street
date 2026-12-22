@@ -175,14 +175,11 @@ body:has(.pwa-notices:not(:empty)) .login-landscape { padding-top: clamp(24px, 8
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: auto 0 0;
-  height: clamp(88px, 14dvh, 140px);
-  background: url('/brand/landscape.svg') center bottom / 100% auto no-repeat;
-  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  inset: 0;
+  background: url('/brand/splash-bg.webp') center center / cover no-repeat;
 }
 @media (max-height: 620px) {
   .login-landscape { padding-top: max(24px, env(safe-area-inset-top, 0px)); padding-bottom: 80px; }
-  .login-landscape::before { height: 64px; }
 }
 .pos-header { padding-top: max(5px, var(--app-top-inset)); padding-bottom: 5px; }
 .pos-header .brand-title { font-size: 16px; }

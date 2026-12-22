@@ -19,13 +19,14 @@
 .background {
   position: absolute;
   inset: 0;
-  background: url('/brand/landscape.svg') center bottom / 100% auto no-repeat;
+  background: url('/brand/splash-bg.webp') center center / cover no-repeat;
   animation: appear 0.55s ease-out both;
 }
 
 .brand {
   position: relative;
   text-align: center;
+  padding-bottom: 8vh;
   animation: appear 0.95s ease-out 0.45s both;
 }
 
