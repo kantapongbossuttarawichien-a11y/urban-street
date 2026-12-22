@@ -42,7 +42,7 @@ html {
 /* Custom Utilities */
 @layer utilities {
   .btn-primary {
-    @apply bg-primary text-white font-bold py-2.5 px-4 rounded-lg active:scale-95 transition-all;
+    @apply bg-primary text-white font-bold py-2.5 px-4 rounded-xl active:scale-95 transition-all;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -227,3 +227,33 @@ main > header.menu-management-header {
   padding-bottom: 6px;
 }
 .menu-management-header .brand-title { font-size: 16px; }
+
+/* Soft modern UI: shared surfaces and compact native navigation. */
+:root {
+  --brand-line: #E8E1D7;
+  --card-shadow: 0 2px 8px rgb(8 45 104 / 0.045);
+  --app-nav-height: calc(68px + env(safe-area-inset-bottom, 0px));
+}
+.brand-header { border-bottom-color: transparent; }
+.brand-title { font-weight: 600; letter-spacing: -.015em; }
+.app-navigation {
+  left: max(10px, env(safe-area-inset-left, 0px));
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 4px;
+  max-width: 560px;
+  margin-inline: auto;
+  border: 1px solid var(--brand-line);
+  border-radius: 20px;
+  background: rgb(255 253 249 / 96%);
+  box-shadow: 0 4px 18px rgb(8 45 104 / 0.09);
+}
+.app-tab { border-radius: 14px; }
+.app-tab-icon { border-radius: 12px; }
+.app-tab[aria-pressed="true"] { background: #E9EEF5; }
+.pos-card { border-radius: 18px; border-color: var(--brand-line); box-shadow: var(--card-shadow); }
+.pos-card:active { transform: scale(.985); }
+.checkout-sheet { border-radius: 18px; box-shadow: 0 -3px 20px rgb(8 45 104 / 0.08); }
+.app-toast { border-radius: 14px; }
+.ui-surface { border-color: var(--brand-line); box-shadow: var(--card-shadow); }
+@media (prefers-reduced-motion: reduce) { .pos-card:active { transform: none; } }

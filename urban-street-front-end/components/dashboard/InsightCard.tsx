@@ -25,7 +25,7 @@ export function InsightCard({
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-[#EEE7DC] p-3 sm:p-4 rounded-xl text-foreground shadow-sm relative overflow-hidden group border border-[#DED6C6]"
+      className="bg-[#EEE7DC] p-3 sm:p-4 rounded-2xl text-foreground relative overflow-hidden group border ui-surface"
     >
       {/* Decorative background element */}
       
@@ -33,7 +33,7 @@ export function InsightCard({
       <div className="relative z-10 flex flex-col h-full justify-between">
         <div>
           <div className="flex items-center gap-2 sm:gap-3 mb-3">
-            <div className="p-1.5 rounded-md bg-[#FFFDF9]/50 text-[#082D68] shadow-sm">
+            <div className="p-1.5 rounded-lg bg-[#FFFDF9]/50 text-[#082D68] shadow-sm">
               <Zap size={15} fill="currentColor" className="sm:hidden" />
               <Zap size={15} fill="currentColor" className="hidden sm:block" />
             </div>
@@ -42,8 +42,8 @@ export function InsightCard({
 
           {isLoading ? (
             <div className="space-y-4">
-              <div className="h-8 sm:h-10 bg-[#FFFDF9]/30 animate-pulse rounded-xl sm:rounded-2xl w-40 sm:w-48" />
-              <div className="h-4 bg-[#FFFDF9]/30 animate-pulse rounded-xl w-full" />
+              <div className="h-8 sm:h-10 bg-[#FFFDF9]/30 animate-pulse rounded-2xl sm:rounded-2xl w-40 sm:w-48" />
+              <div className="h-4 bg-[#FFFDF9]/30 animate-pulse rounded-2xl w-full" />
             </div>
           ) : (
             <div className="space-y-2">

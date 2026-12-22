@@ -5,7 +5,7 @@ import { ProductThumbnail } from "./ProductThumbnail";
 interface MenuCardProps { item: MenuItem; onAdd: (item: MenuItem) => void; }
 export function MenuCard({ item, onAdd }: MenuCardProps) {
   return (
-    <button type="button" onClick={() => onAdd(item)} aria-label={`เพิ่ม ${item.name} ราคา ${item.price} บาท`} className="pos-card flex flex-col w-full h-full text-left overflow-hidden transition-colors active:bg-stone-50">
+    <button type="button" onClick={() => onAdd(item)} aria-label={`เพิ่ม ${item.name} ราคา ${item.price} บาท`} className="pos-card flex flex-col w-full h-full text-left overflow-hidden transition-[transform,background-color] active:bg-stone-50">
       <div className="pos-product-image bg-surface">
         <ProductThumbnail name={item.name} size={320} />
       </div>
@@ -13,7 +13,7 @@ export function MenuCard({ item, onAdd }: MenuCardProps) {
         <h3 className="text-[13px] font-medium leading-snug break-words">{item.name}</h3>
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium text-sm tabular-nums">฿{item.price.toLocaleString()}</span>
-          <span className="w-6 h-6 rounded-md bg-primary text-white grid place-items-center"><Plus size={14} strokeWidth={1.8} aria-hidden="true" /></span>
+          <span className="w-7 h-7 rounded-full bg-primary text-white grid place-items-center"><Plus size={14} strokeWidth={1.8} aria-hidden="true" /></span>
         </div>
       </div>
     </button>

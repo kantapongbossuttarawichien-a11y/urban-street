@@ -105,12 +105,12 @@ export default function POSPage() {
             <h2 className="text-sm font-medium">เลือกเครื่องดื่ม</h2>
             <span className="text-[11px] text-stone-500 shrink-0">{menus.filter(item => item.isActive !== false).length} เมนู</span>
           </div>
-          <button type="button" onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-1 min-h-11 px-2 text-xs font-medium text-primary shrink-0 rounded-lg hover:bg-surface" aria-label="เพิ่มเมนู">
+          <button type="button" onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-1 min-h-11 px-2 text-xs font-medium text-primary shrink-0 rounded-xl hover:bg-surface" aria-label="เพิ่มเมนู">
             <Plus size={16} strokeWidth={1.7} aria-hidden="true" /> เพิ่มเมนู
           </button>
         </div>
         {pendingSyncCount > 0 && (
-          <div className="mb-3 bg-amber-50 border border-amber-200 p-2.5 rounded-lg flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-500">
+          <div className="mb-3 bg-amber-50 border border-amber-200 p-2.5 rounded-xl flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-500">
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
                 <WifiOff size={18} className="sm:hidden" />
@@ -130,13 +130,13 @@ export default function POSPage() {
 
         {!isLoading && !menus.some(item => item.isActive !== false) && <p className="py-10 text-center text-sm text-stone-500">ยังไม่มีเมนูที่เปิดขาย</p>}
         {isLoading && menus.length === 0 ? (
-          <div className="grid pos-menu-grid gap-2">
+          <div className="grid pos-menu-grid gap-3">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="rounded-lg bg-white border border-stone-100 overflow-hidden animate-pulse">
+              <div key={i} className="rounded-2xl bg-white border ui-surface overflow-hidden animate-pulse">
                 <div className="pos-product-image bg-surface" />
                 <div className="space-y-2 p-2.5">
-                  <div className="h-3 bg-stone-50 rounded-md w-20" />
-                  <div className="h-4 bg-stone-50 rounded-md w-16" />
+                  <div className="h-3 bg-stone-50 rounded-lg w-20" />
+                  <div className="h-4 bg-stone-50 rounded-lg w-16" />
                 </div>
               </div>
             ))}
@@ -151,7 +151,7 @@ export default function POSPage() {
               items={menus.filter(m => m.isActive !== false).map(m => m.id)}
               strategy={rectSortingStrategy}
             >
-              <div className="grid pos-menu-grid gap-2">
+              <div className="grid pos-menu-grid gap-3">
                 {menus
                   .filter(item => item.isActive !== false)
                   .map((item) => (

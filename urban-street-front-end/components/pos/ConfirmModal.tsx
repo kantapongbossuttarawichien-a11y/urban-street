@@ -44,7 +44,7 @@ export function ConfirmModal({
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="bg-white w-full max-w-[320px] max-h-full rounded-xl p-4 sm:p-5 shadow-md relative z-10 overflow-hidden text-center"
+          className="bg-white w-full max-w-[320px] max-h-full rounded-2xl p-4 sm:p-5 shadow-md relative z-10 overflow-hidden text-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-modal-title"
@@ -69,7 +69,7 @@ export function ConfirmModal({
                   onConfirm();
                   onClose();
                 }}
-                className={`w-full min-h-11 py-2 rounded-lg font-medium text-sm transition-all active:scale-95  ${
+                className={`w-full min-h-11 py-2 rounded-xl font-medium text-sm transition-all active:scale-95  ${
                   variant === "danger" 
                     ? "bg-red-500 text-white shadow-red-500/20 hover:bg-red-600" 
                     : "bg-primary text-white shadow-black/10 hover:bg-primary/90"

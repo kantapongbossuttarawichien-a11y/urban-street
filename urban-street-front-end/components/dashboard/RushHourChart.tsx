@@ -13,7 +13,7 @@ export function RushHourChart({ data, isLoading }: RushHourChartProps) {
   const maxCount = Math.max(...data.map(d => d.count), 1);
 
   return (
-    <div className="bg-[#FFFDF9] p-3 sm:p-4 rounded-xl border border-stone-200 relative overflow-hidden group h-full">
+    <div className="bg-[#FFFDF9] p-3 sm:p-4 rounded-2xl border ui-surface relative overflow-hidden group h-full">
       <div className="flex justify-between items-end mb-3">
         <div>
           <h4 className="text-sm font-semibold text-foreground">ช่วงเวลาขายดี</h4>
@@ -35,7 +35,7 @@ export function RushHourChart({ data, isLoading }: RushHourChartProps) {
             <div key={d.hour} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group/bar">
                <div className="relative flex-1 w-full flex flex-col justify-end px-1">
                 {/* Tooltip on hover */}
-                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-bold px-3 py-1.5 rounded-xl opacity-0 group-hover/bar:opacity-100 transition-all scale-75 group-hover/bar:scale-100 whitespace-nowrap z-10 shadow-lg">
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-bold px-3 py-1.5 rounded-2xl opacity-0 group-hover/bar:opacity-100 transition-all scale-75 group-hover/bar:scale-100 whitespace-nowrap z-10 shadow-lg">
                   {d.count} แก้ว
                 </div>
                 
