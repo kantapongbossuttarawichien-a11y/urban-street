@@ -278,3 +278,54 @@ main > header.brand-header { padding-top: max(14px, var(--app-top-inset)); paddi
 .login-panel { background: white; border: 1px solid var(--brand-line); border-radius: 24px; padding: 20px; box-shadow: var(--card-shadow); }
 @media (max-width: 767px) { html.pwa-standalone main > header.brand-header { padding-top: max(40px, env(safe-area-inset-top,0px)); } }
 body:has(.pwa-notices:not(:empty)) main > header.brand-header { padding-top: 8px; }
+
+
+/* Shared UI sizing contract — CSS pixels, independent of screen width.
+   Product imagery, charts, switches and compact inline badges retain their own geometry. */
+:root {
+  --ui-button-height: 48px;
+  --ui-control-height: 44px;
+  --ui-input-height: 48px;
+  --ui-input-font: 16px;
+  --ui-title-font: 22px;
+  --ui-section-font: 16px;
+  --ui-body-font: 14px;
+  --ui-caption-font: 12px;
+  --ui-tag-font: 11px;
+  --ui-icon-size: 20px;
+  --ui-page-padding: 16px;
+  --ui-card-padding: 12px;
+  --ui-gap: 12px;
+  --ui-card-radius: 16px;
+  --ui-input-radius: 12px;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-size: var(--ui-body-font); }
+.brand-title, .pos-header .brand-title, .menu-management-header .brand-title, main h1 {
+  font-size: var(--ui-title-font); line-height: 1.35;
+}
+main h2 { font-size: var(--ui-section-font); line-height: 1.4; }
+.brand-subtitle { font-size: var(--ui-caption-font); }
+main > header.brand-header { padding-inline: var(--ui-page-padding); }
+.pos-card, .ui-surface { border-radius: var(--ui-card-radius); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+select, textarea {
+  min-height: var(--ui-input-height);
+  font-size: var(--ui-input-font);
+  border-radius: var(--ui-input-radius);
+}
+textarea { line-height: 1.5; }
+button[type="submit"], .btn-primary, .ui-button-primary {
+  min-height: var(--ui-button-height);
+  font-size: var(--ui-body-font);
+}
+.ui-button-secondary { min-height: var(--ui-control-height); font-size: var(--ui-body-font); }
+.ui-icon-button { width: var(--ui-control-height); height: var(--ui-control-height); flex-shrink: 0; }
+.ui-icon-button > svg { width: var(--ui-icon-size); height: var(--ui-icon-size); }
+button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--ui-control-height); }
+.ui-section-title { font-size: var(--ui-section-font); line-height: 1.4; }
+.ui-card-padding { padding: var(--ui-card-padding); }
+.ui-page-padding { padding-inline: var(--ui-page-padding); }
+.ui-gap { gap: var(--ui-gap); }
+.ui-caption { font-size: var(--ui-caption-font); }
+.ui-tag { font-size: var(--ui-tag-font); }
