@@ -36,7 +36,7 @@ const COLOR_OPTIONS = [
 
 export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderIndex, editingItem }: AddMenuModalProps) {
   const [newName, setNewName] = useState(editingItem?.name ?? "");
-  const [newPrice, setNewPrice] = useState("");
+  const [newPrice, setNewPrice] = useState(editingItem ? String(editingItem.price) : "");
   const [newColor, setNewColor] = useState(editingItem?.color ?? "bg-[#F8F5F2]");
   const [isLoading, setIsLoading] = useState(false);
 
