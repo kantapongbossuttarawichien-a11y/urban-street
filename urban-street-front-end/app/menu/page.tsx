@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Plus, Trash2, GripVertical, Coffee } from "lucide-react";
+import { Plus, Trash2, GripVertical, Coffee, Pencil } from "lucide-react";
 import { MenuItem } from "@/types";
 import { ProductThumbnail } from "@/components/pos/ProductThumbnail";
 import { sheetyApi } from "@/lib/api";
@@ -37,6 +37,7 @@ export default function MenuManagementPage() {
     replaceMenus,
   } = useDataCache();
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<number | string | null>(null);
 
@@ -206,6 +207,7 @@ export default function MenuManagementPage() {
                     <SortableMenuListItem
                       key={item.id}
                       item={item}
+                      onEdit={setEditingItem}
                       onToggle={toggleActive}
                       onDelete={handleDelete}
                     />
@@ -218,11 +220,13 @@ export default function MenuManagementPage() {
       </div>
 
       <AddMenuModal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
+        key={editingItem ? `edit-${editingItem.id}` : "add"}
+        editingItem={editingItem ?? undefined}
+        isOpen={showAddModal || editingItem !== null}
+        onClose={() => { setShowAddModal(false); setEditingItem(null); }}
         onSuccess={() => {
           fetchMenus();
-          showToast("success", "เพิ่มเมนูสำเร็จ");
+          showToast("success", editingItem ? "แก้ไขเมนูสำเร็จ" : "เพิ่มเมนูสำเร็จ");
         }}
         onError={(msg) => {
           showToast("error", "เกิดข้อผิดพลาด", msg || "กรุณาลองใหม่อีกครั้ง");
@@ -251,9 +255,10 @@ export default function MenuManagementPage() {
   );
 }
 
-function SortableMenuListItem({ item, onToggle, onDelete }: {
+function SortableMenuListItem({ item, onToggle, onDelete, onEdit }: {
   item: MenuItem,
   onToggle: (item: MenuItem) => void,
+  onEdit: (item: MenuItem) => void,
   onDelete: (id: number | string) => void
 }) {
   const {
@@ -292,7 +297,8 @@ function SortableMenuListItem({ item, onToggle, onDelete }: {
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2 relative z-10">
+      <div className="flex items-center gap-0.5 sm:gap-2 relative z-10 shrink-0">
+        <button type="button" onClick={() => onEdit(item)} aria-label={`แก้ไข ${item.name}`} className="min-h-11 min-w-11 grid place-items-center rounded-full text-primary hover:bg-surface transition-colors"><Pencil size={16} /></button>
         <button
           onClick={() => onToggle(item)}
           role="switch"
