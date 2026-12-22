@@ -1,1 +1,110 @@
-.screen{position:fixed;inset:0;z-index:9999;background:#F8F3EB;display:grid;place-items:center;overflow:hidden;pointer-events:none;color:#082D68}.background{position:absolute;inset:0;background:url('/brand/landscape.svg') center bottom / 100% auto no-repeat;animation:appear .55s ease-out both}.brand{position:relative;text-align:center;animation:appear 1.25s ease-out .55s both}.brand img{margin:auto auto 12px}.brand h1{font-size:1.5rem;font-weight:600}.brand p{font-size:10px;letter-spacing:.24em;margin-top:4px}.petals{position:absolute;inset:0}.petals i{position:absolute;top:0;left:82%;width:12px;height:8px;background:#fffdf6;border-radius:75% 25% 65% 35%;animation:float 5.5s linear -1s infinite}.petals i:nth-child(2){left:65%;animation-delay:-3s}.petals i:nth-child(3){left:94%;animation-delay:-4.5s}@keyframes appear{from{opacity:0}to{opacity:1}}@keyframes float{0%{opacity:0;transform:translateY(12vh)}15%{opacity:.8}75%{opacity:.65}100%{opacity:0;transform:translate(-90px,65vh) rotate(150deg)}}@media(prefers-reduced-motion:reduce){.background,.brand{animation:none}.petals{display:none}}
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #F8F3EB;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  color: #082D68;
+  opacity: 1;
+  transition: opacity 0.35s ease-out;
+}
+
+.exiting {
+  opacity: 0;
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  background: url('/brand/landscape.svg') center bottom / 100% auto no-repeat;
+  animation: appear 0.55s ease-out both;
+}
+
+.brand {
+  position: relative;
+  text-align: center;
+  animation: appear 0.95s ease-out 0.45s both;
+}
+
+.brand img {
+  margin: auto auto 12px;
+}
+
+.brand h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.brand p {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  margin-top: 4px;
+}
+
+.petals {
+  position: absolute;
+  inset: 0;
+}
+
+.petals i {
+  position: absolute;
+  top: 0;
+  left: 82%;
+  width: 12px;
+  height: 8px;
+  background: #fffdf6;
+  border-radius: 75% 25% 65% 35%;
+  animation: float 5.5s linear -1s infinite;
+}
+
+.petals i:nth-child(2) {
+  left: 65%;
+  animation-delay: -3s;
+}
+
+.petals i:nth-child(3) {
+  left: 94%;
+  animation-delay: -4.5s;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translateY(12vh);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-90px, 65vh) rotate(150deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    transition: none;
+  }
+  .background,
+  .brand {
+    animation: none;
+  }
+  .petals {
+    display: none;
+  }
+}
