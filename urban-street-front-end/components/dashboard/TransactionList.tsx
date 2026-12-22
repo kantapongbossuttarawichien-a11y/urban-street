@@ -14,7 +14,7 @@ interface TransactionListProps {
 
 export function TransactionList({ transactions, onVoid, isLoading, showDate }: TransactionListProps) {
   return (
-    <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+    <div className="bg-white rounded-2xl border ui-surface overflow-hidden">
       <div className="p-3 sm:p-4 border-b border-stone-50 flex justify-between items-center bg-stone-50/30">
         <div>
           <h4 className="text-sm font-semibold text-foreground">รายการขายล่าสุด</h4>
@@ -89,12 +89,12 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
                         <button 
                           onClick={() => onVoid(tx.id)}
                           aria-label="ยกเลิกรายการขาย"
-                          className="min-h-11 min-w-11 grid place-items-center rounded-lg bg-white border border-stone-100 text-stone-300 hover:text-red-500 hover:border-red-100 hover:shadow-md transition-all opacity-100"
+                          className="min-h-11 min-w-11 grid place-items-center rounded-2xl bg-white border border-stone-100 text-stone-300 hover:text-red-500 hover:border-red-100 hover:shadow-md transition-all opacity-100"
                         >
                           <Trash2 size={16} />
                         </button>
                       ) : (
-                        <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest bg-red-50 px-2 py-1 rounded-md">ยกเลิก</span>
+                        <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest bg-red-50 px-2 py-1 rounded-lg">ยกเลิก</span>
                       )}
                     </div>
                   </td>

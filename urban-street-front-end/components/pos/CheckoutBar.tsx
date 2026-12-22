@@ -49,7 +49,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
         transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
         style={{ willChange: "transform" }}
         className={cn(
-          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFDF9] border border-stone-200 z-50 rounded-lg flex flex-col overflow-hidden",
+          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFDF9] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden",
           isExpanded ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
         )}
       >
@@ -57,7 +57,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
           <div className="flex gap-2 items-center">
             <button type="button" aria-expanded={isExpanded} aria-label={isExpanded ? "ย่อรายการ" : "ดูรายการ"}
               onClick={() => setIsExpanded(!isExpanded)}
-              className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left rounded-md">
+              className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left rounded-lg">
               <div className="min-w-0">
                 <p className="text-[11px] text-stone-500">ยอดรวม ({itemCount} แก้ว)</p>
                 <p className="text-base font-semibold text-foreground tabular-nums">฿ {total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
@@ -71,7 +71,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
                 onSave();
               }}
               disabled={isLoading}
-              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 min-h-11 rounded-lg disabled:opacity-50 transition-colors group shrink-0"
+              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 min-h-11 rounded-xl disabled:opacity-50 transition-colors group shrink-0"
             >
               <span className="text-sm font-medium">
                 {isLoading ? "กำลังบันทึก..." : "บันทึกการขาย"}
@@ -99,10 +99,10 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, isLoading }: Ch
                   {cart.map((item, index) => (
                     <div
                       key={`${item.id}-${index}`}
-                      className="flex items-center justify-between p-2 bg-stone-50 rounded-lg border border-stone-100"
+                      className="flex items-center justify-between p-2 bg-stone-50 rounded-xl border border-stone-100"
                     >
                       <div className="flex items-center gap-2">
-                        <div className={cn("w-7 h-7 rounded-md flex items-center justify-center text-black/40", item.color || "bg-stone-200")}>
+                        <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center text-black/40", item.color || "bg-stone-200")}>
                           <span className="text-xs font-bold">{index + 1}</span>
                         </div>
                         <div>

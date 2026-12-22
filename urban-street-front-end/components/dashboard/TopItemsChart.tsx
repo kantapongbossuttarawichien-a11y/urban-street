@@ -13,7 +13,7 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
   const maxCount = Math.max(...data.map(d => d.count), 1);
 
   return (
-    <div className="bg-[#FFFDF9] p-3 sm:p-4 rounded-xl border border-stone-200 relative overflow-hidden h-full">
+    <div className="bg-[#FFFDF9] p-3 sm:p-4 rounded-2xl border ui-surface relative overflow-hidden h-full">
       <div className="flex justify-between items-start mb-3">
         <div>
           <h4 className="text-sm font-semibold text-foreground">เมนูขายดี</h4>

@@ -65,20 +65,20 @@ export default function DashboardPage() {
           <div>
             <h1 className="brand-title">รายงาน</h1>
           </div>
-          <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-lg border border-stone-100">
+          <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-xl border border-stone-100">
              {TIME_PERIODS.map(({ id, label }) => (
                <button
                  key={id}
                  onClick={() => setPeriod(id)}
                  className={cn(
-                   "px-6 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all relative",
+                   "px-6 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all relative",
                    period === id ? "text-white" : "text-stone-400 hover:text-stone-600"
                  )}
                >
                  {period === id && (
                    <motion.div 
                      layoutId="active-tab"
-                     className="absolute inset-0 bg-primary rounded-lg"
+                     className="absolute inset-0 bg-primary rounded-xl"
                    />
                  )}
                  <span className="relative z-10">{label}</span>

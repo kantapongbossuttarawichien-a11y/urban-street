@@ -83,7 +83,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
         <motion.div 
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="bg-white w-full max-w-[360px] max-h-full overflow-y-auto rounded-xl p-4 sm:p-5 shadow-md relative z-10"
+          className="bg-white w-full max-w-[360px] max-h-full overflow-y-auto rounded-2xl p-4 sm:p-5 shadow-md relative z-10"
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-menu-title"
@@ -96,7 +96,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
               <button 
                 onClick={onClose}
                 aria-label="Close modal"
-                className="min-h-11 min-w-11 grid place-items-center bg-stone-50 rounded-lg hover:bg-stone-100 transition-colors text-stone-400 hover:text-foreground"
+                className="min-h-11 min-w-11 grid place-items-center bg-stone-50 rounded-xl hover:bg-stone-100 transition-colors text-stone-400 hover:text-foreground"
               >
                 <X size={18} />
               </button>
@@ -119,7 +119,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="เช่น Espresso, Latte"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-lg min-h-11 py-2 pl-9 pr-3 text-sm font-medium outline-none focus:bg-white focus:border-black transition-all group-hover:bg-stone-100/50"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl min-h-11 py-2 pl-9 pr-3 text-sm font-medium outline-none focus:bg-white focus:border-black transition-all group-hover:bg-stone-100/50"
                     required
                     autoFocus
                   />
@@ -143,7 +143,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                     value={newPrice}
                     onChange={(e) => setNewPrice(e.target.value)}
                     placeholder="55"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-lg min-h-11 py-2 pl-9 pr-3 text-sm font-medium outline-none focus:bg-white focus:border-black transition-all group-hover:bg-stone-100/50"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl min-h-11 py-2 pl-9 pr-3 text-sm font-medium outline-none focus:bg-white focus:border-black transition-all group-hover:bg-stone-100/50"
                     required
                   />
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-300 font-medium text-sm group-focus-within:text-foreground transition-colors">฿</span>
@@ -164,7 +164,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                       onClick={() => setNewColor(option.value)}
                       aria-label={`Select color ${option.name}`}
                       aria-pressed={newColor === option.value}
-                      className={`min-h-11 w-full rounded-lg transition-all flex items-center justify-center border-2 ${
+                      className={`min-h-11 w-full rounded-xl transition-all flex items-center justify-center border-2 ${
                         newColor === option.value 
                           ? 'border-black scale-110 shadow-lg ring-4 ring-black/5' 
                           : 'border-stone-50 scale-100 hover:scale-105 hover:border-stone-200'
@@ -190,7 +190,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                 <button 
                   type="submit"
                   disabled={isLoading}
-                  className="flex-[2] bg-primary text-white min-h-11 py-2 rounded-lg font-medium text-sm flex items-center justify-center gap-2 sm:gap-3 active:scale-95 transition-all disabled:opacity-50  hover:bg-primary/90"
+                  className="flex-[2] bg-primary text-white min-h-11 py-2 rounded-xl font-medium text-sm flex items-center justify-center gap-2 sm:gap-3 active:scale-95 transition-all disabled:opacity-50  hover:bg-primary/90"
                 >
                   {isLoading ? (
                     <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
