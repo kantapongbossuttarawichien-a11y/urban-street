@@ -81,7 +81,7 @@ export default function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground font-sans pb-4 selection:bg-stone-200">
-      <header className="brand-header px-3 py-2.5 sm:px-5 sticky top-0 z-20 border-b border-stone-50">
+      <header className="brand-header ui-page-padding py-2.5 sticky top-0 z-20 border-b border-stone-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="brand-title">{t("รายงาน")}</h1><p className="brand-subtitle">{t("ภาพรวมยอดขายของร้าน")}</p>
@@ -114,7 +114,7 @@ export default function DashboardPage() {
         initial="hidden"
         animate="visible"
         key={period}
-        className="px-3 py-3 sm:px-5 sm:py-4 max-w-6xl mx-auto space-y-3"
+        className="ui-page-padding py-3 sm:py-4 max-w-6xl mx-auto space-y-3"
       >
         <div className="grid grid-cols-4 md:hidden gap-1 bg-[#F0EEEB] rounded-full p-1">
           {TIME_PERIODS.map(({ id, fullLabel }) => (
