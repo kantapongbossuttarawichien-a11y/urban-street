@@ -41,7 +41,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
           isExpanded ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
         )}
       >
-        <div className="px-3 sm:px-5 py-2 flex flex-col min-h-0 flex-1">
+        <div className="ui-page-padding py-2 flex flex-col min-h-0 flex-1">
           <div className="flex gap-2 items-center">
             <button type="button" aria-expanded={isExpanded} aria-label={isExpanded ? t("ย่อรายการ") : t("ดูรายการ")}
               onClick={() => {setIsExpanded(!isExpanded);}}
@@ -63,7 +63,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
                 onSave();
               }}
               disabled={isLoading}
-              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 min-h-11 rounded-xl disabled:opacity-50 transition-colors group shrink-0"
+              className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 ui-button-primary rounded-xl disabled:opacity-50 transition-colors group shrink-0"
             >
               <span className="text-sm font-medium">
                 {isLoading ? t("กำลังบันทึก...") : t("บันทึกการขาย")}
