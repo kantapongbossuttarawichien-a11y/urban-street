@@ -1,5 +1,6 @@
 export interface MenuDetails {
   description: string;
+  image?: string;
   sizesEnabled: boolean;
   sizes: {label:string; extra:number}[];
   sweetnessEnabled: boolean;

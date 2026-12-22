@@ -314,7 +314,7 @@ function SortableMenuListItem({ item, onToggle, onDelete, onEdit, revealed, onRe
       >
         <button type="button" data-control {...attributes} {...listeners} aria-label={`${t("จัดลำดับ")} ${item.name}`} className="shrink-0 touch-none cursor-grab text-stone-400 min-h-11 w-6 grid place-items-center"><GripVertical size={17}/></button>
         <button type="button" aria-label={`${t("แก้ไข")} ${item.name}`} className="flex items-center gap-2.5 flex-1 min-w-0 text-left" onKeyDown={e=>{if(e.key==="Delete"){e.preventDefault();onReveal(true);}}}>
-          <ProductThumbnail name={item.name} size={64} className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 object-cover"/>
+          <ProductThumbnail name={item.name} image={item.details?.image} size={64} className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 object-cover"/>
           <div className="min-w-0 flex-1">
             <h3 className="font-semibold text-sm leading-snug break-words">{item.name}</h3>
             {item.details?.description && <p className="text-xs text-stone-500 line-clamp-2 mt-1">{item.details.description}</p>}

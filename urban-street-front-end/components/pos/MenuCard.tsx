@@ -10,7 +10,7 @@ export const MenuCard = memo(function MenuCard({ item, onAdd }: MenuCardProps) {
   return (
     <button type="button" onClick={() => onAdd(item)} aria-label={`${t("เพิ่ม")} ${item.name} ${t("ราคา")} ${item.price} ${t("บาท")}`} className="pos-card flex flex-col w-full h-full text-left overflow-hidden transition-[transform,background-color] active:bg-stone-50">
       <div className="pos-product-image bg-surface">
-        <ProductThumbnail name={item.name} size={320} />
+        <ProductThumbnail name={item.name} image={item.details?.image} size={320} />
       </div>
       <div className="flex flex-col flex-1 justify-between px-3 py-2.5 gap-1">
         <h3 className="text-sm font-semibold leading-snug break-words">{item.name}</h3>
