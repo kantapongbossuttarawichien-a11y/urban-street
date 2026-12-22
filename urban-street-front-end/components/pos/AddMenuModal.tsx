@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowLeft, Check, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, Plus, Save, Trash2, CupSoda, Cuboid, Palette, Tag } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ModalPortal } from "@/components/common/ModalPortal";
 import { sheetyApi } from "@/lib/api";
@@ -40,7 +40,7 @@ function pillClass(selected: boolean) {
   return (
     "min-h-11 px-3 rounded-full text-xs font-medium border " +
     (selected
-      ? "bg-primary/10 border-primary text-primary"
+      ? "bg-primary border-primary text-white"
       : "bg-stone-50 border-stone-100 text-stone-600")
   );
 }
@@ -167,40 +167,28 @@ function MenuEditor({
     <div
       className="fixed inset-0 z-[1000] bg-background flex flex-col"
       style={{
-        paddingTop: "env(safe-area-inset-top, 0px)",
         paddingBottom: "env(safe-area-inset-bottom, 0px)",
       }}
     >
-      <header className="flex items-center gap-3 px-4 py-3 shrink-0">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onClose}
-          aria-label={t("ย้อนกลับ")}
-          className="min-h-11 min-w-11 grid place-items-center"
-        >
-          <ArrowLeft size={22} />
-        </button>
-        <div>
-          <h1 className="text-xl font-bold">
-            {editingItem ? t("แก้ไขเมนู") : t("เพิ่มเมนู")}
-          </h1>
-          <p className="text-xs text-stone-500">
-            {t("ข้อมูลและตัวเลือกเครื่องดื่ม")}
-          </p>
-        </div>
-      </header>
-
       <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 space-y-3 w-full max-w-xl mx-auto">
-          <div className="flex gap-3 items-start">
+        <div className="flex-1 overflow-y-auto overscroll-contain w-full">
+          <div className="relative w-full max-w-xl mx-auto">
             <MenuImagePicker
+              hero
               name={name}
               image={details.image}
               onChange={(image) => patchDetails({ image })}
               disabled={busy}
             />
-            <div className="flex-1 min-w-0 space-y-2">
+            <button type="button" disabled={busy} onClick={onClose}
+              aria-label={t("ย้อนกลับ")}
+              className="absolute left-4 z-10 w-11 h-11 rounded-full bg-white/95 text-primary grid place-items-center"
+              style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}>
+              <ArrowLeft size={22} />
+            </button>
+          </div>
+          <div className="relative -mt-3 rounded-t-[28px] bg-background px-4 pt-5 pb-4 space-y-3 w-full max-w-xl mx-auto">
+            <div className="space-y-2">
               <label className="block text-xs font-medium">
                 {t("ชื่อเมนู")}
                 <input
@@ -220,7 +208,6 @@ function MenuEditor({
                 />
               </label>
             </div>
-          </div>
 
           <div className="grid grid-cols-2 gap-3 items-end">
             <label className="text-xs font-medium">
@@ -250,7 +237,7 @@ function MenuEditor({
 
           <section className={CARD_CLASS}>
             <div className="flex justify-between items-center">
-              <h2 className="font-semibold text-sm">{t("ขนาดแก้ว")}</h2>
+              <h2 className="font-semibold text-sm flex items-center gap-2"><CupSoda size={19} />{t("ขนาดแก้ว")}</h2>
               <ToggleSwitch
                 checked={details.sizesEnabled}
                 onChange={(sizesEnabled) => patchDetails({ sizesEnabled })}
@@ -330,7 +317,7 @@ function MenuEditor({
 
           <section className={CARD_CLASS}>
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-sm">{t("ระดับความหวาน")}</h2>
+              <h2 className="font-semibold text-sm flex items-center gap-2"><Cuboid size={19} />{t("ระดับความหวาน")}</h2>
               <ToggleSwitch
                 checked={details.sweetnessEnabled}
                 onChange={(sweetnessEnabled) =>
@@ -363,7 +350,7 @@ function MenuEditor({
           </section>
 
           <section className={CARD_CLASS}>
-            <h2 className="font-semibold text-sm">{t("ธีมสี")}</h2>
+            <h2 className="font-semibold text-sm flex items-center gap-2"><Palette size={19} />{t("ธีมสี")}</h2>
             <div className="flex gap-2 overflow-x-auto py-1">
               {MENU_COLOR_OPTIONS.map((option) => (
                 <button
@@ -385,7 +372,7 @@ function MenuEditor({
           </section>
 
           <section className={CARD_CLASS}>
-            <h2 className="font-semibold text-sm">{t("แท็ก")}</h2>
+            <h2 className="font-semibold text-sm flex items-center gap-2"><Tag size={19} />{t("แท็ก")}</h2>
             <div className="flex flex-wrap gap-2">
               {MENU_TAGS.map((tag) => {
                 const selected = details.tags.includes(tag);
@@ -415,6 +402,7 @@ function MenuEditor({
               {error}
             </p>
           )}
+          </div>
         </div>
 
         <footer className="shrink-0 bg-background border-t border-stone-100 px-4 py-3 w-full max-w-xl mx-auto space-y-1">
