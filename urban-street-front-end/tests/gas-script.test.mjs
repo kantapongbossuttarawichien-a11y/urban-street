@@ -126,3 +126,26 @@ test('a timestamp stored as a date cell matches the ISO text the app received', 
 test('a malformed body is answered with an error, not an exception', () => {
   assert.equal(gas().postRaw('not json').error, 'Invalid JSON body');
 });
+
+ test('batch retries do not duplicate sales', () => {
+  const api = gas();
+  const rows = [sale('a'.repeat(32)), sale('b'.repeat(32))];
+  const request = {action:'addBatch', sheet:'sales', payload:{rows}, token:TOKEN};
+  assert.equal(api.post(request).success,true);
+  assert.equal(api.post(request).success,true);
+  assert.equal(api.sheets.sales.data.length,3);
+  assert.equal(api.lock.held,0);
+});
+test('batch refuses missing saleId column', () => {
+  const api = gas({salesHeaders: SALES_HEADERS.slice(0,-1)});
+  assert.match(api.post({action:'addBatch',sheet:'sales',payload:{rows:[sale('a'.repeat(32))]},token:TOKEN}).error,/saleId/);
+  assert.equal(api.sheets.sales.data.length,1);
+});
+test('today scope preserves original row numbers', () => {
+  const api = gas();
+  api.post({action:'add',sheet:'sales',payload:{...sale('old'),timestamp:'2000-01-01T00:00:00Z'},token:TOKEN});
+  api.post({action:'add',sheet:'sales',payload:{...sale('new'),timestamp:new Date().toISOString()},token:TOKEN});
+  const rows = api.get({sheet:'sales',scope:'today',token:TOKEN}).sales;
+  assert.equal(rows.length,1);
+  assert.equal(rows[0]._rowNumber,3);
+});

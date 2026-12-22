@@ -11,7 +11,7 @@ function parseMenuDetails(raw: unknown): MenuItem["details"] {
 type SheetName = "menu" | "sales";
 
 interface ProxyMutation {
-  action: "add" | "update" | "delete";
+  action: "add" | "update" | "delete" | "addBatch";
   sheet: SheetName;
   id?: number | string;
   /** Finds a sales row by saleId, or by row number checked against time and item. */
@@ -33,8 +33,8 @@ export const sheetyApi = {
   },
 
   /** Reads a whole sheet. */
-  async _get<T>(sheet: SheetName): Promise<GASResponse<T>> {
-    const response = await fetch(`/api/proxy?sheet=${sheet}`, { cache: "no-store" });
+  async _get<T>(sheet: SheetName, todayOnly = false): Promise<GASResponse<T>> {
+    const response = await fetch(`/api/proxy?sheet=${sheet}${todayOnly ? "&scope=today" : ""}`, { cache: "no-store" });
     return this._readProxyResponse<GASResponse<T>>(response);
   },
 
@@ -108,13 +108,24 @@ export const sheetyApi = {
     });
   },
 
+  async addSalesBatch(lines: PendingSaleLine[], timestamp: string): Promise<void> {
+    if (lines.length === 1) return this.addSale(lines[0], timestamp);
+    try {
+      const result = await this._post({ action: "addBatch", sheet: "sales", payload: { rows: lines.map(line => ({ timestamp, items: line.name, total: line.price, status: "completed", saleId: line.saleId })) } });
+      if (!result || typeof result !== "object" || !("success" in result) || result.success !== true) throw new Error("Invalid batch acknowledgement");
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.includes("Unknown action")) throw error;
+      for (const line of lines) await this.addSale(line, timestamp);
+    }
+  },
+
   /**
    * Fetches daily sales statistics.
    */
   async getDailyStats(): Promise<DailyStats> {
     try {
-      const data = await this._get<SalesRecord>("sales");
-      if (!data?.sales) return { total: 0, count: 0 };
+      const data = await this._get<SalesRecord>("sales", true);
+      if (!Array.isArray(data?.sales)) throw new Error("Invalid sales response");
 
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
       const todaySales = data.sales.filter((s: SalesRecord) => {
@@ -129,7 +140,7 @@ export const sheetyApi = {
       };
     } catch (error) {
       console.error("sheetyApi.getDailyStats error:", error);
-      return { total: 0, count: 0 };
+      throw error;
     }
   },
 

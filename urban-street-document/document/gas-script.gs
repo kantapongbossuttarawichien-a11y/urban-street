@@ -31,7 +31,14 @@ function doGet(e) {
   const headers = data[0];
   const rows = data.slice(1);
 
+  const todayOnly = sheetName === "sales" && params.scope === "today";
+  const today = todayOnly ? Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd") : "";
+  const timestampCol = headers.indexOf("timestamp");
   const result = rows.map((row, index) => {
+    if (todayOnly) {
+      const date = new Date(row[timestampCol]);
+      if (isNaN(date.getTime()) || Utilities.formatDate(date, "Asia/Bangkok", "yyyy-MM-dd") !== today) return null;
+    }
     const obj = {};
     headers.forEach((header, i) => {
       obj[header] = row[i];
@@ -39,7 +46,7 @@ function doGet(e) {
     // เพิ่ม _rowNumber แยกออกมา เพื่อใช้ใน update โดยไม่ชนกับคอลัมน์ id
     obj._rowNumber = index + 2;
     return obj;
-  });
+  }).filter(row => row !== null);
 
   const output = {};
   output[sheetName] = result;
@@ -69,6 +76,25 @@ function doPost(e) {
       const headers = sheet.getRange(1, 1, 1, last).getValues()[0];
       if (headers.indexOf("details") === -1) sheet.getRange(1, last + 1).setValue("details");
     } finally { schemaLock.releaseLock(); }
+  }
+
+  if (data.action === "addBatch") {
+    const rows = data.payload && data.payload.rows;
+    if (data.sheet !== "sales" || !Array.isArray(rows) || rows.length < 1 || rows.length > 50 || !rows.every(r => r && typeof r.saleId === "string" && /^[a-f0-9]{32}$/.test(r.saleId) && typeof r.items === "string" && typeof r.total === "number" && Number.isFinite(r.total) && r.total >= 0 && typeof r.timestamp === "string" && Number.isFinite(Date.parse(r.timestamp)) && r.status === "completed")) return JSONResponse({error:"Invalid batch"});
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      const col = headers.indexOf("saleId") + 1;
+      if (!col) return JSONResponse({error:"Missing saleId column"});
+      const last = sheet.getLastRow();
+      const seen = new Set(last > 1 ? sheet.getRange(2, col, last - 1, 1).getValues().map(r => String(r[0])) : []);
+      const pending = [];
+      rows.forEach(r => { if (!seen.has(r.saleId)) { seen.add(r.saleId); pending.push(headers.map(h => r[h] === undefined ? "" : r[h])); } });
+      if (pending.length) sheet.getRange(last + 1, 1, pending.length, headers.length).setValues(pending);
+      SpreadsheetApp.flush();
+      return JSONResponse({success:true});
+    } finally { lock.releaseLock(); }
   }
 
   if (data.action === "add") {

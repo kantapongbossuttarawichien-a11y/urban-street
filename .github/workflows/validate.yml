@@ -1,0 +1,27 @@
+name: Validate frontend
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: urban-street-front-end
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: urban-street-front-end/package-lock.json
+      - run: npm ci
+      - name: Dependency audit (full report)
+        run: npm audit --json > audit.json || true
+      - name: Print audit findings
+        run: cat audit.json
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npm run build

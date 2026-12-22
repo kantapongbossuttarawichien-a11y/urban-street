@@ -11,7 +11,7 @@ import { readSaleRowMatch } from "@/lib/sales";
  */
 
 const ALLOWED_SHEETS = new Set(["menu", "sales"]);
-const ALLOWED_ACTIONS = new Set(["add", "update", "delete"]);
+const ALLOWED_ACTIONS = new Set(["add", "update", "delete", "addBatch"]);
 
 function getBackendConfig() {
   // NEXT_PUBLIC_SHEETY_API_URL is the old name, still read here (server-side only)
@@ -64,6 +64,7 @@ export async function GET(request: Request) {
   const target = new URL(url);
   target.searchParams.set("action", "get");
   target.searchParams.set("sheet", sheet);
+  if (sheet === "sales" && new URL(request.url).searchParams.get("scope") === "today") target.searchParams.set("scope", "today");
   if (token) target.searchParams.set("token", token);
 
   try {
@@ -71,6 +72,7 @@ export async function GET(request: Request) {
     const response = await fetch(target, {
       method: "GET",
       cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
       redirect: "follow",
     });
     const result = await relay(response);
@@ -107,6 +109,10 @@ export async function POST(request: Request) {
   if (payload !== undefined && (payload === null || typeof payload !== "object" || Array.isArray(payload))) {
     return jsonError("Invalid payload", 400);
   }
+  if (action === "addBatch") {
+    const rows = (payload as { rows?: unknown } | undefined)?.rows;
+    if (sheet !== "sales" || !Array.isArray(rows) || rows.length < 1 || rows.length > 50 || !rows.every(row => row && typeof row.saleId === "string" && /^[a-f0-9]{32}$/.test(row.saleId) && typeof row.items === "string" && typeof row.total === "number" && Number.isFinite(row.total) && row.total >= 0 && typeof row.timestamp === "string" && Number.isFinite(Date.parse(row.timestamp)) && row.status === "completed")) return jsonError("Invalid batch", 400);
+  }
   if (where === null) return jsonError("Invalid where", 400);
 
   try {
@@ -114,6 +120,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, sheet, id, where, payload, token: token || undefined }),
+      signal: AbortSignal.timeout(20_000),
       redirect: "follow", // GAS answers through a redirect to googleusercontent.com
     });
     return await relay(response);

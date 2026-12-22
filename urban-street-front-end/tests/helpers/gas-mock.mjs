@@ -19,6 +19,12 @@ function createRange(data, row, col, numRows, numCols) {
   };
   return {
     getValues: () => cells(),
+    setValues: values => {
+      values.forEach((valuesRow, r) => {
+        while (data.length < row + r) data.push([]);
+        valuesRow.forEach((value, c) => { data[row + r - 1][col + c - 1] = value; });
+      });
+    },
     setValue: value => {
       while (data.length < row) data.push([]);
       data[row - 1][col - 1] = value;
@@ -55,7 +61,9 @@ export function loadGasScript({ sheets = {}, properties = {} } = {}) {
   const sheetObjects = Object.fromEntries(Object.entries(sheets).map(([name, rows]) => [name, createSheet(rows)]));
   const lock = { held: 0, waits: 0 };
   const context = {
+    Utilities: { formatDate: (date, timeZone) => new Intl.DateTimeFormat('en-CA', { timeZone, year:'numeric', month:'2-digit', day:'2-digit' }).format(date) },
     SpreadsheetApp: {
+      flush: () => {},
       getActiveSpreadsheet: () => ({
         getId: () => 'spreadsheet-id',
         getSheetByName: name => sheetObjects[name] || null,

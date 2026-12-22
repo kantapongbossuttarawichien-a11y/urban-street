@@ -1,10 +1,11 @@
 "use client";
 import { useLanguage } from "@/components/LanguageProvider";
+import { memo } from "react";
 import { Plus } from "lucide-react";
 import { MenuItem } from "@/types";
 import { ProductThumbnail } from "./ProductThumbnail";
 interface MenuCardProps { item: MenuItem; onAdd: (item: MenuItem) => void; }
-export function MenuCard({ item, onAdd }: MenuCardProps) {
+export const MenuCard = memo(function MenuCard({ item, onAdd }: MenuCardProps) {
   const { t } = useLanguage();
   return (
     <button type="button" onClick={() => onAdd(item)} aria-label={`${t("เพิ่ม")} ${item.name} ${t("ราคา")} ${item.price} ${t("บาท")}`} className="pos-card flex flex-col w-full h-full text-left overflow-hidden transition-[transform,background-color] active:bg-stone-50">
@@ -20,4 +21,4 @@ export function MenuCard({ item, onAdd }: MenuCardProps) {
       </div>
     </button>
   );
-}
+});

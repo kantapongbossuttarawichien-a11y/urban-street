@@ -126,3 +126,22 @@ test('new sale ids are unique 32-character hex strings', () => {
   assert.match(a, /^[0-9a-f]{32}$/);
   assert.notEqual(a, b);
 });
+
+test('batch failure retains unacknowledged cups and retry clears them', async () => {
+  const storage = memoryStorage();
+  const order = createOfflineOrder(cups(Array(51).fill('Tea')), new Date(), ids);
+  enqueueOrder(storage,order);
+  const sent = [];
+  const single = async () => { throw new Error('unexpected single'); };
+  const first = await drainQueue(storage,single,async lines => { if(lines.length===1) throw new Error('offline'); sent.push(...lines); });
+  assert.deepEqual(first,{sent:50,pendingOrders:1});
+  assert.equal(loadQueue(storage)[0].lines.length,1);
+  await drainQueue(storage,single,async lines => { sent.push(...lines); });
+  assert.equal(new Set(sent.map(x=>x.saleId)).size,51);
+  assert.equal(loadQueue(storage).length,0);
+});
+
+test('storage read failure is not mistaken for an empty queue', () => {
+  const storage = {getItem: () => {throw new Error('storage unavailable');},setItem: () => {throw new Error('unexpected write');}};
+  assert.throws(() => enqueueOrder(storage, createOfflineOrder(cups(['Tea']))), /storage unavailable/);
+});

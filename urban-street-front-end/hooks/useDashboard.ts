@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { sheetyApi } from "@/lib/api";
-import { useDataCache } from "@/components/DataCacheProvider";
+import { useSalesCache } from "@/components/DataCacheProvider";
 import { useNativeNavigation } from "@/components/NativeNavigationContext";
+
+const bangkokDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
+const bangkokHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", hourCycle: "h23", hour: "2-digit" });
 
 export type TimePeriod = "today" | "yesterday" | "7d" | "month";
 
@@ -12,7 +15,7 @@ export function useDashboard() {
     isSalesInitialLoading,
     refreshSales,
     invalidateDailyStats,
-  } = useDataCache();
+  } = useSalesCache();
   const [period, setPeriod] = useState<TimePeriod>("today");
 
   const fetchSales = useCallback(
@@ -42,15 +45,15 @@ export function useDashboard() {
 
   const filteredSales = useMemo(() => {
     const now = new Date();
-    const todayStr = now.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+    const todayStr = bangkokDate.format(now);
 
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+    const yesterdayStr = bangkokDate.format(yesterday);
 
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-    const sevenDaysAgoStr = sevenDaysAgo.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+    const sevenDaysAgoStr = bangkokDate.format(sevenDaysAgo);
 
     const [currentYear, currentMonthStr] = todayStr.split("-");
     const currentMonth = Number(currentMonthStr);
@@ -60,7 +63,7 @@ export function useDashboard() {
       const saleDateObj = new Date(sale.timestamp);
       if (isNaN(saleDateObj.getTime())) return false;
 
-      const saleDateBangkokStr = saleDateObj.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+      const saleDateBangkokStr = bangkokDate.format(saleDateObj);
 
       switch (period) {
         case "today":
@@ -98,11 +101,7 @@ export function useDashboard() {
       const dateObj = new Date(sale.timestamp);
       if (isNaN(dateObj.getTime())) return;
 
-      const hourStr = dateObj.toLocaleTimeString("en-US", {
-        timeZone: "Asia/Bangkok",
-        hour12: false,
-        hour: "2-digit",
-      });
+      const hourStr = bangkokHour.format(dateObj);
       const hour = parseInt(hourStr, 10);
 
       if (!isNaN(hour)) {

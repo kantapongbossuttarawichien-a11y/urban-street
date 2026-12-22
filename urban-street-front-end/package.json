@@ -16,8 +16,8 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",
     "lucide-react": "^0.468.0",
-    "next": "^15.1.0",
-    "next-auth": "^4.24.11",
+    "next": "15.5.29",
+    "next-auth": "4.24.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.6.0"
@@ -35,5 +35,10 @@
     "globals": "^17.6.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "postcss": "^8.5.23",
+    "sharp": "^0.35.5"
   }
 }

@@ -45,7 +45,10 @@ interface DataCacheContextValue {
   invalidateDailyStats: () => void;
 }
 
-const DataCacheContext = createContext<DataCacheContextValue | null>(null);
+type MenuCache = Pick<DataCacheContextValue, "menus" | "isMenusInitialLoading" | "isMenusRefreshing" | "refreshMenus" | "replaceMenus">;
+type SalesCache = Omit<DataCacheContextValue, keyof MenuCache>;
+const MenuContext = createContext<MenuCache | null>(null);
+const SalesContext = createContext<SalesCache | null>(null);
 
 function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedResource<T> {
   const [data, setData] = useState<T>(initialData);
@@ -72,7 +75,7 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
       const pending = requestRef.current;
       if (!options.force) return pending;
       await pending.catch(() => undefined);
-      return refresh();
+      return refresh({ force: true });
     }
 
     const isFirstLoad = !hasLoadedRef.current;
@@ -128,50 +131,28 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
 export function DataCacheProvider({ children }: { children: ReactNode }) {
   const menusCache = useCachedResource(() => sheetyApi.getMenus(), [] as MenuItem[]);
   const salesCache = useCachedResource(() => sheetyApi.getAllSales(), [] as SalesRecord[]);
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
-  const summarize = useCallback((sales: SalesRecord[]): DailyStats => {
-    const formatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
-    const day = formatter.format(new Date());
-    return sales.reduce((stats, sale) => {
-      const date = new Date(sale.timestamp);
-      if (sale.status !== "voided" && !isNaN(date.getTime()) && formatter.format(date) === day) {
-        stats.total += Number(sale.total) || 0;
-        stats.count++;
-      }
-      return stats;
-    }, { total: 0, count: 0 });
-  }, []);
-  const dailyStats = useMemo(() => summarize(salesCache.data), [salesCache.data, summarize, today]);
-  const refreshDailyStats = useCallback(async (options?: RefreshOptions) =>
-    summarize(await salesCache.refresh(options)), [salesCache.refresh, summarize]);
-
-  const value = useMemo<DataCacheContextValue>(() => ({
-    menus: menusCache.data,
+  const dailyCache = useCachedResource(() => sheetyApi.getDailyStats(), { total: 0, count: 0 });
+  const invalidateSales = useCallback(() => { salesCache.invalidate(); dailyCache.invalidate(); }, [salesCache.invalidate, dailyCache.invalidate]);
+  const menuValue = useMemo<MenuCache>(() => ({
+    menus: menusCache.data, isMenusInitialLoading: menusCache.isInitialLoading, isMenusRefreshing: menusCache.isRefreshing, refreshMenus: menusCache.refresh, replaceMenus: menusCache.replace,
+  }), [menusCache.data, menusCache.isInitialLoading, menusCache.isRefreshing, menusCache.refresh, menusCache.replace]);
+  const salesValue = useMemo<SalesCache>(() => ({
     sales: salesCache.data,
-    dailyStats: dailyStats,
-    isMenusInitialLoading: menusCache.isInitialLoading,
+    dailyStats: dailyCache.data,
     isSalesInitialLoading: salesCache.isInitialLoading,
-    isDailyStatsInitialLoading: salesCache.isInitialLoading,
-    isMenusRefreshing: menusCache.isRefreshing,
+    isDailyStatsInitialLoading: dailyCache.isInitialLoading,
     isSalesRefreshing: salesCache.isRefreshing,
-    isDailyStatsRefreshing: salesCache.isRefreshing,
-    refreshMenus: menusCache.refresh,
+    isDailyStatsRefreshing: dailyCache.isRefreshing,
     refreshSales: salesCache.refresh,
-    refreshDailyStats: refreshDailyStats,
-    replaceMenus: menusCache.replace,
-    invalidateSales: salesCache.invalidate,
-    invalidateDailyStats: salesCache.invalidate,
+    refreshDailyStats: dailyCache.refresh,
+    invalidateSales,
+    invalidateDailyStats: invalidateSales,
   }), [
-    dailyStats,
-    salesCache.isInitialLoading,
-    salesCache.isRefreshing,
-    refreshDailyStats,
-    salesCache.invalidate,
-    menusCache.data,
-    menusCache.isInitialLoading,
-    menusCache.isRefreshing,
-    menusCache.refresh,
-    menusCache.replace,
+    dailyCache.data,
+    dailyCache.isInitialLoading,
+    dailyCache.isRefreshing,
+    dailyCache.refresh,
+    invalidateSales,
     salesCache.data,
     salesCache.isInitialLoading,
     salesCache.isRefreshing,
@@ -179,15 +160,19 @@ export function DataCacheProvider({ children }: { children: ReactNode }) {
     salesCache.invalidate,
   ]);
 
-  return <DataCacheContext.Provider value={value}>{children}</DataCacheContext.Provider>;
+  return <MenuContext.Provider value={menuValue}><SalesContext.Provider value={salesValue}>{children}</SalesContext.Provider></MenuContext.Provider>;
 }
 
+export function useMenuCache() {
+  const value = useContext(MenuContext);
+  if (!value) throw new Error("Missing menu cache provider");
+  return value;
+}
+export function useSalesCache() {
+  const value = useContext(SalesContext);
+  if (!value) throw new Error("Missing sales cache provider");
+  return value;
+}
 export function useDataCache() {
-  const dataCache = useContext(DataCacheContext);
-
-  if (!dataCache) {
-    throw new Error("useDataCache must be used inside DataCacheProvider");
-  }
-
-  return dataCache;
+  return { ...useMenuCache(), ...useSalesCache() };
 }
