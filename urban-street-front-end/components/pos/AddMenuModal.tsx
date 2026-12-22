@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Coffee, Tag, Palette, X, Check, Save } from "lucide-react";
+import type { MenuItem } from "@/types";
 import { sheetyApi } from "@/lib/api";
 import { motion } from "framer-motion";
 import { ModalPortal } from "@/components/common/ModalPortal";
@@ -12,6 +13,7 @@ interface AddMenuModalProps {
   onSuccess: () => void;
   onError?: (message: string) => void;
   maxOrderIndex: number;
+  editingItem?: MenuItem;
 }
 
 const COLOR_OPTIONS = [
@@ -32,10 +34,10 @@ const COLOR_OPTIONS = [
   { name: "Midnight", value: "bg-[#111827] text-white" },
 ];
 
-export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderIndex }: AddMenuModalProps) {
-  const [newName, setNewName] = useState("");
+export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderIndex, editingItem }: AddMenuModalProps) {
+  const [newName, setNewName] = useState(editingItem?.name ?? "");
   const [newPrice, setNewPrice] = useState("");
-  const [newColor, setNewColor] = useState("bg-[#F8F5F2]");
+  const [newColor, setNewColor] = useState(editingItem?.color ?? "bg-[#F8F5F2]");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleAddMenu = async (e: React.FormEvent) => {
@@ -43,23 +45,31 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
     const trimmedName = newName.trim();
     const priceNum = Number(newPrice);
 
-    if (!trimmedName || isNaN(priceNum) || priceNum < 0) return;
+    if (isLoading) return;
+    if (!trimmedName || !newPrice.trim() || !Number.isFinite(priceNum) || priceNum < 0) {
+      onError?.("กรุณากรอกชื่อและราคาที่ถูกต้อง");
+      return;
+    }
 
     setIsLoading(true);
     try {
-      await sheetyApi.addMenuItem({
+      if (editingItem) {
+        await sheetyApi.updateMenuItem(editingItem.id, { name: trimmedName, price: priceNum, color: newColor });
+      } else {
+        await sheetyApi.addMenuItem({
         name: trimmedName,
         price: priceNum,
         color: newColor,
         isActive: true,
         orderIndex: (Math.max(0, Number(maxOrderIndex) || 0)) + 1
       });
+      }
       setNewName("");
       setNewPrice("");
       onSuccess();
       onClose();
     } catch {
-      if (onError) onError("ไม่สามารถเพิ่มเมนูได้");
+      onError?.(editingItem ? "ไม่สามารถแก้ไขเมนูได้" : "ไม่สามารถเพิ่มเมนูได้");
     } finally {
       setIsLoading(false);
     }
@@ -76,6 +86,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
         <button
           type="button"
           onClick={onClose}
+          disabled={isLoading}
           aria-label="Close modal"
           className="absolute inset-0"
         />
@@ -90,11 +101,12 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
         >
             <div className="flex justify-between items-center mb-3">
               <div>
-                <h2 id="add-menu-title" className="text-lg font-semibold">เพิ่มเมนูใหม่</h2>
+                <h2 id="add-menu-title" className="text-lg font-semibold">{editingItem ? "แก้ไขเมนู" : "เพิ่มเมนูใหม่"}</h2>
                 
               </div>
               <button 
                 onClick={onClose}
+          disabled={isLoading}
                 aria-label="Close modal"
                 className="min-h-11 min-w-11 grid place-items-center bg-stone-50 rounded-xl hover:bg-stone-100 transition-colors text-stone-400 hover:text-foreground"
               >
@@ -139,7 +151,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                 <div className="relative group">
                   <input 
                     id="menu-price"
-                    type="number" 
+                    type="number" min="0" step="0.01" 
                     value={newPrice}
                     onChange={(e) => setNewPrice(e.target.value)}
                     placeholder="55"
@@ -183,9 +195,10 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                 <button 
                   type="button"
                   onClick={onClose}
+          disabled={isLoading}
                   className="flex-1 min-h-11 py-2 font-medium text-sm text-stone-400 hover:text-foreground transition-colors"
                 >
-                  Cancel
+                  ยกเลิก
                 </button>
                 <button 
                   type="submit"
@@ -197,7 +210,7 @@ export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderInde
                   ) : (
                     <>
                       <Save size={16} strokeWidth={1.7} />
-                      Save Item
+                      บันทึก
                     </>
                   )}
                 </button>
