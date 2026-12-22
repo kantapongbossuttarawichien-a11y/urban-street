@@ -33,8 +33,8 @@ export const sheetyApi = {
   },
 
   /** Reads a whole sheet. */
-  async _get<T>(sheet: SheetName): Promise<GASResponse<T>> {
-    const response = await fetch(`/api/proxy?sheet=${sheet}`, { cache: "no-store" });
+  async _get<T>(sheet: SheetName, todayOnly = false): Promise<GASResponse<T>> {
+    const response = await fetch(`/api/proxy?sheet=${sheet}${todayOnly ? "&scope=today" : ""}`, { cache: "no-store" });
     return this._readProxyResponse<GASResponse<T>>(response);
   },
 
@@ -124,8 +124,8 @@ export const sheetyApi = {
    */
   async getDailyStats(): Promise<DailyStats> {
     try {
-      const data = await this._get<SalesRecord>("sales");
-      if (!data?.sales) return { total: 0, count: 0 };
+      const data = await this._get<SalesRecord>("sales", true);
+      if (!Array.isArray(data?.sales)) throw new Error("Invalid sales response");
 
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
       const todaySales = data.sales.filter((s: SalesRecord) => {
@@ -140,7 +140,7 @@ export const sheetyApi = {
       };
     } catch (error) {
       console.error("sheetyApi.getDailyStats error:", error);
-      return { total: 0, count: 0 };
+      throw error;
     }
   },
 

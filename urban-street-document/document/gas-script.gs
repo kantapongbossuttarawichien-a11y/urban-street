@@ -31,7 +31,14 @@ function doGet(e) {
   const headers = data[0];
   const rows = data.slice(1);
 
+  const todayOnly = sheetName === "sales" && params.scope === "today";
+  const today = todayOnly ? Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd") : "";
+  const timestampCol = headers.indexOf("timestamp");
   const result = rows.map((row, index) => {
+    if (todayOnly) {
+      const date = new Date(row[timestampCol]);
+      if (isNaN(date.getTime()) || Utilities.formatDate(date, "Asia/Bangkok", "yyyy-MM-dd") !== today) return null;
+    }
     const obj = {};
     headers.forEach((header, i) => {
       obj[header] = row[i];
@@ -39,7 +46,7 @@ function doGet(e) {
     // เพิ่ม _rowNumber แยกออกมา เพื่อใช้ใน update โดยไม่ชนกับคอลัมน์ id
     obj._rowNumber = index + 2;
     return obj;
-  });
+  }).filter(row => row !== null);
 
   const output = {};
   output[sheetName] = result;

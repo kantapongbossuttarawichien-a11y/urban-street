@@ -13,7 +13,6 @@ import { sheetyApi } from "@/lib/api";
 import type { DailyStats, MenuItem, SalesRecord } from "@/types";
 
 const CACHE_TTL_MS = 60_000;
-const bangkokDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
 
 type RefreshOptions = {
   force?: boolean;
@@ -132,42 +131,28 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
 export function DataCacheProvider({ children }: { children: ReactNode }) {
   const menusCache = useCachedResource(() => sheetyApi.getMenus(), [] as MenuItem[]);
   const salesCache = useCachedResource(() => sheetyApi.getAllSales(), [] as SalesRecord[]);
-  const today = bangkokDate.format(new Date());
-  const summarize = useCallback((sales: SalesRecord[]): DailyStats => {
-    const day = bangkokDate.format(new Date());
-    return sales.reduce((stats, sale) => {
-      const date = new Date(sale.timestamp);
-      if (sale.status !== "voided" && !isNaN(date.getTime()) && bangkokDate.format(date) === day) {
-        stats.total += Number(sale.total) || 0;
-        stats.count++;
-      }
-      return stats;
-    }, { total: 0, count: 0 });
-  }, []);
-  const dailyStats = useMemo(() => summarize(salesCache.data), [salesCache.data, summarize, today]);
-  const refreshDailyStats = useCallback(async (options?: RefreshOptions) =>
-    summarize(await salesCache.refresh(options)), [salesCache.refresh, summarize]);
-
+  const dailyCache = useCachedResource(() => sheetyApi.getDailyStats(), { total: 0, count: 0 });
+  const invalidateSales = useCallback(() => { salesCache.invalidate(); dailyCache.invalidate(); }, [salesCache.invalidate, dailyCache.invalidate]);
   const menuValue = useMemo<MenuCache>(() => ({
     menus: menusCache.data, isMenusInitialLoading: menusCache.isInitialLoading, isMenusRefreshing: menusCache.isRefreshing, refreshMenus: menusCache.refresh, replaceMenus: menusCache.replace,
   }), [menusCache.data, menusCache.isInitialLoading, menusCache.isRefreshing, menusCache.refresh, menusCache.replace]);
   const salesValue = useMemo<SalesCache>(() => ({
     sales: salesCache.data,
-    dailyStats: dailyStats,
+    dailyStats: dailyCache.data,
     isSalesInitialLoading: salesCache.isInitialLoading,
-    isDailyStatsInitialLoading: salesCache.isInitialLoading,
+    isDailyStatsInitialLoading: dailyCache.isInitialLoading,
     isSalesRefreshing: salesCache.isRefreshing,
-    isDailyStatsRefreshing: salesCache.isRefreshing,
+    isDailyStatsRefreshing: dailyCache.isRefreshing,
     refreshSales: salesCache.refresh,
-    refreshDailyStats: refreshDailyStats,
-    invalidateSales: salesCache.invalidate,
-    invalidateDailyStats: salesCache.invalidate,
+    refreshDailyStats: dailyCache.refresh,
+    invalidateSales,
+    invalidateDailyStats: invalidateSales,
   }), [
-    dailyStats,
-    salesCache.isInitialLoading,
-    salesCache.isRefreshing,
-    refreshDailyStats,
-    salesCache.invalidate,
+    dailyCache.data,
+    dailyCache.isInitialLoading,
+    dailyCache.isRefreshing,
+    dailyCache.refresh,
+    invalidateSales,
     salesCache.data,
     salesCache.isInitialLoading,
     salesCache.isRefreshing,

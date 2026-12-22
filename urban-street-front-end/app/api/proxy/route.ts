@@ -64,6 +64,7 @@ export async function GET(request: Request) {
   const target = new URL(url);
   target.searchParams.set("action", "get");
   target.searchParams.set("sheet", sheet);
+  if (sheet === "sales" && new URL(request.url).searchParams.get("scope") === "today") target.searchParams.set("scope", "today");
   if (token) target.searchParams.set("token", token);
 
   try {
