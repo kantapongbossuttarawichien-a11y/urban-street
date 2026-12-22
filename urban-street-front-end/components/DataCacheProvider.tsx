@@ -41,7 +41,6 @@ interface DataCacheContextValue {
   refreshSales: (options?: RefreshOptions) => Promise<SalesRecord[]>;
   refreshDailyStats: (options?: RefreshOptions) => Promise<DailyStats>;
   replaceMenus: (menus: MenuItem[]) => void;
-  replaceDailyStats: (stats: DailyStats) => void;
   invalidateSales: () => void;
   invalidateDailyStats: () => void;
 }
@@ -57,10 +56,11 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
   const hasLoadedRef = useRef(false);
   const requestRef = useRef<Promise<T> | null>(null);
   const loaderRef = useRef(loader);
+  const revisionRef = useRef(0);
 
   loaderRef.current = loader;
 
-  const refresh = useCallback(async (options: RefreshOptions = {}) => {
+  const refresh = useCallback(async (options: RefreshOptions = {}): Promise<T> => {
     const isFresh = updatedAtRef.current !== null
       && Date.now() - updatedAtRef.current < CACHE_TTL_MS;
 
@@ -69,7 +69,10 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
     }
 
     if (requestRef.current) {
-      return requestRef.current;
+      const pending = requestRef.current;
+      if (!options.force) return pending;
+      await pending.catch(() => undefined);
+      return refresh();
     }
 
     const isFirstLoad = !hasLoadedRef.current;
@@ -79,17 +82,22 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
       setIsRefreshing(true);
     }
 
+    const revision = revisionRef.current;
     const request = loaderRef.current();
     requestRef.current = request;
 
     try {
       const nextData = await request;
+      if (revision !== revisionRef.current) return dataRef.current;
       const updatedAt = Date.now();
       dataRef.current = nextData;
       updatedAtRef.current = updatedAt;
       hasLoadedRef.current = true;
       setData(nextData);
       return nextData;
+    } catch (error) {
+      console.error("Data refresh failed", error);
+      return dataRef.current;
     } finally {
       if (requestRef.current === request) {
         requestRef.current = null;
@@ -100,6 +108,7 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
   }, []);
 
   const replace = useCallback((nextData: T) => {
+    revisionRef.current++;
     dataRef.current = nextData;
     updatedAtRef.current = Date.now();
     hasLoadedRef.current = true;
@@ -109,6 +118,7 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
   }, []);
 
   const invalidate = useCallback(() => {
+    revisionRef.current++;
     updatedAtRef.current = null;
   }, []);
 
@@ -118,35 +128,45 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
 export function DataCacheProvider({ children }: { children: ReactNode }) {
   const menusCache = useCachedResource(() => sheetyApi.getMenus(), [] as MenuItem[]);
   const salesCache = useCachedResource(() => sheetyApi.getAllSales(), [] as SalesRecord[]);
-  const dailyStatsCache = useCachedResource(
-    () => sheetyApi.getDailyStats(),
-    { total: 0, count: 0 } as DailyStats,
-  );
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+  const summarize = useCallback((sales: SalesRecord[]): DailyStats => {
+    const formatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
+    const day = formatter.format(new Date());
+    return sales.reduce((stats, sale) => {
+      const date = new Date(sale.timestamp);
+      if (sale.status !== "voided" && !isNaN(date.getTime()) && formatter.format(date) === day) {
+        stats.total += Number(sale.total) || 0;
+        stats.count++;
+      }
+      return stats;
+    }, { total: 0, count: 0 });
+  }, []);
+  const dailyStats = useMemo(() => summarize(salesCache.data), [salesCache.data, summarize, today]);
+  const refreshDailyStats = useCallback(async (options?: RefreshOptions) =>
+    summarize(await salesCache.refresh(options)), [salesCache.refresh, summarize]);
 
   const value = useMemo<DataCacheContextValue>(() => ({
     menus: menusCache.data,
     sales: salesCache.data,
-    dailyStats: dailyStatsCache.data,
+    dailyStats: dailyStats,
     isMenusInitialLoading: menusCache.isInitialLoading,
     isSalesInitialLoading: salesCache.isInitialLoading,
-    isDailyStatsInitialLoading: dailyStatsCache.isInitialLoading,
+    isDailyStatsInitialLoading: salesCache.isInitialLoading,
     isMenusRefreshing: menusCache.isRefreshing,
     isSalesRefreshing: salesCache.isRefreshing,
-    isDailyStatsRefreshing: dailyStatsCache.isRefreshing,
+    isDailyStatsRefreshing: salesCache.isRefreshing,
     refreshMenus: menusCache.refresh,
     refreshSales: salesCache.refresh,
-    refreshDailyStats: dailyStatsCache.refresh,
+    refreshDailyStats: refreshDailyStats,
     replaceMenus: menusCache.replace,
-    replaceDailyStats: dailyStatsCache.replace,
     invalidateSales: salesCache.invalidate,
-    invalidateDailyStats: dailyStatsCache.invalidate,
+    invalidateDailyStats: salesCache.invalidate,
   }), [
-    dailyStatsCache.data,
-    dailyStatsCache.isInitialLoading,
-    dailyStatsCache.isRefreshing,
-    dailyStatsCache.refresh,
-    dailyStatsCache.replace,
-    dailyStatsCache.invalidate,
+    dailyStats,
+    salesCache.isInitialLoading,
+    salesCache.isRefreshing,
+    refreshDailyStats,
+    salesCache.invalidate,
     menusCache.data,
     menusCache.isInitialLoading,
     menusCache.isRefreshing,

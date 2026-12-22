@@ -67,12 +67,15 @@ export async function GET(request: Request) {
   if (token) target.searchParams.set("token", token);
 
   try {
+    const started = performance.now();
     const response = await fetch(target, {
       method: "GET",
       cache: "no-store",
       redirect: "follow",
     });
-    return await relay(response);
+    const result = await relay(response);
+    result.headers.set("Server-Timing", `gas;dur=${(performance.now() - started).toFixed(1)}`);
+    return result;
   } catch (error: unknown) {
     console.error("Proxy GET Error:", error);
     const message = error instanceof Error ? error.message : String(error);
