@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Camera, Plus, Trash2 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ProductThumbnail } from "./ProductThumbnail";
 
@@ -15,6 +15,7 @@ interface MenuImagePickerProps {
   image?: string;
   onChange: (image?: string) => void;
   disabled: boolean;
+  hero?: boolean;
 }
 
 export function MenuImagePicker({
@@ -22,6 +23,7 @@ export function MenuImagePicker({
   image,
   onChange,
   disabled,
+  hero = false,
 }: MenuImagePickerProps) {
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -90,7 +92,7 @@ export function MenuImagePicker({
   ];
 
   return (
-    <div className="w-24 shrink-0 space-y-1">
+    <div className={hero ? "relative w-full" : "w-24 shrink-0 space-y-1"}>
       <input
         ref={inputRef}
         type="file"
@@ -117,16 +119,16 @@ export function MenuImagePicker({
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
         aria-label={t(image ? "เปลี่ยนรูป" : "เพิ่มรูป")}
-        className="relative block w-24 h-24 rounded-2xl overflow-hidden"
+        className={hero ? "relative block w-full aspect-square max-h-[52dvh] overflow-hidden bg-surface" : "relative block w-24 h-24 rounded-2xl overflow-hidden"}
       >
         <ProductThumbnail
           name={name}
           image={image}
-          size={104}
-          className="w-full h-full object-cover"
+          size={hero ? 384 : 104}
+          className={hero ? "w-full h-full object-contain" : "w-full h-full object-cover"}
         />
-        <span className="absolute bottom-1 right-1 rounded-full bg-primary text-white w-7 h-7 grid place-items-center">
-          <Plus size={16} />
+        <span className={hero ? "absolute right-4 rounded-full bg-white/95 text-primary min-h-11 px-4 flex items-center gap-2 text-sm font-medium" : "absolute bottom-1 right-1 rounded-full bg-primary text-white w-7 h-7 grid place-items-center"} style={hero ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)" } : undefined}>
+          {hero ? <><Camera size={18} />{t(image ? "เปลี่ยนรูป" : "เพิ่มรูป")}</> : <Plus size={16} />}
         </span>
       </button>
 
@@ -135,7 +137,7 @@ export function MenuImagePicker({
           type="button"
           disabled={disabled}
           onClick={() => onChange(undefined)}
-          className="text-xs flex items-center gap-1 text-stone-600"
+          className={hero ? "absolute bottom-5 right-4 rounded-full bg-white/95 px-3 min-h-11 text-xs flex items-center gap-1 text-stone-600" : "text-xs flex items-center gap-1 text-stone-600"}
         >
           <Trash2 size={12} />
           {t("ลบรูป")}
