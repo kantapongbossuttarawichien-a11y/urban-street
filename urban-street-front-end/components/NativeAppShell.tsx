@@ -6,6 +6,8 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react
 import { AppNavigation, type AppTab } from "@/components/AppNavigation";
 import { NativeNavigationContext } from "@/components/NativeNavigationContext";
 
+const SettingsScreen = dynamic(() => import("@/app/settings/page"));
+
 const LAST_TAB_STORAGE_KEY = "urban-active-tab";
 
 const POSScreen = dynamic(() => import("@/app/page"));
@@ -32,7 +34,7 @@ export function NativeAppShell({ children }: { children: ReactNode }) {
     if (initialTab !== "pos") return;
 
     const savedTab = window.sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
-    if (savedTab !== "pos" && savedTab !== "dashboard" && savedTab !== "menu") {
+    if (savedTab !== "pos" && savedTab !== "dashboard" && savedTab !== "menu" && savedTab !== "settings") {
       return;
     }
 
@@ -78,6 +80,11 @@ export function NativeAppShell({ children }: { children: ReactNode }) {
           </ScreenPanel>
         )}
 
+        {visitedTabs.has("settings") && (
+          <ScreenPanel tab="settings" activeTab={activeTab}>
+            {routeTab === "settings" ? children : <SettingsScreen />}
+          </ScreenPanel>
+        )}
         <AppNavigation activeTab={activeTab} onTabChange={selectTab} />
       </div>
     </NativeNavigationContext.Provider>
@@ -88,6 +95,7 @@ function tabFromPathname(pathname: string): AppTab | null {
   if (pathname === "/") return "pos";
   if (pathname === "/dashboard") return "dashboard";
   if (pathname === "/menu") return "menu";
+  if (pathname === "/settings") return "settings";
   return null;
 }
 

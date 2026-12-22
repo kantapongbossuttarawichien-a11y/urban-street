@@ -1,13 +1,14 @@
 'use client';
 
-import { Coffee, BarChart3, List } from 'lucide-react';
+import { Coffee, BarChart3, List, Settings } from 'lucide-react';
 
-export type AppTab = 'pos' | 'dashboard' | 'menu';
+export type AppTab = 'pos' | 'dashboard' | 'menu' | 'settings';
 
 const tabs = [
   { id: 'pos', label: 'ขาย', icon: Coffee },
   { id: 'dashboard', label: 'รายงาน', icon: BarChart3 },
   { id: 'menu', label: 'เมนู', icon: List },
+  { id: 'settings', label: 'ตั้งค่า', icon: Settings },
 ] satisfies { id: AppTab; label: string; icon: typeof Coffee }[];
 
 interface AppNavigationProps {
