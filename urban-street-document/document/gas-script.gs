@@ -60,6 +60,17 @@ function doPost(e) {
   const sheet = getAllowedSheet_(data.sheet);
   if (!sheet) return JSONResponse({ error: "Sheet not found: " + data.sheet });
 
+  // Add the optional menu metadata column before writing; existing rows stay intact.
+  if (data.sheet === "menu" && data.payload && Object.prototype.hasOwnProperty.call(data.payload, "details")) {
+    const schemaLock = LockService.getScriptLock();
+    schemaLock.waitLock(10000);
+    try {
+      const last = sheet.getLastColumn();
+      const headers = sheet.getRange(1, 1, 1, last).getValues()[0];
+      if (headers.indexOf("details") === -1) sheet.getRange(1, last + 1).setValue("details");
+    } finally { schemaLock.releaseLock(); }
+  }
+
   if (data.action === "add") {
     const payload = data.payload || {};
     // ล็อกไว้เพื่อให้การเช็ก saleId ซ้ำกับการเพิ่มแถวเกิดต่อกันโดยไม่มีคำขออื่นแทรก

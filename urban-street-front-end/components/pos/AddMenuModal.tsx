@@ -1,21 +1,10 @@
 "use client";
-
-import React, { useState } from "react";
-import { Coffee, Tag, Palette, X, Check, Save } from "lucide-react";
-import type { MenuItem } from "@/types";
+import { useState } from "react";
+import { ArrowLeft, Plus, Trash2, Check, Save } from "lucide-react";
 import { sheetyApi } from "@/lib/api";
-import { motion } from "framer-motion";
+import type { MenuItem, MenuDetails } from "@/types";
 import { ModalPortal } from "@/components/common/ModalPortal";
-
-interface AddMenuModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess: () => void;
-  onError?: (message: string) => void;
-  maxOrderIndex: number;
-  editingItem?: MenuItem;
-}
-
+import { ProductThumbnail } from "./ProductThumbnail";
 const COLOR_OPTIONS = [
   { name: "Cream", value: "bg-[#F8F5F2]" },
   { name: "Matcha", value: "bg-[#E7F0DC]" },
@@ -34,190 +23,51 @@ const COLOR_OPTIONS = [
   { name: "Midnight", value: "bg-[#111827] text-white" },
 ];
 
-export function AddMenuModal({ isOpen, onClose, onSuccess, onError, maxOrderIndex, editingItem }: AddMenuModalProps) {
-  const [newName, setNewName] = useState(editingItem?.name ?? "");
-  const [newPrice, setNewPrice] = useState(editingItem ? String(editingItem.price) : "");
-  const [newColor, setNewColor] = useState(editingItem?.color ?? "bg-[#F8F5F2]");
-  const [isLoading, setIsLoading] = useState(false);
 
-  const handleAddMenu = async (e: React.FormEvent) => {
+const SWEETNESS = ["ไม่หวาน", "หวานน้อย", "หวานปกติ"];
+interface Props { isOpen: boolean; onClose: () => void; onSuccess: () => void; onError?: (message: string) => void; maxOrderIndex: number; editingItem?: MenuItem }
+export function AddMenuModal(props: Props) {
+  return <ModalPortal isOpen={props.isOpen}>{props.isOpen && <MenuEditor key={props.editingItem?.id ?? "new"} {...props}/>}</ModalPortal>;
+}
+function MenuEditor({editingItem, onClose, onSuccess, onError, maxOrderIndex}: Props) {
+  const [name,setName] = useState(editingItem?.name ?? "");
+  const [price,setPrice] = useState(String(editingItem?.price ?? ""));
+  const [color,setColor] = useState(editingItem?.color ?? COLOR_OPTIONS[0].value);
+  const [active,setActive] = useState(editingItem?.isActive ?? true);
+  const [details,setDetails] = useState<MenuDetails>(editingItem?.details ?? {description:"",sizesEnabled:false,sizes:[{label:"16 oz",extra:0}],sweetnessEnabled:false,sweetness:"หวานปกติ",tags:[]});
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState("");
+  const patch = (value: Partial<MenuDetails>) => setDetails(d => ({...d,...value}));
+  const input = "w-full min-h-11 rounded-xl bg-stone-50 border border-stone-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const card = "rounded-2xl bg-white p-3 space-y-3 border border-stone-100";
+  const pill = (selected:boolean) => "min-h-11 px-3 rounded-full text-xs font-medium border " + (selected ? "bg-primary/10 border-primary text-primary" : "bg-stone-50 border-stone-100 text-stone-600");
+  const toggle = (checked:boolean, change:(v:boolean)=>void,label:string) => <button type="button" role="switch" aria-label={label} aria-checked={checked} onClick={()=>change(!checked)} className="min-h-11 min-w-11 grid place-items-center"><span className={"w-10 h-6 rounded-full p-1 flex "+(checked?"bg-primary justify-end":"bg-stone-300")}><span className="w-4 h-4 bg-white rounded-full"/></span></button>;
+  async function save(e:React.FormEvent) {
     e.preventDefault();
-    const trimmedName = newName.trim();
-    const priceNum = Number(newPrice);
-
-    if (isLoading) return;
-    if (!trimmedName || !newPrice.trim() || !Number.isFinite(priceNum) || priceNum < 0) {
-      onError?.("กรุณากรอกชื่อและราคาที่ถูกต้อง");
-      return;
-    }
-
-    setIsLoading(true);
+    if(busy) return;
+    if(!name.trim() || !price.trim() || !Number.isFinite(Number(price)) || Number(price)<0 || (details.sizesEnabled && (!details.sizes.length || details.sizes.some(s=>!s.label.trim() || !Number.isFinite(s.extra) || s.extra<0)))) {setError("กรุณาตรวจสอบชื่อ ราคา และขนาดแก้ว");return;}
+    setBusy(true);setError("");
     try {
-      if (editingItem) {
-        await sheetyApi.updateMenuItem(editingItem.id, { name: trimmedName, price: priceNum, color: newColor });
-      } else {
-        await sheetyApi.addMenuItem({
-        name: trimmedName,
-        price: priceNum,
-        color: newColor,
-        isActive: true,
-        orderIndex: (Math.max(0, Number(maxOrderIndex) || 0)) + 1
-      });
-      }
-      setNewName("");
-      setNewPrice("");
-      onSuccess();
-      onClose();
-    } catch {
-      onError?.(editingItem ? "ไม่สามารถแก้ไขเมนูได้" : "ไม่สามารถเพิ่มเมนูได้");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <ModalPortal isOpen={isOpen}>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="app-modal-layer flex items-center justify-center"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={isLoading}
-          aria-label="Close modal"
-          className="absolute inset-0"
-        />
-          
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="bg-white w-full max-w-[360px] max-h-full overflow-y-auto rounded-2xl p-4 sm:p-5 shadow-md relative z-10"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="add-menu-title"
-        >
-            <div className="flex justify-between items-center mb-3">
-              <div>
-                <h2 id="add-menu-title" className="text-lg font-semibold">{editingItem ? "แก้ไขเมนู" : "เพิ่มเมนูใหม่"}</h2>
-                
-              </div>
-              <button 
-                onClick={onClose}
-          disabled={isLoading}
-                aria-label="Close modal"
-                className="min-h-11 min-w-11 grid place-items-center bg-stone-50 rounded-xl hover:bg-stone-100 transition-colors text-stone-400 hover:text-foreground"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddMenu} className="space-y-3">
-              {/* Menu Name */}
-              <div className="space-y-1">
-                <label 
-                  htmlFor="menu-name"
-                  className="text-xs font-medium text-foreground flex items-center gap-1.5"
-                >
-                  <Coffee size={14} strokeWidth={2.5} />
-                  ชื่อรายการ
-                </label>
-                <div className="relative group">
-                  <input
-                    id="menu-name"
-                    type="text" 
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="เช่น Espresso, Latte"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl min-h-11 py-2 pl-9 pr-3 text-sm font-medium outline-none focus:bg-white focus:border-black transition-all group-hover:bg-stone-100/50"
-                    required
-                    autoFocus
-                  />
-                  <Coffee className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-300 group-focus-within:text-foreground transition-colors" size={16} />
-                </div>
-              </div>
-
-              {/* Price */}
-              <div className="space-y-1">
-                <label 
-                  htmlFor="menu-price"
-                  className="text-xs font-medium text-foreground flex items-center gap-1.5"
-                >
-                  <Tag size={14} strokeWidth={2.5} />
-                  ราคาจำหน่าย
-                </label>
-                <div className="relative group">
-                  <input 
-                    id="menu-price"
-                    type="number" min="0" step="0.01" 
-                    value={newPrice}
-                    onChange={(e) => setNewPrice(e.target.value)}
-                    placeholder="55"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl min-h-11 py-2 pl-9 pr-3 text-sm font-medium outline-none focus:bg-white focus:border-black transition-all group-hover:bg-stone-100/50"
-                    required
-                  />
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-300 font-medium text-sm group-focus-within:text-foreground transition-colors">฿</span>
-                </div>
-              </div>
-
-              {/* Color Selection */}
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
-                  <Palette size={14} strokeWidth={2.5} />
-                  เลือกธีมสี
-                </label>
-                <div className="grid grid-cols-5 gap-1.5 py-1">
-                  {COLOR_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => setNewColor(option.value)}
-                      aria-label={`Select color ${option.name}`}
-                      aria-pressed={newColor === option.value}
-                      className={`min-h-11 w-full rounded-xl transition-all flex items-center justify-center border-2 ${
-                        newColor === option.value 
-                          ? 'border-black scale-110 shadow-lg ring-4 ring-black/5' 
-                          : 'border-stone-50 scale-100 hover:scale-105 hover:border-stone-200'
-                      } ${option.value.split(' ')[0]}`}
-                      title={option.name}
-                    >
-                      {newColor === option.value && (
-                        <Check size={16} strokeWidth={3} className={option.value.includes('text-white') ? 'text-white' : 'text-foreground'} />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button 
-                  type="button"
-                  onClick={onClose}
-          disabled={isLoading}
-                  className="flex-1 min-h-11 py-2 font-medium text-sm text-stone-400 hover:text-foreground transition-colors"
-                >
-                  ยกเลิก
-                </button>
-                <button 
-                  type="submit"
-                  disabled={isLoading}
-                  className="flex-[2] bg-primary text-white min-h-11 py-2 rounded-xl font-medium text-sm flex items-center justify-center gap-2 sm:gap-3 active:scale-95 transition-all disabled:opacity-50  hover:bg-primary/90"
-                >
-                  {isLoading ? (
-                    <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <Save size={16} strokeWidth={1.7} />
-                      บันทึก
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-        </motion.div>
-      </motion.div>
-    </ModalPortal>
-  );
+      const payload = {name:name.trim(),price:Number(price),color,isActive:active,details};
+      if(editingItem) await sheetyApi.updateMenuItem(editingItem.id,payload);
+      else await sheetyApi.addMenuItem({...payload,orderIndex:Math.max(0,maxOrderIndex)+1});
+      onSuccess();onClose();
+    } catch {setError("บันทึกไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและการตั้งค่า Google Sheets");onError?.("ไม่สามารถบันทึกเมนูได้");}
+    finally {setBusy(false);}
+  }
+  return <div className="fixed inset-0 z-[1000] bg-background flex flex-col" style={{paddingTop:"env(safe-area-inset-top, 0px)",paddingBottom:"env(safe-area-inset-bottom, 0px)"}}>
+    <header className="flex items-center gap-3 px-4 py-3 shrink-0"><button type="button" disabled={busy} onClick={onClose} aria-label="ย้อนกลับ" className="min-h-11 min-w-11 grid place-items-center"><ArrowLeft size={22}/></button><div><h1 className="text-xl font-bold">{editingItem?"แก้ไขเมนู":"เพิ่มเมนู"}</h1><p className="text-xs text-stone-500">ข้อมูลและตัวเลือกเครื่องดื่ม</p></div></header>
+    <form onSubmit={save} className="flex flex-col flex-1 min-h-0">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 space-y-3 w-full max-w-xl mx-auto">
+        <div className="flex gap-3 items-start"><ProductThumbnail name={name} size={104} className="w-24 h-28 rounded-2xl object-cover"/><div className="flex-1 min-w-0 space-y-2"><label className="block text-xs font-medium">ชื่อเมนู<input required value={name} onChange={e=>setName(e.target.value)} className={input+" mt-1"}/></label><label className="block text-xs font-medium">คำอธิบาย<textarea rows={2} value={details.description} onChange={e=>patch({description:e.target.value})} className={input+" mt-1 py-2 resize-y"}/></label></div></div>
+        <div className="grid grid-cols-2 gap-3 items-end"><label className="text-xs font-medium">ราคาจำหน่าย (บาท)<input type="number" min="0" step="0.01" required value={price} onChange={e=>setPrice(e.target.value)} className={input+" mt-1 font-semibold"}/></label><div className="text-xs font-medium">สถานะการขาย<div className="flex items-center gap-2">{toggle(active,setActive,"สถานะการขาย")}{active?"เปิดขาย":"ปิดขาย"}</div></div></div>
+        <section className={card}><div className="flex justify-between items-center"><h2 className="font-semibold text-sm">ขนาดแก้ว</h2>{toggle(details.sizesEnabled,v=>patch({sizesEnabled:v}),"เปิดตัวเลือกขนาดแก้ว")}</div>{details.sizesEnabled && <><div className="space-y-2">{details.sizes.map((s,i)=><div key={i} className="flex gap-2 items-center"><input aria-label="ขนาดแก้ว" value={s.label} onChange={e=>patch({sizes:details.sizes.map((x,j)=>j===i?{...x,label:e.target.value}:x)})} className={input+" flex-1 min-w-0"}/><label className="text-xs w-24 shrink-0">เพิ่มราคา ฿<input type="number" min="0" step="0.01" value={s.extra} onChange={e=>patch({sizes:details.sizes.map((x,j)=>j===i?{...x,extra:Number(e.target.value)}:x)})} className={input}/></label><button type="button" aria-label="ลบขนาด" disabled={details.sizes.length<=1} onClick={()=>patch({sizes:details.sizes.filter((_,j)=>j!==i)})} className="min-h-11 min-w-11 grid place-items-center text-stone-500 disabled:opacity-30"><Trash2 size={16}/></button></div>)}</div><button type="button" className="flex items-center gap-1 min-h-11 text-primary text-sm" onClick={()=>patch({sizes:[...details.sizes,{label:"",extra:0}]})}><Plus size={16}/>เพิ่มขนาด</button></>}</section>
+        <section className={card}><div className="flex items-center justify-between"><h2 className="font-semibold text-sm">ระดับความหวาน</h2>{toggle(details.sweetnessEnabled,v=>patch({sweetnessEnabled:v}),"เปิดตัวเลือกความหวาน")}</div>{details.sweetnessEnabled && <><p className="text-xs text-stone-500">เลือกค่าเริ่มต้น</p><div className="grid grid-cols-3 gap-1">{SWEETNESS.map(s=><button type="button" key={s} aria-pressed={details.sweetness===s} onClick={()=>patch({sweetness:s})} className={pill(details.sweetness===s)}>{s}</button>)}</div></>}</section>
+        <section className={card}><h2 className="font-semibold text-sm">ธีมสี</h2><div className="flex gap-2 overflow-x-auto py-1">{COLOR_OPTIONS.map(c=><button type="button" key={c.value} aria-label={c.name} aria-pressed={color===c.value} onClick={()=>setColor(c.value)} className={"w-11 h-11 shrink-0 rounded-xl grid place-items-center border "+c.value+(color===c.value?" ring-2 ring-primary":" border-stone-100")}>{color===c.value&&<Check size={17}/>}</button>)}</div></section>
+        <section className={card}><h2 className="font-semibold text-sm">แท็ก</h2><div className="flex flex-wrap gap-2">{["เมนูแนะนำ","ขายดี","เมนูใหม่","เมนูพิเศษ"].map(t=><button type="button" key={t} aria-pressed={details.tags.includes(t)} className={pill(details.tags.includes(t))} onClick={()=>patch({tags:details.tags.includes(t)?details.tags.filter(x=>x!==t):[...details.tags,t]})}>{t}</button>)}</div></section>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      </div>
+      <footer className="shrink-0 bg-background border-t border-stone-100 px-4 py-3 w-full max-w-xl mx-auto space-y-1"><button disabled={busy} type="submit" className="w-full min-h-12 rounded-full bg-primary text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"><Save size={18}/>{busy?"กำลังบันทึก...":"บันทึกการเปลี่ยนแปลง"}</button><button disabled={busy} type="button" onClick={onClose} className="w-full min-h-11 text-sm text-stone-600">ยกเลิก</button></footer>
+    </form>
+  </div>;
 }
