@@ -52,14 +52,14 @@ export default function LoginPage() {
               <label htmlFor="login-user" className="text-xs font-medium">{t("ชื่อผู้ใช้")}</label>
               <div className="relative">
                 <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-                <input id="login-user" type="text" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t("ชื่อผู้ใช้")} className="w-full min-h-11 bg-surface border border-transparent rounded-xl pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+                <input id="login-user" type="text" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t("ชื่อผู้ใช้")} className="w-full min-h-12 bg-surface border border-transparent rounded-xl pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </div>
             </div>
             <div className="space-y-1">
               <label htmlFor="login-password" className="text-xs font-medium">{t("รหัสผ่าน")}</label>
               <div className="relative">
                 <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-                <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" className="w-full min-h-11 bg-surface border border-transparent rounded-xl pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+                <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" className="w-full min-h-12 bg-surface border border-transparent rounded-xl pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </div>
             </div>
             {error && <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-100 p-2.5 rounded-xl">{error}</p>}
