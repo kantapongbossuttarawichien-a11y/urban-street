@@ -12,13 +12,13 @@ export default function SettingsPage() {
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
   useEffect(() => {
-    try { setLanguage(localStorage.getItem("urban-language") === "en" ? "en" : "th"); } catch {}
+    try { setLanguage(localStorage.getItem("urban-language") === "en" ? "en" : "th"); } catch { /* Keep the default language when storage is unavailable. */ }
   }, []);
   const en = language === "en";
   const t = (th: string, english: string) => en ? english : th;
   const changeLanguage = (value: string) => {
     setLanguage(value);
-    try { localStorage.setItem("urban-language", value); } catch {}
+    try { localStorage.setItem("urban-language", value); } catch { /* Keep the selected language for this session. */ }
   };
   const checkUpdate = async () => {
     setChecking(true); setMessage("");
@@ -53,7 +53,7 @@ export default function SettingsPage() {
         </div>
         <button type="button" className="flex items-center gap-3 min-h-12 w-full rounded-lg border border-stone-200 bg-white/70 px-3 text-sm text-red-700" onClick={() => {
           if (!window.confirm(t("ออกจากระบบ? รายการในตะกร้าจะถูกล้าง","Sign out? Your cart will be cleared."))) return;
-          try { sessionStorage.removeItem("urban-cart"); sessionStorage.removeItem("urban-active-tab"); } catch {}
+          try { sessionStorage.removeItem("urban-cart"); sessionStorage.removeItem("urban-active-tab"); } catch { /* Continue signing out even when storage is unavailable. */ }
           void signOut();
         }}><LogOut size={18}/>{t("ออกจากระบบ","Sign out")}</button>
       </section>
