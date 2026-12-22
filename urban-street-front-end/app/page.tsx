@@ -66,13 +66,13 @@ export default function POSPage() {
     <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground font-sans selection:bg-stone-200">
       <Header dailyRevenue={dailyRevenue} isLoading={isRevenueLoading} />
 
-      <section className={`flex-1 w-full max-w-6xl mx-auto px-3 pt-3 sm:px-5 sm:pt-4 ${cart.length ? 'pb-24' : 'pb-4'}`}>
+      <section className={`flex-1 w-full max-w-6xl mx-auto ui-page-padding pt-3 sm:pt-4 ${cart.length ? 'pb-24' : 'pb-4'}`}>
         <div className="flex justify-between items-center gap-2 mb-3">
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-base font-semibold">{t("เลือกเครื่องดื่ม")}</h2>
             <span className="text-[11px] text-stone-500 shrink-0">{activeMenus.length} {t("เมนู")}</span>
           </div>
-          <button type="button" onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-1 min-h-11 px-2 text-xs font-medium text-primary shrink-0 rounded-xl hover:bg-surface" aria-label={t("เพิ่มเมนู")}>
+          <button type="button" onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-1 ui-button-secondary px-2 font-medium text-primary shrink-0 rounded-xl hover:bg-surface" aria-label={t("เพิ่มเมนู")}>
             <Plus size={16} strokeWidth={1.7} aria-hidden="true" /> {t("เพิ่มเมนู")}
           </button>
         </div>
