@@ -1,6 +1,13 @@
 import { MenuItem, DailyStats, SalesRecord, GASResponse, PendingSaleLine, SaleRowMatch } from "@/types";
 import { normalizeSales, saleRowMatch } from "@/lib/sales";
 
+function parseMenuDetails(raw: unknown): MenuItem["details"] {
+  try {
+    const d = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!d || typeof d.description !== "string" || !Array.isArray(d.sizes) || !Array.isArray(d.tags) || !d.sizes.every((s: {label?:unknown;extra?:unknown}) => s && typeof s.label === "string" && typeof s.extra === "number") || !d.tags.every((t:unknown)=>typeof t==="string")) return undefined;
+    return d;
+  } catch { return undefined; }
+}
 type SheetName = "menu" | "sales";
 
 interface ProxyMutation {
@@ -62,6 +69,7 @@ export const sheetyApi = {
 
         return {
           id: safeId,
+          details: parseMenuDetails(item.details),
           name: String(item.name || "Untitled"),
           price: Math.max(0, Number(item.price) || 0),
           color: String(item.color || "bg-stone-100"),
@@ -190,6 +198,7 @@ export const sheetyApi = {
     try {
       const newItem = {
         ...item,
+        ...(item.details ? {details: JSON.stringify(item.details)} : {}),
         id: item.id || Math.floor(Date.now() / 1000)
       };
 
@@ -227,7 +236,7 @@ export const sheetyApi = {
    */
   async updateMenuItem(id: number | string, updates: Partial<MenuItem>): Promise<unknown> {
     try {
-      const sanitizedUpdates = this._sanitizeForGAS(updates as Record<string, unknown>);
+      const sanitizedUpdates = this._sanitizeForGAS({...updates, ...(updates.details ? {details: JSON.stringify(updates.details)} : {})});
       const payload: ProxyMutation = {
         action: "update",
         sheet: "menu",

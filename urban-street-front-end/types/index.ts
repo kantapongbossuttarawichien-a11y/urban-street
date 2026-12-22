@@ -1,4 +1,13 @@
+export interface MenuDetails {
+  description: string;
+  sizesEnabled: boolean;
+  sizes: {label:string; extra:number}[];
+  sweetnessEnabled: boolean;
+  sweetness: string;
+  tags: string[];
+}
 export interface MenuItem {
+  details?: MenuDetails;
   id: number | string;
   name: string;
   price: number;
