@@ -96,13 +96,17 @@ export function usePOS() {
       }
     };
 
-    void loadActiveScreen();
+    void loadActiveScreen().catch(console.error);
     const onOnline = () => { void syncQueue().catch(console.error); };
     window.addEventListener("online", onOnline);
+    const retry = window.setInterval(() => {
+      if (navigator.onLine && loadQueue(getQueueStorage()).length > 0) onOnline();
+    }, 30_000);
 
     return () => {
       isCurrent = false;
       window.removeEventListener("online", onOnline);
+      window.clearInterval(retry);
     };
   }, [activeTab, syncQueue, refreshDailyStats, refreshMenus]);
 
@@ -138,7 +142,7 @@ export function usePOS() {
     if (cart.length === 0 || submitting.current) return;
     submitting.current = true;
     try {
-      const storage = getQueueStorage();
+      const storage = getQueueStorage(true);
       enqueueOrder(storage, createOfflineOrder(cart));
       setPendingSyncCount(loadQueue(storage).length);
       setCart([]);

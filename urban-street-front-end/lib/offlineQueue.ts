@@ -154,23 +154,29 @@ let useMemoryQueue = false;
  * localStorage, or an in-memory stand-in when the browser refuses storage
  * (the queue then lasts until the page is closed, like the cart).
  */
-export function getQueueStorage(): QueueStorage {
+export function getQueueStorage(requirePersistent = false): QueueStorage {
   return {
     getItem(key) {
-      if (useMemoryQueue) return memoryQueue.get(key) ?? null;
+      if (useMemoryQueue) {
+        if (requirePersistent) throw new Error("Persistent storage unavailable");
+        return memoryQueue.get(key) ?? null;
+      }
       try {
         return window.localStorage.getItem(key);
       } catch {
+        if (requirePersistent) throw new Error("Persistent storage unavailable");
         useMemoryQueue = true;
         return memoryQueue.get(key) ?? null;
       }
     },
     setItem(key, value) {
+      if (requirePersistent && useMemoryQueue) throw new Error("Persistent storage unavailable");
       if (!useMemoryQueue) {
         try {
           window.localStorage.setItem(key, value);
           return;
         } catch (error) {
+          if (requirePersistent) throw error;
           console.error("localStorage unavailable, keeping offline orders in memory", error);
           useMemoryQueue = true;
         }

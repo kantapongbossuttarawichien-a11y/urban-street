@@ -13,6 +13,7 @@ import { sheetyApi } from "@/lib/api";
 import type { DailyStats, MenuItem, SalesRecord } from "@/types";
 
 const CACHE_TTL_MS = 60_000;
+const bangkokDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
 
 type RefreshOptions = {
   force?: boolean;
@@ -128,13 +129,12 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
 export function DataCacheProvider({ children }: { children: ReactNode }) {
   const menusCache = useCachedResource(() => sheetyApi.getMenus(), [] as MenuItem[]);
   const salesCache = useCachedResource(() => sheetyApi.getAllSales(), [] as SalesRecord[]);
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+  const today = bangkokDate.format(new Date());
   const summarize = useCallback((sales: SalesRecord[]): DailyStats => {
-    const formatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
-    const day = formatter.format(new Date());
+    const day = bangkokDate.format(new Date());
     return sales.reduce((stats, sale) => {
       const date = new Date(sale.timestamp);
-      if (sale.status !== "voided" && !isNaN(date.getTime()) && formatter.format(date) === day) {
+      if (sale.status !== "voided" && !isNaN(date.getTime()) && bangkokDate.format(date) === day) {
         stats.total += Number(sale.total) || 0;
         stats.count++;
       }
