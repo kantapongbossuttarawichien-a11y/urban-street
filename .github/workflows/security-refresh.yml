@@ -1,0 +1,51 @@
+name: Refresh security dependencies
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [synchronize]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'perf/pos-render-and-request-latency'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: urban-street-front-end
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Resolve patched dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact next@15.5.29 next-auth@4.24.15
+          npm pkg set 'overrides.cross-spawn=7.1.1' 'overrides.postcss=^8.5.23' 'overrides.sharp=^0.35.5'
+          npm install --package-lock-only --ignore-scripts
+          npm audit --json > audit.json || true
+          cat audit.json
+          node -e 'const a=require("./audit.json"); if(a.metadata?.vulnerabilities?.critical !== 0) process.exit(1)'
+      - name: Print resolved manifests
+        if: always()
+        run: |
+          echo SECURITY_PACKAGE_BEGIN
+          cat package.json
+          echo SECURITY_PACKAGE_END
+          echo SECURITY_LOCK_BEGIN
+          base64 -w 0 package-lock.json
+          echo
+          echo SECURITY_LOCK_END
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-manifests
+          path: |
+            urban-street-front-end/package.json
+            urban-street-front-end/package-lock.json
+            urban-street-front-end/audit.json
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npm run build
