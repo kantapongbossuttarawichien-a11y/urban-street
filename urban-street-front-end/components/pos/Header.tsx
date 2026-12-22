@@ -13,7 +13,7 @@ export function Header({ dailyRevenue, isLoading }: HeaderProps) {
   const { t } = useLanguage();
 
   return (
-    <header className="brand-header pos-header px-3 sm:px-5 flex justify-between items-center sticky top-0 z-30">
+    <header className="brand-header pos-header ui-page-padding flex justify-between items-center sticky top-0 z-30">
       <div className="flex items-center gap-2"><Image src="/brand/logo.svg" alt="" width={40} height={31} unoptimized /><div>
         <h1 className="brand-title">รินหลิวชา</h1>
         <div className="text-xs text-stone-500 flex items-center gap-1.5 font-normal">
