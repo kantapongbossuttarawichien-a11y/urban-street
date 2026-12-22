@@ -32,9 +32,9 @@ const DEFAULT_MENU_DETAILS: MenuDetails = {
 };
 
 const INPUT_CLASS =
-  "w-full min-h-11 rounded-xl bg-stone-50 border border-stone-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+  "w-full min-h-12 rounded-xl bg-stone-50 border border-stone-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
 const CARD_CLASS =
-  "rounded-2xl bg-white p-3 space-y-3 border border-stone-100";
+  "rounded-2xl bg-white ui-card-padding space-y-3 border border-stone-100";
 
 function pillClass(selected: boolean) {
   return (
@@ -237,7 +237,7 @@ function MenuEditor({
 
           <section className={CARD_CLASS}>
             <div className="flex justify-between items-center">
-              <h2 className="font-semibold text-sm flex items-center gap-2"><CupSoda size={19} />{t("ขนาดแก้ว")}</h2>
+              <h2 className="font-semibold ui-section-title flex items-center gap-2"><CupSoda size={19} />{t("ขนาดแก้ว")}</h2>
               <ToggleSwitch
                 checked={details.sizesEnabled}
                 onChange={(sizesEnabled) => patchDetails({ sizesEnabled })}
@@ -317,7 +317,7 @@ function MenuEditor({
 
           <section className={CARD_CLASS}>
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-sm flex items-center gap-2"><Cuboid size={19} />{t("ระดับความหวาน")}</h2>
+              <h2 className="font-semibold ui-section-title flex items-center gap-2"><Cuboid size={19} />{t("ระดับความหวาน")}</h2>
               <ToggleSwitch
                 checked={details.sweetnessEnabled}
                 onChange={(sweetnessEnabled) =>
@@ -350,7 +350,7 @@ function MenuEditor({
           </section>
 
           <section className={CARD_CLASS}>
-            <h2 className="font-semibold text-sm flex items-center gap-2"><Palette size={19} />{t("ธีมสี")}</h2>
+            <h2 className="font-semibold ui-section-title flex items-center gap-2"><Palette size={19} />{t("ธีมสี")}</h2>
             <div className="flex gap-2 overflow-x-auto py-1">
               {MENU_COLOR_OPTIONS.map((option) => (
                 <button
@@ -372,7 +372,7 @@ function MenuEditor({
           </section>
 
           <section className={CARD_CLASS}>
-            <h2 className="font-semibold text-sm flex items-center gap-2"><Tag size={19} />{t("แท็ก")}</h2>
+            <h2 className="font-semibold ui-section-title flex items-center gap-2"><Tag size={19} />{t("แท็ก")}</h2>
             <div className="flex flex-wrap gap-2">
               {MENU_TAGS.map((tag) => {
                 const selected = details.tags.includes(tag);
@@ -409,7 +409,7 @@ function MenuEditor({
           <button
             disabled={busy}
             type="submit"
-            className="w-full min-h-12 rounded-full bg-primary text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+            className="ui-button-primary w-full rounded-full bg-primary text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Save size={18} />
             {busy ? t("กำลังบันทึก...") : t("บันทึกการเปลี่ยนแปลง")}
@@ -418,7 +418,7 @@ function MenuEditor({
             disabled={busy}
             type="button"
             onClick={onClose}
-            className="w-full min-h-11 text-sm text-stone-600"
+            className="ui-button-secondary w-full text-stone-600"
           >
             {t("ยกเลิก")}
           </button>
