@@ -11,7 +11,7 @@ interface Props {
   onAdd: (item: MenuItem) => void;
 }
 
-export function SortableMenuCard({ item, onAdd }: Props) {
+export const SortableMenuCard = React.memo(function SortableMenuCard({ item, onAdd }: Props) {
   const {
     attributes,
     listeners,
@@ -41,4 +41,4 @@ export function SortableMenuCard({ item, onAdd }: Props) {
       <MenuCard item={item} onAdd={onAdd} />
     </div>
   );
-}
+});

@@ -72,7 +72,7 @@ function useCachedResource<T>(loader: () => Promise<T>, initialData: T): CachedR
       const pending = requestRef.current;
       if (!options.force) return pending;
       await pending.catch(() => undefined);
-      return refresh();
+      return refresh({ force: true });
     }
 
     const isFirstLoad = !hasLoadedRef.current;

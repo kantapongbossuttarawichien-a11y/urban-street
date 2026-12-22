@@ -102,24 +102,24 @@ export function usePOS() {
     };
   }, [activeTab, syncQueue, refreshDailyStats, refreshMenus]);
 
-  const addToCart = (item: MenuItem) => {
+  const addToCart = useCallback((item: MenuItem) => {
     const size = item.details?.sizesEnabled ? item.details.sizes[0] : undefined;
     const cup: CartCup = {...item, basePrice:item.price, selectedSize:size?.label, selectedSweetness:item.details?.sweetnessEnabled ? item.details.sweetness : undefined, price:Math.round((item.price+(size?.extra ?? 0))*100)/100};
     setCart(currentCart => [...currentCart, cup]);
-  };
+  }, []);
 
-  const updateCup = (index: number, sizeLabel: string | undefined, sweetness: string | undefined) => {
+  const updateCup = useCallback((index: number, sizeLabel: string | undefined, sweetness: string | undefined) => {
     setCart(current => current.map((cup,i) => {
       if(i!==index) return cup;
       const size = cup.details?.sizesEnabled ? cup.details.sizes.find(s=>s.label===sizeLabel) : undefined;
       const basePrice = cup.basePrice ?? cup.price;
       return {...cup, basePrice, selectedSize:size?.label, selectedSweetness:cup.details?.sweetnessEnabled ? sweetness : undefined, price:Math.round((basePrice+(size?.extra ?? 0))*100)/100};
     }));
-  };
+  }, []);
 
-  const removeFromCart = (index: number) => {
+  const removeFromCart = useCallback((index: number) => {
     setCart((currentCart) => currentCart.filter((_, itemIndex) => itemIndex !== index));
-  };
+  }, []);
 
   const handleDragEnd = (activeId: string | number, overId: string | number) => {
     if (activeId === overId) return;

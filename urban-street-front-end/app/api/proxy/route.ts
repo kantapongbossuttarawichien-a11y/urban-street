@@ -71,6 +71,7 @@ export async function GET(request: Request) {
     const response = await fetch(target, {
       method: "GET",
       cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
       redirect: "follow",
     });
     const result = await relay(response);
@@ -114,6 +115,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, sheet, id, where, payload, token: token || undefined }),
+      signal: AbortSignal.timeout(20_000),
       redirect: "follow", // GAS answers through a redirect to googleusercontent.com
     });
     return await relay(response);
