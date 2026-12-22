@@ -1,6 +1,6 @@
 /* Cache only public assets. Never cache authenticated HTML, RSC, API or sales. */
-const CACHE = 'urban-street-static-v5';
-const ASSETS = ['/offline.html', '/icons/rin-app.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable.png', '/icons/apple-touch-icon.png', '/brand/landscape.svg', '/brand/logo.svg', '/brand/cup.webp', '/brand/jasmine.webp', '/brand/jasmine-milk.webp', '/brand/landscape.webp'];
+const CACHE = 'urban-street-static-v6';
+const ASSETS = ['/offline.html', '/icons/rin-app.svg', '/pwa-icon-v6/192', '/pwa-icon-v6/512', '/pwa-icon-v6/180', '/brand/landscape.svg', '/brand/logo.svg', '/brand/cup.webp', '/brand/jasmine.webp', '/brand/jasmine-milk.webp', '/brand/landscape.webp'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
 });
