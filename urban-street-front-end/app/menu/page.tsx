@@ -103,21 +103,21 @@ export default function MenuManagementPage() {
   return (
     <main className="min-h-[calc(100dvh-var(--app-nav-height))] bg-background pb-4">
       {/* Header */}
-      <header className="brand-header menu-management-header px-3 sm:px-5 border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
+      <header className="brand-header menu-management-header ui-page-padding border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
         <div>
           <h1 className="brand-title">{t("จัดการเมนู")}</h1><p className="brand-subtitle">{t("จัดการรายการเครื่องดื่ม")}</p>
         </div>
         <button
           type="button"
           onClick={() => setShowAddModal(true)}
-          className="bg-primary text-white px-3 min-h-11 rounded-full text-xs font-medium flex items-center gap-1 hover:bg-primary/90 transition-colors"
+          className="bg-primary text-white px-3 ui-button-primary rounded-full font-medium flex items-center gap-1 hover:bg-primary/90 transition-colors"
         >
           <Plus size={16} strokeWidth={1.7} aria-hidden="true" />
           {t("เพิ่มเมนู")}
         </button>
       </header>
 
-      <div className="px-3 py-3 sm:px-5 sm:py-4 max-w-3xl mx-auto space-y-3">
+      <div className="ui-page-padding py-3 sm:py-4 max-w-3xl mx-auto space-y-3">
         <div className="menu-summary">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{t(label)}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
           <div className="grid gap-3">
