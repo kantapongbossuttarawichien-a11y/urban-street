@@ -15,6 +15,7 @@ export interface QueueStorage {
   setItem(key: string, value: string): void;
 }
 
+export type SendSaleBatch = (lines: PendingSaleLine[], timestamp: string) => Promise<void>;
 export type SendSaleLine = (line: PendingSaleLine, timestamp: string) => Promise<void>;
 
 export interface DrainResult {
@@ -114,12 +115,22 @@ export function isOrderSent(storage: QueueStorage, order: OfflineOrder): boolean
   return !loadQueue(storage).some((queued) => queued.lines.some((line) => ids.has(line.saleId)));
 }
 
-async function drainOnce(storage: QueueStorage, send: SendSaleLine): Promise<DrainResult> {
+async function drainOnce(storage: QueueStorage, send: SendSaleLine, batch?: SendSaleBatch): Promise<DrainResult> {
   let sent = 0;
 
   // Oldest first. Stop at the first failure: the network is most likely down,
   // and the cups left in the queue are retried on the next run.
   outer: for (const order of loadQueue(storage)) {
+    if (batch) {
+      for (let i = 0; i < order.lines.length; i += 50) {
+        const lines = order.lines.slice(i, i + 50);
+        try { await batch(lines, order.timestamp); } catch (error) { console.error("Batch sync failed", error); break outer; }
+        const ids = new Set(lines.map(line => line.saleId));
+        writeQueue(storage, loadQueue(storage).map(o => ({ ...o, lines: o.lines.filter(line => !ids.has(line.saleId)) })).filter(o => o.lines.length));
+        sent += lines.length;
+      }
+      continue;
+    }
     for (const line of order.lines) {
       try {
         await send(line, order.timestamp);
@@ -141,8 +152,8 @@ let drainTail: Promise<unknown> = Promise.resolve();
  * Sends every queued cup. Calls run one after another, never at the same time,
  * so this tab never sends the same cup twice.
  */
-export function drainQueue(storage: QueueStorage, send: SendSaleLine): Promise<DrainResult> {
-  const run = drainTail.then(() => drainOnce(storage, send));
+export function drainQueue(storage: QueueStorage, send: SendSaleLine, batch?: SendSaleBatch): Promise<DrainResult> {
+  const run = drainTail.then(() => drainOnce(storage, send, batch));
   drainTail = run.catch(() => undefined);
   return run;
 }

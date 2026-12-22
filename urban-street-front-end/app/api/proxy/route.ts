@@ -11,7 +11,7 @@ import { readSaleRowMatch } from "@/lib/sales";
  */
 
 const ALLOWED_SHEETS = new Set(["menu", "sales"]);
-const ALLOWED_ACTIONS = new Set(["add", "update", "delete"]);
+const ALLOWED_ACTIONS = new Set(["add", "update", "delete", "addBatch"]);
 
 function getBackendConfig() {
   // NEXT_PUBLIC_SHEETY_API_URL is the old name, still read here (server-side only)
@@ -107,6 +107,10 @@ export async function POST(request: Request) {
   if (id !== undefined && typeof id !== "string" && typeof id !== "number") return jsonError("Invalid id", 400);
   if (payload !== undefined && (payload === null || typeof payload !== "object" || Array.isArray(payload))) {
     return jsonError("Invalid payload", 400);
+  }
+  if (action === "addBatch") {
+    const rows = (payload as { rows?: unknown } | undefined)?.rows;
+    if (sheet !== "sales" || !Array.isArray(rows) || rows.length < 1 || rows.length > 50 || !rows.every(row => row && typeof row.saleId === "string" && /^[a-f0-9]{32}$/.test(row.saleId) && typeof row.items === "string" && typeof row.total === "number" && Number.isFinite(row.total) && row.total >= 0 && typeof row.timestamp === "string" && Number.isFinite(Date.parse(row.timestamp)) && row.status === "completed")) return jsonError("Invalid batch", 400);
   }
   if (where === null) return jsonError("Invalid where", 400);
 

@@ -68,7 +68,7 @@ export function usePOS() {
 
   /** Sends every queued cup, then refreshes the totals if any reached the sheet. */
   const syncQueue = useCallback(async () => {
-    const result = await drainQueue(getQueueStorage(), sendSaleLine);
+    const result = await drainQueue(getQueueStorage(true), sendSaleLine, (lines, timestamp) => sheetyApi.addSalesBatch(lines, timestamp));
     setPendingSyncCount(result.pendingOrders);
 
     if (result.sent > 0) {

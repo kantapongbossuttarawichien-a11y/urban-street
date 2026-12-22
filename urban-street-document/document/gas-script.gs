@@ -71,6 +71,25 @@ function doPost(e) {
     } finally { schemaLock.releaseLock(); }
   }
 
+  if (data.action === "addBatch") {
+    const rows = data.payload && data.payload.rows;
+    if (data.sheet !== "sales" || !Array.isArray(rows) || rows.length < 1 || rows.length > 50 || !rows.every(r => r && typeof r.saleId === "string" && /^[a-f0-9]{32}$/.test(r.saleId) && typeof r.items === "string" && typeof r.total === "number" && Number.isFinite(r.total) && r.total >= 0 && typeof r.timestamp === "string" && Number.isFinite(Date.parse(r.timestamp)) && r.status === "completed")) return JSONResponse({error:"Invalid batch"});
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      const col = headers.indexOf("saleId") + 1;
+      if (!col) return JSONResponse({error:"Missing saleId column"});
+      const last = sheet.getLastRow();
+      const seen = new Set(last > 1 ? sheet.getRange(2, col, last - 1, 1).getValues().map(r => String(r[0])) : []);
+      const pending = [];
+      rows.forEach(r => { if (!seen.has(r.saleId)) { seen.add(r.saleId); pending.push(headers.map(h => r[h] === undefined ? "" : r[h])); } });
+      if (pending.length) sheet.getRange(last + 1, 1, pending.length, headers.length).setValues(pending);
+      SpreadsheetApp.flush();
+      return JSONResponse({success:true});
+    } finally { lock.releaseLock(); }
+  }
+
   if (data.action === "add") {
     const payload = data.payload || {};
     // ล็อกไว้เพื่อให้การเช็ก saleId ซ้ำกับการเพิ่มแถวเกิดต่อกันโดยไม่มีคำขออื่นแทรก

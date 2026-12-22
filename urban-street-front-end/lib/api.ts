@@ -11,7 +11,7 @@ function parseMenuDetails(raw: unknown): MenuItem["details"] {
 type SheetName = "menu" | "sales";
 
 interface ProxyMutation {
-  action: "add" | "update" | "delete";
+  action: "add" | "update" | "delete" | "addBatch";
   sheet: SheetName;
   id?: number | string;
   /** Finds a sales row by saleId, or by row number checked against time and item. */
@@ -106,6 +106,17 @@ export const sheetyApi = {
         saleId: line.saleId,
       },
     });
+  },
+
+  async addSalesBatch(lines: PendingSaleLine[], timestamp: string): Promise<void> {
+    if (lines.length === 1) return this.addSale(lines[0], timestamp);
+    try {
+      const result = await this._post({ action: "addBatch", sheet: "sales", payload: { rows: lines.map(line => ({ timestamp, items: line.name, total: line.price, status: "completed", saleId: line.saleId })) } });
+      if (!result || typeof result !== "object" || !("success" in result) || result.success !== true) throw new Error("Invalid batch acknowledgement");
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.includes("Unknown action")) throw error;
+      for (const line of lines) await this.addSale(line, timestamp);
+    }
   },
 
   /**
