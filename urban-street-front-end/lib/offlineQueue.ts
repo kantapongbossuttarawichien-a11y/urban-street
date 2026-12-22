@@ -64,9 +64,10 @@ function writeQueue(storage: QueueStorage, queue: OfflineOrder[]) {
  * of the upgrade stands in for it.
  */
 export function loadQueue(storage: QueueStorage, now: Date = new Date()): OfflineOrder[] {
+  const stored = storage.getItem(OFFLINE_QUEUE_KEY);
   let raw: unknown;
   try {
-    raw = JSON.parse(storage.getItem(OFFLINE_QUEUE_KEY) || "[]");
+    raw = JSON.parse(stored || "[]");
   } catch {
     return [];
   }

@@ -140,3 +140,8 @@ test('batch failure retains unacknowledged cups and retry clears them', async ()
   assert.equal(new Set(sent.map(x=>x.saleId)).size,51);
   assert.equal(loadQueue(storage).length,0);
 });
+
+test('storage read failure is not mistaken for an empty queue', () => {
+  const storage = {getItem: () => {throw new Error('storage unavailable');},setItem: () => {throw new Error('unexpected write');}};
+  assert.throws(() => enqueueOrder(storage, createOfflineOrder(cups(['Tea']))), /storage unavailable/);
+});

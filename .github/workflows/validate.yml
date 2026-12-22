@@ -18,6 +18,10 @@ jobs:
           cache: npm
           cache-dependency-path: urban-street-front-end/package-lock.json
       - run: npm ci
+      - name: Dependency audit (full report)
+        run: npm audit --json > audit.json || true
+      - name: Print audit findings
+        run: cat audit.json
       - run: npm test
       - run: npx tsc --noEmit
       - run: npm run build
