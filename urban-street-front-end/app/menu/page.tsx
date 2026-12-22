@@ -2,7 +2,7 @@
 import { useLanguage } from "@/components/LanguageProvider";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Plus, Trash2, GripVertical, Coffee, ChevronRight, Tag } from "lucide-react";
+import { Plus, Trash2, GripVertical, Coffee, ChevronRight } from "lucide-react";
 import { MenuItem } from "@/types";
 import { ProductThumbnail } from "@/components/pos/ProductThumbnail";
 import { sheetyApi } from "@/lib/api";
@@ -146,7 +146,7 @@ export default function MenuManagementPage() {
       {/* Header */}
       <header className="brand-header menu-management-header px-3 sm:px-5 border-b border-stone-100 sticky top-0 z-20 flex items-center justify-between">
         <div>
-          <h1 className="brand-title">{t(t("จัดการเมนู"))}</h1><p className="brand-subtitle">{t(t("จัดการรายการเครื่องดื่ม"))}</p>
+          <h1 className="brand-title">{t("จัดการเมนู")}</h1><p className="brand-subtitle">{t("จัดการรายการเครื่องดื่ม")}</p>
         </div>
         <button
           type="button"
@@ -154,7 +154,7 @@ export default function MenuManagementPage() {
           className="bg-primary text-white px-3 min-h-11 rounded-full text-xs font-medium flex items-center gap-1 hover:bg-primary/90 transition-colors"
         >
           <Plus size={16} strokeWidth={1.7} aria-hidden="true" />
-          เพิ่มเมนู
+          {t("เพิ่มเมนู")}
         </button>
       </header>
 
@@ -199,11 +199,11 @@ export default function MenuManagementPage() {
                   {menus.length === 0 && (
                     <div className="flex flex-col items-center text-center py-6 px-3">
                       <Coffee size={24} strokeWidth={1.5} className="text-accent mb-2" aria-hidden="true" />
-                      <p className="text-sm font-medium">{t(t("ยังไม่มีเมนู"))}</p>
-                      <p className="text-xs text-stone-500 mt-1">{t(t("เพิ่มเครื่องดื่มเพื่อเริ่มขาย"))}</p>
+                      <p className="text-sm font-medium">{t("ยังไม่มีเมนู")}</p>
+                      <p className="text-xs text-stone-500 mt-1">{t("เพิ่มเครื่องดื่มเพื่อเริ่มขาย")}</p>
                       <button type="button" onClick={() => setShowAddModal(true)}
                         className="mt-2 min-h-11 inline-flex items-center justify-center gap-1 px-3 text-xs font-medium text-primary rounded-xl hover:bg-surface">
-                        <Plus size={15} strokeWidth={1.7} aria-hidden="true" /> เพิ่มเมนูแรก
+                        <Plus size={15} strokeWidth={1.7} aria-hidden="true" /> {t("เพิ่มเมนูแรก")}
                       </button>
                     </div>
                   )}
@@ -274,7 +274,7 @@ function SortableMenuListItem({ item, onToggle, onDelete, onEdit, revealed, onRe
   const start = useRef<{x:number;y:number;id:number;horizontal:boolean;vertical:boolean} | null>(null);
   const suppressClick = useRef(false);
   const [offset, setOffset] = useState<number | null>(null);
-  const width = 76;
+  const width = 72;
   const active = item.isActive !== false;
   const finish = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
     const gesture = start.current;
@@ -290,10 +290,10 @@ function SortableMenuListItem({ item, onToggle, onDelete, onEdit, revealed, onRe
     }
   };
   return (
-    <div ref={setNodeRef} style={{transform: CSS.Transform.toString(transform), transition, zIndex:isDragging?50:0}} className="relative overflow-hidden rounded-2xl shadow-sm">
-      <button type="button" tabIndex={revealed?0:-1} aria-hidden={!revealed} aria-label={`${t("ลบ")} ${item.name}`} onClick={()=>{onReveal(false);onDelete(item.id);}} className="absolute inset-y-0 right-0 w-[76px] bg-red-600 text-white flex flex-col items-center justify-center gap-1 text-xs"><Trash2 size={20}/>{t(t("ลบ"))}</button>
+    <div ref={setNodeRef} style={{transform: CSS.Transform.toString(transform), transition, zIndex:isDragging?50:0}} className="relative overflow-hidden rounded-2xl">
+      <button type="button" tabIndex={revealed?0:-1} aria-hidden={!revealed} aria-label={`${t("ลบ")} ${item.name}`} onClick={()=>{onReveal(false);onDelete(item.id);}} style={{visibility: revealed || (offset !== null && offset < 0) ? "visible" : "hidden"}} className="absolute inset-y-1 right-0 w-[68px] rounded-xl bg-red-50 text-red-600 flex flex-col items-center justify-center gap-1 text-xs font-medium"><Trash2 size={20}/>{t("ลบ")}</button>
       <div
-        className={`relative flex items-center gap-2 bg-white p-3 rounded-2xl border border-stone-100 ${isDragging?"shadow-lg":""}`}
+        className={`relative flex items-center gap-1.5 bg-white p-2.5 rounded-2xl border border-stone-100 ${isDragging?"shadow-lg":""}`}
         style={{transform:`translateX(${offset ?? (revealed?-width:0)}px)`,transition:offset===null?"transform 180ms ease": "none",touchAction:"pan-y"}}
         onPointerDown={e=>{
           suppressClick.current=false;
@@ -313,17 +313,17 @@ function SortableMenuListItem({ item, onToggle, onDelete, onEdit, revealed, onRe
         onClick={e=>{if(suppressClick.current){suppressClick.current=false;return;}if((e.target as Element).closest("button[data-control]"))return;if(revealed)onReveal(false);else onEdit(item);}}
       >
         <button type="button" data-control {...attributes} {...listeners} aria-label={`${t("จัดลำดับ")} ${item.name}`} className="shrink-0 touch-none cursor-grab text-stone-400 min-h-11 w-6 grid place-items-center"><GripVertical size={17}/></button>
-        <button type="button" aria-label={`${t("แก้ไข")} ${item.name}`} className="flex items-center gap-3 flex-1 min-w-0 text-left" onKeyDown={e=>{if(e.key==="Delete"){e.preventDefault();onReveal(true);}}}>
-          <ProductThumbnail name={item.name} size={80} className="w-16 h-20 sm:w-20 rounded-xl shrink-0 object-cover"/>
+        <button type="button" aria-label={`${t("แก้ไข")} ${item.name}`} className="flex items-center gap-2.5 flex-1 min-w-0 text-left" onKeyDown={e=>{if(e.key==="Delete"){e.preventDefault();onReveal(true);}}}>
+          <ProductThumbnail name={item.name} size={64} className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl shrink-0 object-cover"/>
           <div className="min-w-0 flex-1">
             <h3 className="font-semibold text-sm leading-snug break-words">{item.name}</h3>
             {item.details?.description && <p className="text-xs text-stone-500 line-clamp-2 mt-1">{item.details.description}</p>}
-            <span className="inline-flex items-center gap-1.5 mt-2 rounded-full bg-stone-100 px-2.5 py-1 text-sm font-semibold text-primary"><Tag size={13}/>฿ {item.price}</span>
+            <span className="inline-flex items-center mt-1 text-xs font-semibold text-primary">฿ {item.price}</span>
           </div>
         </button>
-        <div className="flex flex-col items-center gap-1 shrink-0">
-          <button type="button" data-control onClick={()=>{onReveal(false);onToggle(item);}} role="switch" aria-checked={active} aria-label={`${t("เปิดขาย")} ${item.name}`} className="min-h-11 min-w-11 grid place-items-center"><span className={`w-10 h-6 rounded-full p-0.5 flex items-center ${active?"bg-primary justify-end":"bg-stone-300 justify-start"}`}><span className="w-5 h-5 bg-white rounded-full shadow-sm"/></span></button>
-          <ChevronRight size={18} className="text-stone-400" aria-hidden="true"/>
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button type="button" data-control onClick={()=>{onReveal(false);onToggle(item);}} role="switch" aria-checked={active} aria-label={`${t("เปิดขาย")} ${item.name}`} className="min-h-11 min-w-11 grid place-items-center"><span className={`w-9 h-5 rounded-full p-0.5 flex items-center ${active?"bg-primary justify-end":"bg-stone-300 justify-start"}`}><span className="w-4 h-4 bg-white rounded-full shadow-sm"/></span></button>
+          <ChevronRight size={15} className="text-stone-400" aria-hidden="true"/>
         </div>
       </div>
     </div>
