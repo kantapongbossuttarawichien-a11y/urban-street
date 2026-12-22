@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import styles from "./StartupSplash.module.css";
 
-const MIN_DISPLAY_MS = 0;
+const MIN_DISPLAY_MS = 1650;
 const MAX_WAIT_MS = 4500;
 const FADE_OUT_MS = 350;
 
@@ -12,7 +12,7 @@ export function StartupSplash() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minDuration = MIN_DISPLAY_MS;
+    const minDuration = reducedMotion ? 150 : MIN_DISPLAY_MS;
     const fadeDuration = reducedMotion ? 0 : FADE_OUT_MS;
 
     let loaded = document.readyState === "complete";
