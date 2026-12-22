@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MenuItem, CartCup } from "@/types";
 import { sheetyApi } from "@/lib/api";
+import { STORAGE_KEYS } from "@/lib/constants";
 import {
   createOfflineOrder,
   drainQueue,
@@ -30,14 +31,13 @@ export function usePOS() {
   const [cart, setCart] = useState<CartCup[]>([]);
   const [cartReady, setCartReady] = useState(false);
   const submitting = useRef(false);
-  const isSaving = false;
   useEffect(() => { submitting.current = false; }, [cart]);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const { reorderMenus } = useMenuOrderSync();
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem("urban-cart") || "[]");
+      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.cart) || "[]");
       if (Array.isArray(saved) && saved.every(item => item && typeof item.name === "string" && typeof item.price === "number")) {
         setCart(saved);
       }
@@ -50,7 +50,7 @@ export function usePOS() {
   useEffect(() => {
     if (!cartReady) return;
     try {
-      sessionStorage.setItem("urban-cart", JSON.stringify(cart));
+      sessionStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
     } catch {
       // The in-memory cart remains usable when storage is unavailable.
     }
@@ -162,7 +162,6 @@ export function usePOS() {
     dailyRevenue: dailyStats.total,
     isLoading: isMenusInitialLoading,
     isRevenueLoading: isDailyStatsInitialLoading,
-    isSaving,
     pendingSyncCount,
     addToCart,
     removeFromCart,

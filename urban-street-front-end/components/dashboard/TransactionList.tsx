@@ -8,7 +8,7 @@ import { Trash2 } from "lucide-react";
 
 interface TransactionListProps {
   transactions: Transaction[];
-  onVoid: (id: number | string) => Promise<void>;
+  onVoid: (id: number | string) => void | Promise<void>;
   isLoading?: boolean;
   showDate?: boolean;
 }
@@ -19,8 +19,8 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
     <div className="bg-white rounded-2xl border ui-surface overflow-hidden">
       <div className="p-3 sm:p-4 border-b border-stone-50 flex justify-between items-center bg-stone-50/30">
         <div>
-          <h4 className="text-sm font-semibold text-foreground">{t(t("รายการขายล่าสุด"))}</h4>
-          <p className="text-[11px] text-stone-500 mt-1">{t(t("ประวัติการขายในช่วงเวลาที่เลือก"))}</p>
+          <h4 className="text-sm font-semibold text-foreground">{t("รายการขายล่าสุด")}</h4>
+          <p className="text-[11px] text-stone-500 mt-1">{t("ประวัติการขายในช่วงเวลาที่เลือก")}</p>
         </div>
         <div className="px-2 py-1 rounded-full bg-white border border-stone-100 text-[9px] sm:text-[10px] font-bold text-foreground uppercase tracking-wide sm:tracking-widest shadow-sm whitespace-nowrap">
           {transactions.length} {t("รายการ")}
@@ -34,9 +34,9 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
               <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500">
                 {showDate ? t("วันที่/เวลา") : t("เวลา")}
               </th>
-              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500">{t(t("รายการ"))}</th>
-              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">{t(t("ราคา"))}</th>
-              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">{t(t("จัดการ"))}</th>
+              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500">{t("รายการ")}</th>
+              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">{t("ราคา")}</th>
+              <th className="px-2 sm:px-3 py-2 text-[11px] font-medium text-stone-500 text-right">{t("จัดการ")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-50">
@@ -96,7 +96,7 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
                           <Trash2 size={16} />
                         </button>
                       ) : (
-                        <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest bg-red-50 px-2 py-1 rounded-lg">{t(t("ยกเลิก"))}</span>
+                        <span className="text-[10px] font-bold text-red-400 uppercase tracking-widest bg-red-50 px-2 py-1 rounded-lg">{t("ยกเลิก")}</span>
                       )}
                     </div>
                   </td>
@@ -107,7 +107,7 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
             {!isLoading && transactions.length === 0 && (
               <tr key="empty">
                 <td colSpan={4} className="px-3 sm:px-5 py-10 text-center">
-                  <p className="text-[10px] font-bold text-stone-200 uppercase tracking-[0.3em]">{t(t("ไม่มีรายการขาย"))}</p>
+                  <p className="text-[10px] font-bold text-stone-200 uppercase tracking-[0.3em]">{t("ไม่มีรายการขาย")}</p>
                 </td>
               </tr>
             )}

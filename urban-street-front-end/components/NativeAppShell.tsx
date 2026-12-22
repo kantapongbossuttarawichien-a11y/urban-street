@@ -5,11 +5,9 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { AppNavigation, type AppTab } from "@/components/AppNavigation";
 import { NativeNavigationContext } from "@/components/NativeNavigationContext";
+import { STORAGE_KEYS } from "@/lib/constants";
 
 const SettingsScreen = dynamic(() => import("@/app/settings/page"));
-
-const LAST_TAB_STORAGE_KEY = "urban-active-tab";
-
 const POSScreen = dynamic(() => import("@/app/page"));
 const DashboardScreen = dynamic(() => import("@/app/dashboard/page"));
 const MenuManagementScreen = dynamic(() => import("@/app/menu/page"));
@@ -33,7 +31,7 @@ export function NativeAppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (initialTab !== "pos") return;
 
-    const savedTab = window.sessionStorage.getItem(LAST_TAB_STORAGE_KEY);
+    const savedTab = window.sessionStorage.getItem(STORAGE_KEYS.activeTab);
     if (savedTab !== "pos" && savedTab !== "dashboard" && savedTab !== "menu" && savedTab !== "settings") {
       return;
     }
@@ -43,7 +41,7 @@ export function NativeAppShell({ children }: { children: ReactNode }) {
   }, [initialTab]);
 
   useEffect(() => {
-    window.sessionStorage.setItem(LAST_TAB_STORAGE_KEY, activeTab);
+    window.sessionStorage.setItem(STORAGE_KEYS.activeTab, activeTab);
   }, [activeTab]);
 
   const selectTab = useCallback((tab: AppTab) => {

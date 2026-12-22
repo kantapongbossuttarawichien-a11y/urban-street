@@ -1,7 +1,7 @@
 "use client";
 import { useLanguage } from "@/components/LanguageProvider";
 
-import React from "react";
+import React, { useState } from "react";
 import { 
   TrendingUp, 
   Coffee, 
@@ -15,7 +15,10 @@ import { RushHourChart } from "@/components/dashboard/RushHourChart";
 import { TopItemsChart } from "@/components/dashboard/TopItemsChart";
 import { InsightCard } from "@/components/dashboard/InsightCard";
 import { TransactionList } from "@/components/dashboard/TransactionList";
+import { ConfirmModal } from "@/components/pos/ConfirmModal";
+import { ToastNotification } from "@/components/common/ToastNotification";
 import { useDashboard, TimePeriod } from "@/hooks/useDashboard";
+import { useToast } from "@/hooks/useToast";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -57,15 +60,31 @@ export default function DashboardPage() {
     rushHourData,
     topItemsData,
     fastestItem,
-    handleVoid
+    voidSale,
   } = useDashboard();
+  const { toast, showToast } = useToast();
+  const [saleToVoid, setSaleToVoid] = useState<number | string | null>(null);
+
+  const confirmVoid = async () => {
+    if (saleToVoid === null) return;
+    const id = saleToVoid;
+    setSaleToVoid(null);
+
+    try {
+      await voidSale(id);
+      showToast("success", t("ยกเลิกรายการขายสำเร็จ"));
+    } catch (error) {
+      console.error("Void failed", error);
+      showToast("error", t("เกิดข้อผิดพลาด"), t("ไม่สามารถยกเลิกรายการขายได้"));
+    }
+  };
 
   return (
     <main className="min-h-screen bg-background text-foreground font-sans pb-4 selection:bg-stone-200">
       <header className="brand-header px-3 py-2.5 sm:px-5 sticky top-0 z-20 border-b border-stone-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="brand-title">{t(t("รายงาน"))}</h1><p className="brand-subtitle">{t(t("ภาพรวมยอดขายของร้าน"))}</p>
+            <h1 className="brand-title">{t("รายงาน")}</h1><p className="brand-subtitle">{t("ภาพรวมยอดขายของร้าน")}</p>
           </div>
           <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-xl border border-stone-100">
              {TIME_PERIODS.map(({ id, label }) => (
@@ -190,13 +209,31 @@ export default function DashboardPage() {
           <motion.div variants={itemVariants} className="lg:col-span-2">
             <TransactionList 
               transactions={metrics.allFiltered.slice(0, 10)} 
-              onVoid={handleVoid}
+              onVoid={setSaleToVoid}
               isLoading={isLoading}
               showDate={period === "7d" || period === "month"}
             />
           </motion.div>
         </div>
       </motion.section>
+
+      <ConfirmModal
+        isOpen={saleToVoid !== null}
+        onClose={() => setSaleToVoid(null)}
+        onConfirm={confirmVoid}
+        title={t("ยืนยันการยกเลิกรายการขาย")}
+        message={t("คุณแน่ใจหรือไม่ที่จะยกเลิกรายการขายนี้?")}
+        confirmText={t("ยกเลิกรายการขาย")}
+        cancelText={t("ยกเลิก")}
+        variant="danger"
+      />
+
+      <ToastNotification
+        show={toast.show}
+        type={toast.type}
+        title={toast.title}
+        subtitle={toast.subtitle}
+      />
     </main>
   );
 }

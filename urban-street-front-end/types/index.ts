@@ -37,15 +37,6 @@ export type SaleRowMatch =
   | { row: number; timestamp: string; items: string };
 
 export type Transaction = SalesRecord;
-export type Order = SalesRecord;
-
-export interface OrderItem {
-  id: string;
-  orderId: string;
-  menuId: string | number;
-  qty: number;
-  price: number;
-}
 
 export interface DailyStats {
   total: number;

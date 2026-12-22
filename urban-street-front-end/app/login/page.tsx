@@ -45,18 +45,18 @@ export default function LoginPage() {
       <section className="w-full max-w-[340px]">
         <div className="mb-6 text-center"><Image src="/brand/logo.svg" alt="" width={84} height={64} className="mx-auto mb-2.5" unoptimized /><h1 className="text-2xl font-semibold">รินหลิวชา</h1><p className="text-[10px] tracking-[.24em] font-normal mt-1">RIN LIU CHA</p></div>
         <div className="login-panel">
-          <h2 className="text-lg font-semibold">{t(t("เข้าสู่ระบบ"))}</h2>
-          <p className="text-xs text-stone-500 mt-1 mb-3">{t(t("สำหรับเจ้าของร้านและพนักงาน"))}</p>
+          <h2 className="text-lg font-semibold">{t("เข้าสู่ระบบ")}</h2>
+          <p className="text-xs text-stone-500 mt-1 mb-3">{t("สำหรับเจ้าของร้านและพนักงาน")}</p>
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="space-y-1">
-              <label htmlFor="login-user" className="text-xs font-medium">{t(t("ชื่อผู้ใช้"))}</label>
+              <label htmlFor="login-user" className="text-xs font-medium">{t("ชื่อผู้ใช้")}</label>
               <div className="relative">
                 <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
                 <input id="login-user" type="text" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={t("ชื่อผู้ใช้")} className="w-full min-h-11 bg-surface border border-transparent rounded-xl pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </div>
             </div>
             <div className="space-y-1">
-              <label htmlFor="login-password" className="text-xs font-medium">{t(t("รหัสผ่าน"))}</label>
+              <label htmlFor="login-password" className="text-xs font-medium">{t("รหัสผ่าน")}</label>
               <div className="relative">
                 <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
                 <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" className="w-full min-h-11 bg-surface border border-transparent rounded-xl pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />

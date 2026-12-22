@@ -18,12 +18,12 @@ export function RushHourChart({ data, isLoading }: RushHourChartProps) {
     <div className="bg-[#FFFFFF] p-3 sm:p-4 rounded-2xl border ui-surface relative overflow-hidden group h-full">
       <div className="flex justify-between items-end mb-3">
         <div>
-          <h4 className="text-sm font-semibold text-foreground">{t(t("ช่วงเวลาขายดี"))}</h4>
-          <p className="text-[11px] text-stone-500 mt-1">{t(t("ความถี่ของออเดอร์ในแต่ละชั่วโมง"))}</p>
+          <h4 className="text-sm font-semibold text-foreground">{t("ช่วงเวลาขายดี")}</h4>
+          <p className="text-[11px] text-stone-500 mt-1">{t("ความถี่ของออเดอร์ในแต่ละชั่วโมง")}</p>
         </div>
         <div className="flex gap-2 items-center">
            <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-primary" />
-           <span className="text-[9px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-wide sm:tracking-widest">{t(t("ปริมาณออเดอร์"))}</span>
+           <span className="text-[9px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-wide sm:tracking-widest">{t("ปริมาณออเดอร์")}</span>
         </div>
       </div>
 
@@ -60,9 +60,6 @@ export function RushHourChart({ data, isLoading }: RushHourChartProps) {
           ))
         )}
       </div>
-
-      {/* Decorative background element */}
-      
     </div>
   );
 }

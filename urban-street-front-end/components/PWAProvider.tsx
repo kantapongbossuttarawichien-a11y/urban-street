@@ -1,5 +1,6 @@
 'use client';
 import { useLanguage } from "@/components/LanguageProvider";
+import { STORAGE_KEYS } from "@/lib/constants";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
@@ -39,7 +40,7 @@ export function PWAProvider({ children }: { children: ReactNode }) {
     }
     setIos(!standalone && (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)));
-    try { setDismissed(sessionStorage.getItem('urban-install-dismissed') === '1'); } catch { setDismissed(false); }
+    try { setDismissed(sessionStorage.getItem(STORAGE_KEYS.installDismissed) === '1'); } catch { setDismissed(false); }
     syncConnection();
     window.addEventListener('online', syncConnection);
     window.addEventListener('offline', syncConnection);
@@ -75,7 +76,7 @@ export function PWAProvider({ children }: { children: ReactNode }) {
 
   const dismiss = () => {
     setDismissed(true);
-    try { sessionStorage.setItem('urban-install-dismissed', '1'); } catch { /* Storage may be disabled. */ }
+    try { sessionStorage.setItem(STORAGE_KEYS.installDismissed, '1'); } catch { /* Storage may be disabled. */ }
   };
 
   const apply = () => {
@@ -94,13 +95,13 @@ export function PWAProvider({ children }: { children: ReactNode }) {
   return (
     <UpdateContext.Provider value={{ available: !!waiting, check, apply }}>
       <div className="pwa-notices">
-      {offline && <div className="pwa-status" role="status">{t(t("ออฟไลน์ — รายการขายที่บันทึกในเครื่องยังอยู่ กรุณาเปิดหน้าขายอีกครั้งเมื่อเน็ตกลับมา"))}</div>}
+      {offline && <div className="pwa-status" role="status">{t("ออฟไลน์ — รายการขายที่บันทึกในเครื่องยังอยู่ กรุณาเปิดหน้าขายอีกครั้งเมื่อเน็ตกลับมา")}</div>}
       {!dismissed && (install || ios) && <aside className="pwa-install" aria-label={t("ติดตั้งแอป")}>
         <img src="/icons/icon-192.png" alt="" width="40" height="40" />
         <div><strong>รินหลิวชา</strong><p>{ios ? t("ติดตั้ง: กดแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม") : t("เพิ่มแอปไว้บนหน้าจอหลัก")}</p></div>
         {install && <button onClick={async () => {
           try { await install.prompt(); await install.userChoice; setInstall(null); } catch { setInstall(null); }
-        }}>{t(t("ติดตั้ง"))}</button>}
+        }}>{t("ติดตั้ง")}</button>}
         <button onClick={dismiss} aria-label={t("ปิดคำแนะนำติดตั้ง")}>×</button>
       </aside>}
       </div>

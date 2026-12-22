@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { sheetyApi } from "@/lib/api";
+import { formatBangkokDate, getBangkokHour } from "@/lib/date";
 import { useSalesCache } from "@/components/DataCacheProvider";
 import { useNativeNavigation } from "@/components/NativeNavigationContext";
-
-const bangkokDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" });
-const bangkokHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", hourCycle: "h23", hour: "2-digit" });
 
 export type TimePeriod = "today" | "yesterday" | "7d" | "month";
 
@@ -28,32 +26,26 @@ export function useDashboard() {
     void refreshSales();
   }, [activeTab, refreshSales]);
 
-  const handleVoid = async (id: number | string) => {
+  const voidSale = useCallback(async (id: number | string) => {
     const sale = sales.find((record) => String(record.id) === String(id));
     if (!sale) return;
-    if (!confirm("Are you sure you want to void this transaction?")) return;
 
-    try {
-      await sheetyApi.voidOrder(sale);
-      invalidateDailyStats();
-      await fetchSales();
-    } catch (error) {
-      console.error("Void failed", error);
-      alert("Failed to void order");
-    }
-  };
+    await sheetyApi.voidOrder(sale);
+    invalidateDailyStats();
+    await fetchSales();
+  }, [fetchSales, invalidateDailyStats, sales]);
 
   const filteredSales = useMemo(() => {
     const now = new Date();
-    const todayStr = bangkokDate.format(now);
+    const todayStr = formatBangkokDate(now);
 
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = bangkokDate.format(yesterday);
+    const yesterdayStr = formatBangkokDate(yesterday);
 
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-    const sevenDaysAgoStr = bangkokDate.format(sevenDaysAgo);
+    const sevenDaysAgoStr = formatBangkokDate(sevenDaysAgo);
 
     const [currentYear, currentMonthStr] = todayStr.split("-");
     const currentMonth = Number(currentMonthStr);
@@ -63,7 +55,7 @@ export function useDashboard() {
       const saleDateObj = new Date(sale.timestamp);
       if (isNaN(saleDateObj.getTime())) return false;
 
-      const saleDateBangkokStr = bangkokDate.format(saleDateObj);
+      const saleDateBangkokStr = formatBangkokDate(saleDateObj);
 
       switch (period) {
         case "today":
@@ -101,8 +93,7 @@ export function useDashboard() {
       const dateObj = new Date(sale.timestamp);
       if (isNaN(dateObj.getTime())) return;
 
-      const hourStr = bangkokHour.format(dateObj);
-      const hour = parseInt(hourStr, 10);
+      const hour = getBangkokHour(dateObj);
 
       if (!isNaN(hour)) {
         if (hour >= 6 && hour <= 11) {
@@ -138,7 +129,7 @@ export function useDashboard() {
     rushHourData,
     topItemsData,
     fastestItem: topItemsData[0],
-    handleVoid,
+    voidSale,
     fetchSales,
   };
 }

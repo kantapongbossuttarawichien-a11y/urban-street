@@ -18,8 +18,8 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
     <div className="bg-[#FFFFFF] p-3 sm:p-4 rounded-2xl border ui-surface relative overflow-hidden h-full">
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h4 className="text-sm font-semibold text-foreground">{t(t("เมนูขายดี"))}</h4>
-          <p className="text-[11px] text-stone-500 mt-1">{t(t("5 อันดับที่ลูกค้าเลือกมากที่สุด"))}</p>
+          <h4 className="text-sm font-semibold text-foreground">{t("เมนูขายดี")}</h4>
+          <p className="text-[11px] text-stone-500 mt-1">{t("5 อันดับที่ลูกค้าเลือกมากที่สุด")}</p>
         </div>
       </div>
 
@@ -63,7 +63,7 @@ export function TopItemsChart({ data, isLoading }: TopItemsChartProps) {
         
         {data.length === 0 && !isLoading && (
           <div className="h-24 flex items-center justify-center text-stone-300 text-[10px] font-bold uppercase tracking-widest">
-            ไม่มีข้อมูลการขาย
+            {t("ไม่มีข้อมูลการขาย")}
           </div>
         )}
       </div>

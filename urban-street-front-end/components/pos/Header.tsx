@@ -17,7 +17,7 @@ export function Header({ dailyRevenue, isLoading }: HeaderProps) {
       <div className="flex items-center gap-2"><Image src="/brand/logo.svg" alt="" width={40} height={31} unoptimized /><div>
         <h1 className="brand-title">รินหลิวชา</h1>
         <div className="text-xs text-stone-500 flex items-center gap-1.5 font-normal">
-          <span>{t(t("ยอดขายวันนี้:"))}</span>
+          <span>{t("ยอดขายวันนี้:")}</span>
           {isLoading ? (
             <div className="h-4 w-16 bg-stone-100 rounded-md animate-pulse" />
           ) : (

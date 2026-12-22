@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import React, { useState, useEffect } from "react";
 import { ShoppingCart, ChevronUp, Trash2 } from "lucide-react";
 import { CartCup } from "@/types";
+import { SWEETNESS_LEVELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface CheckoutBarProps {
@@ -20,7 +21,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
   const [isExpanded, setIsExpanded] = useState(false);
   const itemCount = cart.length;
 
-  // Reset expanded state when cart is empty tst
+  // Reset expanded state when cart is empty
   useEffect(() => {
     if (itemCount === 0) {
       setIsExpanded(false);
@@ -67,8 +68,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
               <span className="text-sm font-medium">
                 {isLoading ? t("กำลังบันทึก...") : t("บันทึกการขาย")}
               </span>
-              {!isLoading && <ShoppingCart size={16} strokeWidth={1.8} className="sm:hidden group-hover:rotate-12 transition-transform" />}
-              {!isLoading && <ShoppingCart size={16} strokeWidth={1.8} className="hidden sm:block group-hover:rotate-12 transition-transform" />}
+              {!isLoading && <ShoppingCart size={16} strokeWidth={1.8} className="group-hover:rotate-12 transition-transform" />}
               {isLoading && <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
             </button>
           </div>
@@ -97,7 +97,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
                       </div>
                       {configurable && <div className="border-t border-stone-100 p-3 space-y-3">
                         {sizes.length>0 && <div><p className="text-xs font-semibold mb-2">{t("ขนาดแก้ว")}</p><div className="flex flex-wrap gap-2">{sizes.map((size,i)=><button type="button" key={i} aria-pressed={item.selectedSize===size.label} disabled={isLoading} onClick={()=>onUpdateCup(index,size.label,item.selectedSweetness)} className={cn("rounded-xl min-h-11 px-3 text-xs border",item.selectedSize===size.label?"border-primary bg-primary/10 text-primary":"border-stone-200")}>{size.label}{size.extra>0?` +฿${size.extra}`:""}</button>)}</div></div>}
-                        {hasSweetness && <div><p className="text-xs font-semibold mb-2">{t("ระดับความหวาน")}</p><div className="grid grid-cols-3 gap-1">{["ไม่หวาน","หวานน้อย","หวานปกติ"].map(level=><button type="button" key={level} aria-pressed={item.selectedSweetness===level} disabled={isLoading} onClick={()=>onUpdateCup(index,item.selectedSize,level)} className={cn("rounded-xl min-h-11 px-1 text-xs border",item.selectedSweetness===level?"border-primary bg-primary/10 text-primary":"border-stone-200")}>{t(level)}</button>)}</div></div>}
+                        {hasSweetness && <div><p className="text-xs font-semibold mb-2">{t("ระดับความหวาน")}</p><div className="grid grid-cols-3 gap-1">{SWEETNESS_LEVELS.map(level=><button type="button" key={level} aria-pressed={item.selectedSweetness===level} disabled={isLoading} onClick={()=>onUpdateCup(index,item.selectedSize,level)} className={cn("rounded-xl min-h-11 px-1 text-xs border",item.selectedSweetness===level?"border-primary bg-primary/10 text-primary":"border-stone-200")}>{t(level)}</button>)}</div></div>}
                       </div>}
                     </div>;
                   })}

@@ -1,22 +1,17 @@
 "use client";
 import { useLanguage } from "@/components/LanguageProvider";
 
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { Plus, WifiOff } from "lucide-react";
 import { Header } from "@/components/pos/Header";
 import { CheckoutBar } from "@/components/pos/CheckoutBar";
 import {
-  DndContext, 
+  DndContext,
   closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent
+  DragEndEvent,
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   rectSortingStrategy,
 } from "@dnd-kit/sortable";
 import { SortableMenuCard } from "@/components/pos/SortableMenuCard";
@@ -24,6 +19,8 @@ import dynamic from "next/dynamic";
 const AddMenuModal = dynamic(() => import("@/components/pos/AddMenuModal").then(m => m.AddMenuModal));
 import { ToastNotification } from "@/components/common/ToastNotification";
 import { usePOS } from "@/hooks/usePOS";
+import { useToast } from "@/hooks/useToast";
+import { useMenuDndSensors } from "@/hooks/useMenuDndSensors";
 
 export default function POSPage() {
   const { t } = useLanguage();
@@ -34,7 +31,6 @@ export default function POSPage() {
     dailyRevenue,
     isLoading,
     isRevenueLoading,
-    isSaving,
     pendingSyncCount,
     addToCart,
     removeFromCart,
@@ -47,43 +43,8 @@ export default function POSPage() {
   const activeMenus = useMemo(() => menus.filter(item => item.isActive !== false), [menus]);
   const activeMenuIds = useMemo(() => activeMenus.map(item => item.id), [activeMenus]);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [toast, setToast] = useState<{
-    show: boolean;
-    type: "success" | "error";
-    title: string;
-    subtitle: string;
-  }>({
-    show: false,
-    type: "success",
-    title: "",
-    subtitle: "",
-  });
-
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const showToast = (type: "success" | "error", title: string, subtitle = "") => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ show: true, type, title, subtitle });
-    toastTimerRef.current = setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3000);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
-  }, []);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        delay: 250,
-        tolerance: 5,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
+  const { toast, showToast } = useToast();
+  const sensors = useMenuDndSensors();
 
   const onDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -134,7 +95,7 @@ export default function POSPage() {
           </div>
         )}
 
-        {!isLoading && activeMenus.length === 0 && <p className="py-10 text-center text-sm text-stone-500">{t(t("ยังไม่มีเมนูที่เปิดขาย"))}</p>}
+        {!isLoading && activeMenus.length === 0 && <p className="py-10 text-center text-sm text-stone-500">{t("ยังไม่มีเมนูที่เปิดขาย")}</p>}
         {isLoading && menus.length === 0 ? (
           <div className="grid pos-menu-grid gap-3">
             {[...Array(8)].map((_, i) => (
@@ -177,7 +138,6 @@ export default function POSPage() {
         onSave={onSaveOrder} 
         onRemoveItem={removeFromCart}
         onUpdateCup={updateCup}
-        isLoading={isSaving}
       />
 
       {showAddModal && <AddMenuModal 

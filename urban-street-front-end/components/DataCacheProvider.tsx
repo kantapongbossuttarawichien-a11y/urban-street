@@ -157,7 +157,6 @@ export function DataCacheProvider({ children }: { children: ReactNode }) {
     salesCache.isInitialLoading,
     salesCache.isRefreshing,
     salesCache.refresh,
-    salesCache.invalidate,
   ]);
 
   return <MenuContext.Provider value={menuValue}><SalesContext.Provider value={salesValue}>{children}</SalesContext.Provider></MenuContext.Provider>;

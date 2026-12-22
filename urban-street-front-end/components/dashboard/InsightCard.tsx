@@ -29,15 +29,11 @@ export function InsightCard({
       animate={{ opacity: 1, y: 0 }}
       className="bg-white p-3 sm:p-4 rounded-2xl text-foreground relative overflow-hidden group border ui-surface"
     >
-      {/* Decorative background element */}
-      
-
       <div className="relative z-10 flex flex-col h-full justify-between">
         <div>
           <div className="flex items-center gap-2 sm:gap-3 mb-3">
             <div className="p-1.5 rounded-lg bg-[#FFFFFF]/50 text-[#082D68] shadow-sm">
-              <Zap size={15} fill="currentColor" className="sm:hidden" />
-              <Zap size={15} fill="currentColor" className="hidden sm:block" />
+              <Zap size={15} fill="currentColor" />
             </div>
             <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wide sm:tracking-[0.2em] text-[#082D68]/80">{title}</span>
           </div>

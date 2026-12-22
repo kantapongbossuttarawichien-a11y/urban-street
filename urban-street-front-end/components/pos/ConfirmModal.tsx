@@ -53,8 +53,7 @@ export function ConfirmModal({
               <div className={`w-9 h-9 rounded-full flex items-center justify-center ${
                 variant === "danger" ? "bg-red-50 text-red-500" : "bg-amber-50 text-amber-500"
               }`}>
-                <AlertCircle size={20} strokeWidth={1.8} className="sm:hidden" />
-                <AlertCircle size={20} strokeWidth={1.8} className="hidden sm:block" />
+                <AlertCircle size={20} strokeWidth={1.8} />
               </div>
             </div>
 

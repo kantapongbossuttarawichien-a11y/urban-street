@@ -1,5 +1,6 @@
 import { MenuItem, DailyStats, SalesRecord, GASResponse, PendingSaleLine, SaleRowMatch } from "@/types";
 import { normalizeSales, saleRowMatch } from "@/lib/sales";
+import { formatBangkokDate } from "@/lib/date";
 
 function parseMenuDetails(raw: unknown): MenuItem["details"] {
   try {
@@ -127,10 +128,10 @@ export const sheetyApi = {
       const data = await this._get<SalesRecord>("sales", true);
       if (!Array.isArray(data?.sales)) throw new Error("Invalid sales response");
 
-      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+      const today = formatBangkokDate(new Date());
       const todaySales = data.sales.filter((s: SalesRecord) => {
         if (!s.timestamp) return false;
-        const saleDate = new Date(s.timestamp).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+        const saleDate = formatBangkokDate(new Date(s.timestamp));
         return saleDate === today && s.status !== "voided";
       });
 
@@ -141,27 +142,6 @@ export const sheetyApi = {
     } catch (error) {
       console.error("sheetyApi.getDailyStats error:", error);
       throw error;
-    }
-  },
-
-  /**
-   * Fetches today's sales transactions.
-   */
-  async getTodaySales(): Promise<SalesRecord[]> {
-    try {
-      const data = await this._get<SalesRecord>("sales");
-      if (!data?.sales) return [];
-
-      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
-      return normalizeSales(data.sales as unknown as Record<string, unknown>[])
-        .filter((s: SalesRecord) => {
-          if (!s.timestamp) return false;
-          const saleDate = new Date(s.timestamp).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
-          return saleDate === today;
-        });
-    } catch (error) {
-      console.error("sheetyApi.getTodaySales error:", error);
-      return [];
     }
   },
 
