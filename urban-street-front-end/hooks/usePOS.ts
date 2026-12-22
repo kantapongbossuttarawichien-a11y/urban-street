@@ -26,7 +26,6 @@ export function usePOS() {
     refreshMenus,
     refreshDailyStats,
     replaceMenus,
-    replaceDailyStats,
     invalidateSales,
   } = useDataCache();
   const [cart, setCart] = useState<MenuItem[]>([]);
@@ -84,7 +83,8 @@ export function usePOS() {
     let isCurrent = true;
 
     const loadActiveScreen = async () => {
-      await Promise.all([refreshMenus(), refreshDailyStats()]);
+      void refreshMenus();
+      void refreshDailyStats();
       if (!isCurrent) return;
 
       const pendingOrders = loadQueue(getQueueStorage()).length;
@@ -124,7 +124,6 @@ export function usePOS() {
 
     setIsSaving(true);
     const orderTotal = total;
-    const cupCount = cart.length;
     const storage = getQueueStorage();
 
     // Queue the order before sending it, stamped with the time of sale: if the
@@ -140,10 +139,6 @@ export function usePOS() {
     }
 
     if (isOrderSent(storage, order)) {
-      replaceDailyStats({
-        total: dailyStats.total + orderTotal,
-        count: dailyStats.count + cupCount,
-      });
       return { success: true, total: orderTotal };
     }
 
@@ -155,7 +150,8 @@ export function usePOS() {
     cart,
     total,
     dailyRevenue: dailyStats.total,
-    isLoading: isMenusInitialLoading || isDailyStatsInitialLoading,
+    isLoading: isMenusInitialLoading,
+    isRevenueLoading: isDailyStatsInitialLoading,
     isSaving,
     pendingSyncCount,
     addToCart,

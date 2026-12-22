@@ -30,6 +30,8 @@ export default function POSPage() {
     total,
     dailyRevenue,
     isLoading,
+    isRevenueLoading,
+    isSaving,
     pendingSyncCount,
     addToCart,
     removeFromCart,
@@ -95,7 +97,7 @@ export default function POSPage() {
 
   return (
     <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground font-sans selection:bg-stone-200">
-      <Header dailyRevenue={dailyRevenue} isLoading={isLoading} />
+      <Header dailyRevenue={dailyRevenue} isLoading={isRevenueLoading} />
 
       <section className={`flex-1 w-full max-w-6xl mx-auto px-3 pt-3 sm:px-5 sm:pt-4 ${cart.length ? 'pb-24' : 'pb-4'}`}>
         <div className="flex justify-between items-center gap-2 mb-2">
@@ -169,7 +171,7 @@ export default function POSPage() {
         total={total} 
         onSave={onSaveOrder} 
         onRemoveItem={removeFromCart}
-        isLoading={isLoading}
+        isLoading={isSaving}
       />
 
       <AddMenuModal 

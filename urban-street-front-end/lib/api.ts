@@ -49,7 +49,7 @@ export const sheetyApi = {
       const data = await this._get<MenuItem>("menu");
 
       const menuList = data?.menu;
-      if (!menuList) return [];
+      if (!Array.isArray(menuList)) throw new Error("Invalid menu response");
 
       return (menuList as unknown as Record<string, unknown>[]).map((item, index) => {
         const rawId = item.id !== undefined && item.id !== "" ? item.id : (item.row || item.rowIndex || index + 1);
@@ -78,7 +78,7 @@ export const sheetyApi = {
       });
     } catch (error) {
       console.error("sheetyApi.getMenus error:", error);
-      return [];
+      throw error;
     }
   },
 
@@ -152,12 +152,12 @@ export const sheetyApi = {
   async getAllSales(): Promise<SalesRecord[]> {
     try {
       const data = await this._get<SalesRecord>("sales");
-      if (!data?.sales) return [];
+      if (!Array.isArray(data?.sales)) throw new Error("Invalid sales response");
 
       return normalizeSales(data.sales as unknown as Record<string, unknown>[]);
     } catch (error) {
       console.error("sheetyApi.getAllSales error:", error);
-      return [];
+      throw error;
     }
   },
 
