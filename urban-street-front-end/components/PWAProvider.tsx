@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
-export function PWAProvider() {
+const UpdateContext = createContext<{ available: boolean; check: () => Promise<boolean>; apply: () => void } | null>(null);
+export function useAppUpdate() { return useContext(UpdateContext); }
+
+export function PWAProvider({ children }: { children: ReactNode }) {
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [ios, setIos] = useState(false);
   const [dismissed, setDismissed] = useState(true);
@@ -73,17 +76,23 @@ export function PWAProvider() {
     try { sessionStorage.setItem('urban-install-dismissed', '1'); } catch { /* Storage may be disabled. */ }
   };
 
+  const apply = () => {
+    if (!waiting || !window.confirm('กรุณาบันทึกรายการขายก่อนอัปเดต ต้องการอัปเดตตอนนี้หรือไม่?')) return;
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+  };
+  const check = async () => {
+    if (!('serviceWorker' in navigator)) return false;
+    const reg = await navigator.serviceWorker.getRegistration('/');
+    if (!reg) return false;
+    await reg.update();
+    if (reg.waiting) setWaiting(reg.waiting);
+    return !!reg.waiting || !!reg.installing;
+  };
   return (
-    <>
+    <UpdateContext.Provider value={{ available: !!waiting, check, apply }}>
       <div className="pwa-notices">
       {offline && <div className="pwa-status" role="status">ออฟไลน์ — รายการขายที่บันทึกในเครื่องยังอยู่ กรุณาเปิดหน้าขายอีกครั้งเมื่อเน็ตกลับมา</div>}
-      {waiting && <div className="pwa-status" role="status">
-        <span>มีเวอร์ชันใหม่ กรุณาบันทึกรายการก่อนอัปเดต</span>
-        <button onClick={() => {
-          navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
-          waiting.postMessage({ type: 'SKIP_WAITING' });
-        }}>อัปเดตแอป</button>
-      </div>}
       {!dismissed && (install || ios) && <aside className="pwa-install" aria-label="ติดตั้งแอป">
         <img src="/icons/icon-192.png" alt="" width="40" height="40" />
         <div><strong>รินหลิวชา</strong><p>{ios ? 'ติดตั้ง: กดแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม' : 'เพิ่มแอปไว้บนหน้าจอหลัก'}</p></div>
@@ -93,6 +102,7 @@ export function PWAProvider() {
         <button onClick={dismiss} aria-label="ปิดคำแนะนำติดตั้ง">×</button>
       </aside>}
       </div>
-    </>
+      {children}
+    </UpdateContext.Provider>
   );
 }

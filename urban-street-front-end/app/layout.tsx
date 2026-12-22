@@ -51,7 +51,7 @@ export default function RootLayout({
       className={`${notoSansThai.variable} h-full antialiased font-sans selection:bg-stone-200`}
     >
       <body className="min-h-full flex flex-col bg-background">
-        <Providers><PWAProvider /><NativeAppShell>{children}</NativeAppShell></Providers>
+        <Providers><PWAProvider><NativeAppShell>{children}</NativeAppShell></PWAProvider></Providers>
       </body>
     </html>
   );
