@@ -73,3 +73,9 @@ export interface OfflineOrder {
   lines: PendingSaleLine[];
 }
 
+
+export interface CartCup extends MenuItem {
+  basePrice?: number;
+  selectedSize?: string;
+  selectedSweetness?: string;
+}
