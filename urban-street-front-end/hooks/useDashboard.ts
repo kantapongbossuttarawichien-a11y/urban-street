@@ -44,8 +44,13 @@ export function useDashboard() {
     const day = formatBangkokDate(date);
     return day < first ? day : first;
   }, today);
-  const end = period === "custom" ? customRange.end : period === "yesterday" ? offset(today,-1) : today;
-  const start = period === "custom" ? customRange.start : period === "all" ? firstDate : period === "month" ? today.slice(0,7)+"-01" : period === "7d" ? offset(today,-6) : end;
+  const [anchor, setAnchor] = useState(today);
+  const weekStart = offset(anchor,-((new Date(anchor+"T00:00:00Z").getUTCDay()+6)%7));
+  const monthStart = anchor.slice(0,7)+"-01";
+  const monthEnd = offset(new Date(Date.UTC(Number(anchor.slice(0,4)),Number(anchor.slice(5,7)),1)).toISOString().slice(0,10),-1);
+  const cap = (d:string) => d > today ? today : d;
+  const end = period === "custom" ? customRange.end : period === "yesterday" ? offset(today,-1) : period === "7d" ? cap(offset(weekStart,6)) : period === "month" ? cap(monthEnd) : period === "today" ? cap(anchor) : today;
+  const start = period === "custom" ? customRange.start : period === "all" ? firstDate : period === "month" ? monthStart : period === "7d" ? weekStart : end;
   const filteredSales = useMemo(() => sales.filter(sale => {
     const date = new Date(sale.timestamp);
     if (!Number.isFinite(date.getTime())) return false;
@@ -89,7 +94,7 @@ export function useDashboard() {
     sales,
     period,
     setPeriod,
-    customRange, setCustomRange, start, end, today,
+    customRange, setCustomRange, start, end, today, anchor, setAnchor, weekStart, monthEnd,
     isLoading: isSalesInitialLoading,
     metrics,
     rushHourData,
