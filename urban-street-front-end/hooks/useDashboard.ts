@@ -83,29 +83,12 @@ export function useDashboard() {
   }, [filteredSales]);
 
   const rushHourData = useMemo(() => {
-    const hours = ["06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00+"];
-    const counts: Record<string, number> = {
-      "06:00": 0, "07:00": 0, "08:00": 0, "09:00": 0, "10:00": 0, "11:00": 0, "12:00+": 0,
-    };
-
-    metrics.completed.forEach((sale) => {
-      if (!sale.timestamp) return;
-      const dateObj = new Date(sale.timestamp);
-      if (isNaN(dateObj.getTime())) return;
-
-      const hour = getBangkokHour(dateObj);
-
-      if (!isNaN(hour)) {
-        if (hour >= 6 && hour <= 11) {
-          const key = `${hour.toString().padStart(2, "0")}:00`;
-          if (counts[key] !== undefined) counts[key]++;
-        } else if (hour >= 12) {
-          counts["12:00+"]++;
-        }
-      }
+    const buckets = Array.from({length:12}, (_, i) => ({hour: String(i*2).padStart(2,"0")+":00", orders: new Set<string>()}));
+    metrics.completed.forEach(sale => {
+      const hour = getBangkokHour(new Date(sale.timestamp));
+      if (Number.isFinite(hour)) buckets[Math.floor(hour/2)]?.orders.add(sale.timestamp);
     });
-
-    return hours.map((hour) => ({ hour, count: counts[hour] }));
+    return buckets.map(b => ({hour:b.hour,count:b.orders.size}));
   }, [metrics.completed]);
 
   const topItemsData = useMemo(() => {
@@ -122,6 +105,7 @@ export function useDashboard() {
   }, [metrics.completed]);
 
   return {
+    sales,
     period,
     setPeriod,
     isLoading: isSalesInitialLoading,
