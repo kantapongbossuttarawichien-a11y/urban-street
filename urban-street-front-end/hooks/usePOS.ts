@@ -1,20 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MenuItem, CartCup } from "@/types";
-import { sheetyApi } from "@/lib/api";
 import { STORAGE_KEYS } from "@/lib/constants";
 import {
   createOfflineOrder,
-  drainQueue,
   enqueueOrder,
   getQueueStorage,
-  loadQueue,
-  type SendSaleLine,
 } from "@/lib/offlineQueue";
 import { useDataCache } from "@/components/DataCacheProvider";
 import { useNativeNavigation } from "@/components/NativeNavigationContext";
 import { useMenuOrderSync } from "./useMenuOrderSync";
 
-const sendSaleLine: SendSaleLine = (line, timestamp) => sheetyApi.addSale(line, timestamp);
 
 export function usePOS() {
   const { activeTab } = useNativeNavigation();
@@ -26,13 +21,13 @@ export function usePOS() {
     refreshMenus,
     refreshDailyStats,
     replaceMenus,
-    invalidateSales,
+    pendingSyncCount,
+    syncSales,
   } = useDataCache();
   const [cart, setCart] = useState<CartCup[]>([]);
   const [cartReady, setCartReady] = useState(false);
   const submitting = useRef(false);
   useEffect(() => { submitting.current = false; }, [cart]);
-  const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const { reorderMenus } = useMenuOrderSync();
 
   useEffect(() => {
@@ -66,49 +61,11 @@ export function usePOS() {
     [refreshMenus],
   );
 
-  /** Sends every queued cup, then refreshes the totals if any reached the sheet. */
-  const syncQueue = useCallback(async () => {
-    const result = await drainQueue(getQueueStorage(true), sendSaleLine, (lines, timestamp) => sheetyApi.addSalesBatch(lines, timestamp));
-    setPendingSyncCount(result.pendingOrders);
-
-    if (result.sent > 0) {
-      invalidateSales();
-      void refreshDailyStats({ force: true });
-    }
-    return result;
-  }, [invalidateSales, refreshDailyStats]);
-
   useEffect(() => {
     if (activeTab !== "pos") return;
-
-    let isCurrent = true;
-
-    const loadActiveScreen = async () => {
-      void refreshMenus();
-      void refreshDailyStats();
-      if (!isCurrent) return;
-
-      const pendingOrders = loadQueue(getQueueStorage()).length;
-      setPendingSyncCount(pendingOrders);
-
-      if (pendingOrders > 0) {
-        void syncQueue();
-      }
-    };
-
-    void loadActiveScreen().catch(console.error);
-    const onOnline = () => { void syncQueue().catch(console.error); };
-    window.addEventListener("online", onOnline);
-    const retry = window.setInterval(() => {
-      if (navigator.onLine && loadQueue(getQueueStorage()).length > 0) onOnline();
-    }, 30_000);
-
-    return () => {
-      isCurrent = false;
-      window.removeEventListener("online", onOnline);
-      window.clearInterval(retry);
-    };
-  }, [activeTab, syncQueue, refreshDailyStats, refreshMenus]);
+    void refreshMenus();
+    void refreshDailyStats();
+  }, [activeTab, refreshMenus, refreshDailyStats]);
 
   const addToCart = useCallback((item: MenuItem) => {
     const size = item.details?.sizesEnabled ? item.details.sizes[0] : undefined;
@@ -144,9 +101,8 @@ export function usePOS() {
     try {
       const storage = getQueueStorage(true);
       enqueueOrder(storage, createOfflineOrder(cart));
-      setPendingSyncCount(loadQueue(storage).length);
       setCart([]);
-      void syncQueue().catch(console.error);
+      void syncSales();
       return { queued: true };
     } catch (error) {
       submitting.current = false;
@@ -161,7 +117,7 @@ export function usePOS() {
     total,
     dailyRevenue: dailyStats.total,
     isLoading: isMenusInitialLoading,
-    isRevenueLoading: isDailyStatsInitialLoading,
+    isRevenueLoading: isDailyStatsInitialLoading && dailyStats.count === 0,
     pendingSyncCount,
     addToCart,
     removeFromCart,
