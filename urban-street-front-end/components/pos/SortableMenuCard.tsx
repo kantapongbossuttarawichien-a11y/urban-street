@@ -36,7 +36,7 @@ export const SortableMenuCard = React.memo(function SortableMenuCard({ item, onA
       style={style}
       {...attributes}
       {...listeners}
-      className="touch-none cursor-grab active:cursor-grabbing"
+      className="touch-pan-y cursor-grab active:cursor-grabbing"
     >
       <MenuCard item={item} onAdd={onAdd} />
     </div>
