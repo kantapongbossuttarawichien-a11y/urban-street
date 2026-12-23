@@ -32,7 +32,7 @@ const DEFAULT_MENU_DETAILS: MenuDetails = {
 };
 
 const INPUT_CLASS =
-  "w-full min-h-12 rounded-xl bg-stone-50 border border-stone-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+  "w-full min-h-12 rounded-xl bg-stone-50 border border-stone-200 px-3 text-sm placeholder:text-stone-300 focus:outline-none focus:ring-2 focus:ring-primary/30";
 const CARD_CLASS =
   "rounded-2xl bg-white ui-card-padding space-y-3 border border-stone-100";
 
@@ -194,6 +194,7 @@ function MenuEditor({
                 <input
                   required
                   value={name}
+                  placeholder={t("เช่น ชาขาวมะลิ")}
                   onChange={(e) => setName(e.target.value)}
                   className={`${INPUT_CLASS} mt-1`}
                 />
@@ -203,6 +204,7 @@ function MenuEditor({
                 <textarea
                   rows={2}
                   value={details.description}
+                  placeholder={t("ระบุรายละเอียดเครื่องดื่ม")}
                   onChange={(e) => patchDetails({ description: e.target.value })}
                   className={`${INPUT_CLASS} mt-1 py-2 resize-y`}
                 />
@@ -218,6 +220,7 @@ function MenuEditor({
                 step="0.01"
                 required
                 value={price}
+                placeholder="0.00"
                 onChange={(e) => setPrice(e.target.value)}
                 className={`${INPUT_CLASS} mt-1 font-semibold`}
               />
