@@ -1,5 +1,6 @@
 "use client";
 
+import { PaymentSettings } from "@/components/settings/PaymentSettings";
 import { PrinterSettings } from "@/components/settings/PrinterSettings";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
@@ -126,6 +127,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        <PaymentSettings />
         <PrinterSettings />
         <div className="rounded-2xl border ui-surface bg-white p-3 space-y-2">
           <h2 className="font-semibold">{t("การส่งข้อมูลยอดขาย")}</h2>
