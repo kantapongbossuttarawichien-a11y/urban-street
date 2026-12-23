@@ -329,3 +329,46 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
 .ui-gap { gap: var(--ui-gap); }
 .ui-caption { font-size: var(--ui-caption-font); }
 .ui-tag { font-size: var(--ui-tag-font); }
+
+
+/* Floating glass navigation — shared across all native tabs. */
+:root { --app-nav-height: calc(80px + env(safe-area-inset-bottom, 0px)); }
+.app-navigation {
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 8px;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 90%);
+  background: rgb(255 255 255 / 76%);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 8px 28px rgb(16 47 96 / 13%), 0 2px 8px rgb(0 0 0 / 5%), 0 0 12px rgb(16 47 96 / 4%);
+}
+.app-tab {
+  min-width: 0;
+  min-height: 54px;
+  gap: 3px;
+  border-radius: 999px;
+  color: #65676B;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.app-tab-icon {
+  display: grid;
+  place-items: center;
+  width: min(58px, 100%);
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.app-tab-icon > svg { width: 22px; height: 22px; }
+.app-tab[aria-pressed="true"] { background: transparent; color: var(--primary); font-weight: 600; }
+.app-tab[aria-pressed="true"] .app-tab-icon { background: #E5EBF3; color: var(--primary); }
+.app-tab:active { background: transparent; }
+@supports not ((backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px))) {
+  .app-navigation { background: rgb(255 255 255 / 96%); }
+}
