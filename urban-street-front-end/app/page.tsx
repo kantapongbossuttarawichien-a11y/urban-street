@@ -2,7 +2,7 @@
 import { useLanguage } from "@/components/LanguageProvider";
 
 import React, { useState, useMemo } from "react";
-import { Plus, WifiOff } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Header } from "@/components/pos/Header";
 import { CheckoutBar } from "@/components/pos/CheckoutBar";
 import {
@@ -31,7 +31,7 @@ export default function POSPage() {
     dailyRevenue,
     isLoading,
     isRevenueLoading,
-    pendingSyncCount,
+
     addToCart,
     removeFromCart,
     updateCup,
@@ -76,25 +76,6 @@ export default function POSPage() {
             <Plus size={16} strokeWidth={1.7} aria-hidden="true" /> {t("เพิ่มเมนู")}
           </button>
         </div>
-        {pendingSyncCount > 0 && (
-          <div className="mb-3 bg-amber-50 border border-amber-200 p-2.5 rounded-xl flex justify-between items-center animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
-                <WifiOff size={18} className="sm:hidden" />
-                <WifiOff size={20} className="hidden sm:block" />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-amber-800 flex items-center gap-2">
-                  {pendingSyncCount} {t("ออเดอร์รอส่ง")}
-                </p>
-                <p className="text-[9px] sm:text-[10px] font-medium text-amber-600 uppercase tracking-wide sm:tracking-widest">
-                  {t("ระบบจะส่งข้อมูลเมื่อเชื่อมต่อได้")}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         {!isLoading && activeMenus.length === 0 && <p className="py-10 text-center text-sm text-stone-500">{t("ยังไม่มีเมนูที่เปิดขาย")}</p>}
         {isLoading && menus.length === 0 ? (
           <div className="grid pos-menu-grid gap-3">
