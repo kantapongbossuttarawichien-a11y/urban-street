@@ -1,16 +1,17 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Bluetooth, ChevronRight, ChevronLeft, Printer, Ruler, FileText, Layers } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LABEL_SIZE } from "@/lib/printer";
 
-export function PrinterSettings() {
+export function PrinterSettings({ standalone = false }: { standalone?: boolean }) {
   const { t } = useLanguage();
-  const [view, setView] = useState<"closed" | "settings" | "label">("closed");
+  const [view, setView] = useState<"closed" | "settings" | "label">(standalone ? "settings" : "closed");
   const [sweet, setSweet] = useState("50%");
-  if (view === "closed") return <button type="button" onClick={()=>setView("settings")} className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-left"><Printer size={18} className="text-primary"/><span className="flex-1">{t("เครื่องพิมพ์สติกเกอร์")}</span><ChevronRight size={16}/></button>;
+  if (view === "closed") return <Link href="/settings/printer" className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-left"><Printer size={18} className="text-primary"/><span className="flex-1">{t("เครื่องพิมพ์สติกเกอร์")}</span><ChevronRight size={16}/></Link>;
   return <div className="space-y-3">
-    <button type="button" onClick={()=>setView(view==="label"?"settings":"closed")} className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/>{t(view==="label"?"รูปแบบสติกเกอร์":"เครื่องพิมพ์")}</button>
+    {view==="label"?<button type="button" onClick={()=>setView("settings")} className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/>{t("รูปแบบสติกเกอร์")}</button>:<Link href="/settings" className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/>{t("เครื่องพิมพ์")}</Link>}
     {view==="settings"?<>
       <div className="rounded-2xl border ui-surface bg-white p-3 space-y-3">
         <div className="flex items-center gap-3"><div className="w-14 h-14 rounded-xl bg-surface grid place-items-center text-primary"><Printer size={28}/></div><div><h3 className="font-semibold text-primary">NIIMBOT B1</h3><p className="text-xs text-stone-500 flex items-center gap-1"><Bluetooth size={13}/> Bluetooth</p><p className="text-xs text-stone-500">{t("ยังไม่เชื่อมต่อ")}</p></div></div>
