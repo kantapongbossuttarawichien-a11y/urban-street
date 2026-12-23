@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Info, Languages, LogOut, RefreshCw, UserRound } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSalesCache } from "@/components/DataCacheProvider";
 import { useAppUpdate } from "@/components/PWAProvider";
 import { STORAGE_KEYS } from "@/lib/constants";
 
 export default function SettingsPage() {
   const { data: session } = useSession();
   const update = useAppUpdate();
+  const { pendingSyncCount, syncingSales, syncSales } = useSalesCache();
   const { language, setLanguage, t } = useLanguage();
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
@@ -123,6 +125,11 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        <div className="rounded-2xl border ui-surface bg-white p-3 space-y-2">
+          <h2 className="font-semibold">{t("การส่งข้อมูลยอดขาย")}</h2>
+          <p className="text-sm text-stone-500">{syncingSales ? t("กำลังส่งข้อมูล") : pendingSyncCount ? `${pendingSyncCount} ${t("ออเดอร์รอส่ง")}` : t("ไม่มีออเดอร์รอส่ง")}</p>
+          <button type="button" disabled={syncingSales || !pendingSyncCount} onClick={()=>void syncSales()} className="ui-button-secondary text-primary disabled:opacity-50">{t("ส่งข้อมูลอีกครั้ง")}</button>
+        </div>
         <button
           type="button"
           className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-red-700"
