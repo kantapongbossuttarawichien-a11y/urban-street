@@ -8,7 +8,7 @@ import { ConfirmModal } from "@/components/pos/ConfirmModal";
 import { ToastNotification } from "@/components/common/ToastNotification";
 import { useDashboard, TimePeriod } from "@/hooks/useDashboard";
 import { useToast } from "@/hooks/useToast";
-import { formatBangkokDate } from "@/lib/date";
+import { formatBangkokDate, getBangkokHour } from "@/lib/date";
 
 const periods: {id:TimePeriod;label:string}[] = [{id:"today",label:"รายวัน"},{id:"7d",label:"สัปดาห์"},{id:"month",label:"รายเดือน"},{id:"all",label:"ทั้งหมด"}];
 const money = (n:number) => "฿"+n.toLocaleString("th-TH",{maximumFractionDigits:2});
@@ -19,7 +19,7 @@ function dayOffset(day:string,offset:number) {
 }
 export default function DashboardPage(){
   const {t,language} = useLanguage();
-  const {sales,period,setPeriod,customRange,setCustomRange,start,end,today,anchor,setAnchor,weekStart,monthEnd,isLoading,metrics,rushHourData,voidSale,fetchSales} = useDashboard();
+  const {sales,period,setPeriod,customRange,setCustomRange,start,end,today,anchor,setAnchor,weekStart,monthEnd,isLoading,metrics,voidSale,fetchSales} = useDashboard();
   const {toast,showToast}=useToast();
   const [saleToVoid,setSaleToVoid]=useState<number|string|null>(null);
   const [goal,setGoal]=useState("");
@@ -48,15 +48,50 @@ export default function DashboardPage(){
   const hasCost=cost.trim()!==""&&Number.isFinite(Number(cost))&&Number(cost)>=0;
   const estimatedCost=Number(cost)*metrics.cupCount;
   const profit=metrics.revenue-estimatedCost;
-  const bucketSize=Math.max(1,Math.ceil(days/7));
-  const trend=Array.from({length:Math.ceil(days/bucketSize)},(_,i)=>{
-    const day=dayOffset(start,i*bucketSize);
-    const last=dayOffset(day,Math.min(bucketSize-1,days-i*bucketSize-1));
-    return {day,value:valid.filter(s=>{const d=formatBangkokDate(new Date(s.timestamp));return d>=day&&d<=last;}).reduce((sum,s)=>sum+(Number(s.total)||0),0)};
+  const [selectedDay,setSelectedDay]=useState("");
+  const dailyGoal=Number(goal)>0?Number(goal):0;
+  const dailyMap=new Map<string,number>();
+  const activeDays=new Set<string>();
+  const hours=Array.from({length:24},(_,hour)=>({hour,value:0}));
+  metrics.completed.forEach(s=>{
+    const date=new Date(s.timestamp);
+    const day=formatBangkokDate(date);
+    const value=Number(s.total)||0;
+    dailyMap.set(day,(dailyMap.get(day)||0)+value);
+    activeDays.add(day);
+    const hour=getBangkokHour(date);
+    if(hours[hour])hours[hour].value+=value;
   });
-  const trendX=(i:number)=>trend.length===1?160:10+i*300/(trend.length-1);
-  const trendMax=Math.max(1,...trend.map(d=>d.value));
-  const peak=[...rushHourData].sort((a,b)=>b.count-a.count)[0];
+  const dailyMode=days===1;
+  const calendarDays=period==="7d"?7:period==="month"?Number(monthEnd.slice(8)):days;
+  const daily=Array.from({length:period==="all"?0:calendarDays},(_,i)=>{
+    const day=dayOffset(start,i);
+    return {day,value:dailyMap.get(day)||0,active:activeDays.has(day),future:day>end};
+  });
+  const elapsed=daily.filter(d=>!d.future);
+  const trading=elapsed.filter(d=>d.active);
+  const reached=dailyGoal?trading.filter(d=>d.value>=dailyGoal).length:0;
+  const missed=dailyGoal?trading.length-reached:0;
+  const best=[...dailyMap.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const worst=[...dailyMap.entries()].sort((a,b)=>a[1]-b[1])[0];
+  const peak=[...hours].sort((a,b)=>b.value-a.value)[0];
+  const firstHour=hours.findIndex(h=>h.value>0);
+  const lastHour=hours.reduce((last,h)=>h.value>0?h.hour:last,-1);
+  const hourChart=hours.slice(firstHour<0?0:firstHour,lastHour<0?24:lastHour+1);
+  const monthMap=new Map<string,number>();
+  dailyMap.forEach((value,day)=>{const key=day.slice(0,7);monthMap.set(key,(monthMap.get(key)||0)+value);});
+  const monthly:{day:string;value:number}[]=[];
+  if(period==="all"){
+    let cursor=start.slice(0,7)+"-01";
+    while(cursor<=end){
+      monthly.push({day:cursor,value:monthMap.get(cursor.slice(0,7))||0});
+      const d=new Date(cursor+"T00:00:00Z");d.setUTCMonth(d.getUTCMonth()+1);cursor=d.toISOString().slice(0,10);
+    }
+  }
+  const bestMonth=[...monthly].sort((a,b)=>b.value-a.value)[0];
+  const selected=daily.find(d=>d.day===selectedDay&&!d.future)||elapsed[elapsed.length-1];
+  const dayColor=(d:{value:number;active:boolean;future:boolean})=>d.future?"bg-stone-50 text-stone-300":!d.active?"bg-stone-100 text-stone-500":!dailyGoal?"bg-primary/10 text-primary":d.value>=dailyGoal?"bg-emerald-100 text-emerald-800":d.value>=dailyGoal/2?"bg-amber-100 text-amber-800":"bg-red-100 text-red-800";
+  const chartMax=Math.max(1,dailyGoal,...daily.map(d=>d.value));
   const ranking=Object.values(metrics.completed.reduce<Record<string,{name:string;count:number;revenue:number}>>((acc,s)=>{const name=s.items||t("ไม่ระบุเมนู");const item=acc[name]??(acc[name]={name,count:0,revenue:0});item.count++;item.revenue+=Number(s.total)||0;return acc;},Object.create(null))).sort((a,b)=>b.count-a.count);
   const confirmVoid=async()=>{if(saleToVoid===null)return;const id=saleToVoid;setSaleToVoid(null);try{await voidSale(id);showToast("success",t("ยกเลิกรายการขายสำเร็จ"));}catch{showToast("error",t("ไม่สามารถยกเลิกรายการขายได้"));}};
   const refresh=async()=>{setRefreshing(true);try{await fetchSales();}finally{setRefreshing(false);}};
@@ -97,16 +132,23 @@ export default function DashboardPage(){
       <div className={panel+" space-y-3"}><h2 className="font-bold flex items-center gap-2"><Sparkles size={19}/>{t("ผู้ช่วยเจ้าของร้าน")}</h2>
         {isLoading?<p className="text-xs">{t("กำลังโหลด...")}</p>:<>
           <div className="flex gap-2 items-start"><Target size={18} className="shrink-0"/><div className="text-sm font-medium">{period==="all"?t("เลือกช่วงวันที่เพื่อดูเป้าหมาย"):!target?t("ตั้งเป้าหมายเพื่อวางแผนยอดขาย"):remaining===0?t("ทำยอดขายถึงเป้าหมายแล้ว"):extra!==null?t("ขายเพิ่มประมาณ")+" "+extra+" "+t("แก้วเพื่อถึงเป้าหมาย"):t("ยอดขายที่เหลือ")+" "+money(remaining)}<p className="text-xs text-stone-500">{t("อิงราคาขายเฉลี่ยจริงในช่วงที่เลือก")}</p></div></div>
-          <div className="flex gap-2 items-start"><TrendingUp size={18} className="shrink-0"/><div className="text-sm font-medium">{peak?.count?t("ช่วงขายดีที่สุด")+" "+peak.hour:t("ยังไม่มีข้อมูลช่วงขายดี")}<p className="text-xs text-stone-500">{peak?.count?peak.count+" "+t("ออเดอร์ในช่วง 2 ชั่วโมง"):t("รอข้อมูลการขาย")}</p></div></div>
+          <div className="flex gap-2 items-start"><TrendingUp size={18} className="shrink-0"/><div className="text-sm font-medium">{dailyMode&&peak?.value?t("ช่วงขายดีที่สุด")+" "+String(peak.hour).padStart(2,"0")+":00":!dailyMode&&best?t("วันที่ขายดีที่สุด")+" "+dateLabel(best[0],{day:"numeric",month:"short"}):t("ยังไม่มีข้อมูลช่วงขายดี")}<p className="text-xs text-stone-500">{dailyMode&&peak?.value?money(peak.value):!dailyMode&&best?money(best[1]):t("รอข้อมูลการขาย")}</p></div></div>
           <div className="flex gap-2 items-start"><Coffee size={18} className="shrink-0"/><div className="text-sm font-medium">{ranking[0]?.name||t("ยังไม่มีเมนูขายดี")}<p className="text-xs text-stone-500">{ranking[0]?ranking[0].count+" "+t("แก้ว")+" · "+(ranking[0].count/metrics.cupCount*100).toFixed(1)+"%":t("รอข้อมูลการขาย")}</p></div></div>
         </>}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className={panel}><h2 className="font-bold">{t("แนวโน้มยอดขาย")} · {days} {t("วัน")}</h2><p className="text-xs text-stone-500">{t("ยอดขายตามช่วงวันที่เลือก")}</p>
-          {isLoading?<p className="py-8 text-center text-xs">{t("กำลังโหลด...")}</p>:<><svg viewBox="0 0 320 110" className="w-full mt-3" role="img" aria-label={t("กราฟยอดขาย")}><path d="M10 100H310 M10 55H310 M10 10H310" stroke="#E8E1D7" fill="none"/><polyline points={trend.map((d,i)=>trendX(i)+","+(100-d.value/trendMax*90)).join(" ")} fill="none" stroke="#082D68" strokeWidth="3" strokeLinejoin="round"/>{trend.map((d,i)=><circle key={d.day} cx={trendX(i)} cy={100-d.value/trendMax*90} r="4" fill="white" stroke="#082D68" strokeWidth="2"><title>{d.day+" "+money(d.value)}</title></circle>)}</svg><div className="grid text-center text-[10px] text-stone-500" style={{gridTemplateColumns:`repeat(${trend.length},minmax(0,1fr))`}}>{trend.map(d=><span key={d.day}>{d.day.slice(5)}</span>)}</div><p className="text-xs mt-2">{t("สูงสุด")} {money(Math.max(...trend.map(d=>d.value)))}</p></>}
+      {isLoading?<div className={panel}>{t("กำลังโหลด...")}</div>:dailyMode?<div className={panel+" space-y-3"}>
+        <h2 className="font-bold">{t("ช่วงเวลาขายดี")}</h2><p className="text-xs text-stone-500">{t("ยอดขายแยกตามชั่วโมง")}</p>
+        <div className="overflow-x-auto"><div className="flex items-end gap-2 h-40" style={{minWidth:Math.max(280,hourChart.length*32)}}>{hourChart.map(h=><div key={h.hour} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center"><span className="text-[10px]">{h.value?money(h.value):"—"}</span><div className={"w-full rounded-t "+(h.value>0&&h.hour===peak.hour?"bg-primary":"bg-primary/25")} style={{height:(h.value/Math.max(1,peak.value)*75)+"%"}}/><span className="text-[10px] text-stone-500">{String(h.hour).padStart(2,"0")}:00</span></div>)}</div></div>
+        <div className="border-t pt-3 flex justify-between text-sm"><span>{t("ช่วงขายดีที่สุด")}</span><strong>{peak.value?String(peak.hour).padStart(2,"0")+":00 – "+String(peak.hour+1).padStart(2,"0")+":00 · "+money(peak.value):"—"}</strong></div>
+      </div>:period==="all"?<div className={panel+" space-y-3"}><h2 className="font-bold">{t("การเติบโตของยอดขายรายเดือน")}</h2><div className="overflow-x-auto"><div className="flex items-end gap-3 h-44" style={{minWidth:Math.max(280,monthly.length*65)}}>{monthly.map(m=><div key={m.day} className="flex-1 h-full flex flex-col items-center justify-end"><span className="text-xs">{money(m.value)}</span><div className={"w-full max-w-16 rounded-t "+(m.day===bestMonth?.day?"bg-primary":"bg-primary/30")} style={{height:m.value/Math.max(1,bestMonth?.value||0)*75+"%"}}/><span className="text-[10px]">{dateLabel(m.day,{month:"short",year:"2-digit"})}</span></div>)}</div></div><div className="border-t pt-3 text-sm flex justify-between"><span>{t("เดือนที่ขายดีที่สุด")}</span><strong>{bestMonth?.value?dateLabel(bestMonth.day,{month:"long",year:"numeric"})+" · "+money(bestMonth.value):"—"}</strong></div></div>:<>
+        <div className="grid grid-cols-2 gap-2.5">{[{label:"วันที่ถึงเป้า",value:dailyGoal?reached+" "+t("วัน"):"—",color:"text-emerald-700"},{label:"วันที่ไม่ถึงเป้า",value:dailyGoal?missed+" "+t("วัน"):"—",color:"text-amber-700"},{label:"ยอดขายเฉลี่ยต่อวันขาย",value:money(trading.length?metrics.revenue/trading.length:0),color:"text-primary"},{label:"อัตราวันที่ถึงเป้า",value:dailyGoal&&trading.length?Math.round(reached/trading.length*100)+"%":"—",color:"text-primary"}].map(m=><div key={m.label} className={panel}><p className="text-xs text-stone-500">{t(m.label)}</p><strong className={"text-xl "+m.color}>{m.value}</strong></div>)}</div>
+        <div className={panel+" space-y-3"}><h2 className="font-bold">{t(period==="month"?"ปฏิทินยอดขาย":"ยอดขายเทียบเป้าหมายรายวัน")}</h2><p className="text-xs text-stone-500">{dailyGoal?t("เป้าหมายต่อวัน")+" "+money(dailyGoal):t("ตั้งเป้าหมายเพื่อดูผลเทียบเป้า")}</p>
+        {period==="month"?<div className="grid grid-cols-7 gap-1">{["จ.","อ.","พ.","พฤ.","ศ.","ส.","อา."].map(d=><span key={d} className="text-center text-xs text-stone-500">{d}</span>)}{Array.from({length:(new Date(start+"T00:00:00Z").getUTCDay()+6)%7},(_,i)=><span key={"blank"+i}/>)}{daily.map(d=><button key={d.day} type="button" disabled={d.future} onClick={()=>setSelectedDay(d.day)} className={"aspect-square rounded-lg text-sm font-medium "+dayColor(d)+(selected?.day===d.day?" ring-2 ring-primary ring-inset":"")}>{Number(d.day.slice(8))}</button>)}</div>:<div className="overflow-x-auto"><div className="relative flex items-end gap-2 h-44" style={{minWidth:Math.max(280,daily.length*38)}}>{dailyGoal>0&&<div className="absolute left-0 right-0 border-t border-dashed border-amber-600 pointer-events-none" style={{bottom:20+dailyGoal/chartMax*100}}/>}{daily.map(d=><button type="button" key={d.day} disabled={d.future} onClick={()=>setSelectedDay(d.day)} className="flex-1 h-full flex flex-col justify-end items-center"><span className="text-[10px]">{d.future?"":money(d.value)}</span><div className={"w-full rounded-t "+(d.future?"bg-stone-100":dailyGoal&&d.value>=dailyGoal?"bg-emerald-600":"bg-primary/35")} style={{height:d.future?0:Math.max(d.active?2:0,d.value/chartMax*100)}}/><span className="text-xs h-5">{dateLabel(d.day,{day:"numeric"})}</span></button>)}</div></div>}
+        <div className="flex flex-wrap gap-2 text-[10px]">{(dailyGoal?[["bg-emerald-100","ถึงเป้า"],["bg-amber-100","50–99%"],["bg-red-100","ต่ำกว่า 50%"]]:[["bg-primary/10","มียอดขาย"]]).map(([cls,label])=><span key={label} className={cls+" rounded px-2 py-1"}>{t(label)}</span>)}<span className="bg-stone-100 rounded px-2 py-1">{t("ไม่มียอดขาย")}</span></div>
+        {selected&&<div className="border-t pt-3"><p className="text-xs text-stone-500">{dateLabel(selected.day,{dateStyle:"long"})}</p><div className="flex justify-between items-center"><strong className="text-xl text-primary">{money(selected.value)}</strong><span className="text-xs">{!selected.active?t("ไม่มียอดขาย"):dailyGoal?Math.round(selected.value/dailyGoal*100)+"% "+t("ของเป้า"):"—"}</span></div>{dailyGoal>0&&<div className="h-1.5 rounded-full bg-stone-100 mt-2 overflow-hidden"><div className="h-full bg-primary" style={{width:Math.min(100,selected.value/dailyGoal*100)+"%"}}/></div>}</div>}
+        <div className="border-t pt-3 grid grid-cols-2 gap-2 text-sm"><div><p className="text-xs text-stone-500">{t("วันที่ขายดีที่สุด")}</p><strong>{best?dateLabel(best[0],{day:"numeric",month:"short"})+" · "+money(best[1]):"—"}</strong></div><div><p className="text-xs text-stone-500">{t("วันที่ขายน้อยที่สุด")}</p><strong>{worst?dateLabel(worst[0],{day:"numeric",month:"short"})+" · "+money(worst[1]):"—"}</strong></div></div><p className="text-xs text-stone-500">{t("วันที่ไม่มียอดขายไม่นับเป็นวันที่ไม่ถึงเป้า เนื่องจากยังไม่มีข้อมูลวันหยุดร้าน")}</p>
         </div>
-        <div className={panel}><h2 className="font-bold">{t("ช่วงเวลาขายดี")}</h2><p className="text-xs text-stone-500">{t("จำนวนออเดอร์ทุก 2 ชั่วโมง")}</p><div className="grid grid-cols-12 gap-1 items-end h-28 mt-3">{rushHourData.map(d=><div key={d.hour} className="h-full flex flex-col justify-end items-center min-w-0"><span className="text-[9px]">{isLoading?"":d.count}</span><div className="w-full rounded-t bg-primary/70" style={{height:(isLoading?0:d.count/Math.max(1,...rushHourData.map(x=>x.count))*75)+"%"}}/><span className="text-[9px] text-stone-500">{d.hour.slice(0,2)}</span></div>)}</div></div>
-      </div>
+      </>}
       <div className={panel+" space-y-3"}><div className="flex items-center justify-between"><h2 className="font-bold">{t("เมนูขายดี")}</h2>{ranking.length>3&&<button type="button" className="text-xs underline min-h-10" onClick={()=>setShowAll(!showAll)}>{t(showAll?"แสดงน้อยลง":"ดูทั้งหมด")}</button>}</div>
         {!ranking.length?<p className="text-center text-xs text-stone-500 py-6">{t(isLoading?"กำลังโหลด...":"ไม่มีข้อมูลการขาย")}</p>:ranking.slice(0,showAll?ranking.length:3).map((m,i)=><div key={m.name} className="border-b border-stone-100 pb-2 last:border-0"><div className="flex items-center gap-2"><span className="rounded-full bg-surface w-6 h-6 grid place-items-center text-xs shrink-0">{i+1}</span><span className="flex-1 text-sm font-medium break-words">{m.name}</span><span className="text-xs shrink-0">{m.count} {t("แก้ว")}</span><strong className="text-sm shrink-0">{money(m.revenue)}</strong></div><div className="flex items-center gap-2 mt-1"><div className="flex-1 bg-surface rounded-full h-1.5"><div className="bg-primary rounded-full h-full" style={{width:m.count/metrics.cupCount*100+"%"}}/></div><span className="text-[10px]">{(m.count/metrics.cupCount*100).toFixed(1)}%</span></div></div>)}
       </div>
