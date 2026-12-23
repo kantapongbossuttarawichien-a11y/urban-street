@@ -96,7 +96,7 @@ export const sheetyApi = {
    * saleId lets GAS skip a cup it already saved when this call is retried.
    */
   async addSale(line: PendingSaleLine, timestamp: string): Promise<void> {
-    await this._post({
+    const result = await this._post({
       action: "add",
       sheet: "sales",
       payload: {
@@ -107,6 +107,7 @@ export const sheetyApi = {
         saleId: line.saleId,
       },
     });
+    if (!result || typeof result !== "object" || !("success" in result) || result.success !== true) throw new Error("Invalid sale acknowledgement");
   },
 
   async addSalesBatch(lines: PendingSaleLine[], timestamp: string): Promise<void> {
@@ -123,7 +124,7 @@ export const sheetyApi = {
   /**
    * Fetches daily sales statistics.
    */
-  async getDailyStats(): Promise<DailyStats> {
+  async getDailyStats(): Promise<DailyStats & { saleIds: string[] }> {
     try {
       const data = await this._get<SalesRecord>("sales", true);
       if (!Array.isArray(data?.sales)) throw new Error("Invalid sales response");
@@ -137,7 +138,8 @@ export const sheetyApi = {
 
       return {
         total: todaySales.reduce((acc: number, s: SalesRecord) => acc + (Number(s.total) || 0), 0),
-        count: todaySales.length
+        count: todaySales.length,
+        saleIds: data.sales.flatMap(s => s.saleId ? [String(s.saleId)] : [])
       };
     } catch (error) {
       console.error("sheetyApi.getDailyStats error:", error);
