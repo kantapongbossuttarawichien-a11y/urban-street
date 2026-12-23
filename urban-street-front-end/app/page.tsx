@@ -52,7 +52,7 @@ export default function POSPage() {
   const [paymentTotal, setPaymentTotal] = useState(0);
   const [cash, setCash] = useState("");
   const openPayment = () => { try { setPhone(localStorage.getItem(PAYMENT_KEY) || ""); } catch { setPhone(""); } setPaymentTotal(total); setCash(String(total)); setPaid(false); setPayment(true); };
-  let qrValid = false; try { promptPayPayload(phone, paymentTotal); qrValid = true; } catch {}
+  let qrValid = false; try { promptPayPayload(phone, paymentTotal); qrValid = true; } catch { qrValid = false; }
   const { toast, showToast } = useToast();
   const sensors = useMenuDndSensors();
 
