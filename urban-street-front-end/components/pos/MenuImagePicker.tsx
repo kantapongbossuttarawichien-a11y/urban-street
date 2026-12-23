@@ -119,7 +119,7 @@ export function MenuImagePicker({
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
         aria-label={t(image ? "เปลี่ยนรูป" : "เพิ่มรูป")}
-        className={hero ? "relative block w-full aspect-square max-h-[52dvh] overflow-hidden bg-surface" : "relative block w-24 h-24 rounded-2xl overflow-hidden"}
+        className={hero ? "relative block w-full h-[32dvh] min-h-[180px] max-h-[280px] overflow-hidden bg-surface" : "relative block w-24 h-24 rounded-2xl overflow-hidden"}
       >
         <ProductThumbnail
           name={name}
