@@ -120,23 +120,19 @@ export default function MenuManagementPage() {
       <div className="ui-page-padding py-3 sm:py-4 max-w-3xl mx-auto space-y-3">
         <div className="menu-summary">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{t(label)}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
-          <div className="grid gap-3">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="bg-white p-2.5 rounded-2xl border ui-surface flex items-center justify-between animate-pulse">
-                <div className="flex items-center gap-2 flex-1">
-                  <div className="w-8 h-8 rounded-lg bg-stone-100 shrink-0" />
-                  <div className="space-y-2 flex-1">
-                    <div className="h-4 sm:h-5 bg-stone-100 rounded-lg w-28 sm:w-32" />
-                    <div className="h-4 bg-stone-50 rounded-lg w-16" />
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <div className="w-11 h-11 bg-stone-50 rounded-xl sm:rounded-2xl" />
-                  <div className="w-11 h-11 bg-stone-50 rounded-xl sm:rounded-2xl" />
-                </div>
+          <>
+          <div className="ml-1 h-4 flex items-center"><div className="h-3 w-28 rounded bg-stone-100 animate-pulse"/></div>
+          <div className="grid gap-2" aria-busy="true">
+            {Array.from({length:8},(_,i)=><div key={i} aria-hidden="true" className="flex items-center gap-1.5 bg-white p-2.5 rounded-2xl border border-stone-100 animate-pulse">
+              <div className="w-6 shrink-0 grid place-items-center"><div className="w-3 h-5 rounded bg-stone-100"/></div>
+              <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-surface shrink-0"/>
+                <div className="flex-1 min-w-0"><div className="h-4 w-3/4 rounded bg-stone-100"/><div className="mt-1 h-8 flex flex-col justify-center gap-1.5"><div className="h-2.5 w-full rounded bg-stone-100"/><div className="h-2.5 w-3/4 rounded bg-stone-100"/></div><div className="mt-1 h-4 w-10 rounded bg-stone-100"/></div>
               </div>
-            ))}
+              <div className="flex items-center gap-0.5 shrink-0"><div className="w-11 h-11 grid place-items-center"><div className="w-9 h-5 rounded-full bg-stone-100"/></div><div className="w-[15px] h-4 rounded bg-stone-100"/></div>
+            </div>)}
           </div>
+          </>
         ) : (
           <>
             <div className="flex items-center justify-between ml-1">
