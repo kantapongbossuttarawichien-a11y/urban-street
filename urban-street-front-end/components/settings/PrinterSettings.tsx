@@ -10,8 +10,9 @@ export function PrinterSettings({ standalone = false }: { standalone?: boolean }
   const [view, setView] = useState<"closed" | "settings" | "label">(standalone ? "settings" : "closed");
   const [sweet, setSweet] = useState("50%");
   if (view === "closed") return <Link href="/settings/printer" className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-left"><Printer size={18} className="text-primary"/><span className="flex-1">{t("เครื่องพิมพ์สติกเกอร์")}</span><ChevronRight size={16}/></Link>;
-  return <div className="space-y-3">
-    {view==="label"?<button type="button" onClick={()=>setView("settings")} className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/>{t("รูปแบบสติกเกอร์")}</button>:<Link href="/settings" className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/>{t("เครื่องพิมพ์")}</Link>}
+  return <main className="min-h-[100dvh] bg-background text-foreground">
+    <header className="brand-header pos-header sticky top-0 z-30"><div className="max-w-xl mx-auto flex items-center gap-2 min-h-11">{view==="label"?<button type="button" onClick={()=>setView("settings")} className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/><h1 className="brand-title">{t("รูปแบบสติกเกอร์")}</h1></button>:<Link href="/settings" className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/><h1 className="brand-title">{t("เครื่องพิมพ์")}</h1></Link>}</div></header>
+    <section className="max-w-xl mx-auto ui-page-padding py-4 space-y-3 pb-[max(16px,env(safe-area-inset-bottom))]">
     {view==="settings"?<>
       <div className="rounded-2xl border ui-surface bg-white p-3 space-y-3">
         <div className="flex items-center gap-3"><div className="w-14 h-14 rounded-xl bg-surface grid place-items-center text-primary"><Printer size={28}/></div><div><h3 className="font-semibold text-primary">NIIMBOT B1</h3><p className="text-xs text-stone-500 flex items-center gap-1"><Bluetooth size={13}/> Bluetooth</p><p className="text-xs text-stone-500">{t("ยังไม่เชื่อมต่อ")}</p></div></div>
@@ -30,5 +31,5 @@ export function PrinterSettings({ standalone = false }: { standalone?: boolean }
       <div className="rounded-2xl border ui-surface bg-white p-3 space-y-2"><p className="text-sm">{t("ทดลองระดับความหวาน")}</p><div className="grid grid-cols-4 gap-1">{["0%","25%","50%","100%"].map(s=><button type="button" key={s} onClick={()=>setSweet(s)} aria-pressed={sweet===s} className={"min-h-11 rounded-full text-xs "+(sweet===s?"bg-primary text-white":"bg-surface")}>{s}</button>)}</div></div>
       <button type="button" disabled className="w-full min-h-11 rounded-full bg-primary text-white text-sm opacity-50">{t("ทดสอบพิมพ์")}</button>
     </>}
-  </div>;
+  </section></main>;
 }
