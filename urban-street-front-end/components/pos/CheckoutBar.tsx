@@ -66,7 +66,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
               className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2 px-3 ui-button-primary rounded-xl disabled:opacity-50 transition-colors group shrink-0"
             >
               <span className="text-sm font-medium">
-                {isLoading ? t("กำลังบันทึก...") : t("บันทึกการขาย")}
+                {isLoading ? t("กำลังบันทึก...") : t("สร้างออเดอร์")}
               </span>
               {!isLoading && <ShoppingCart size={16} strokeWidth={1.8} className="group-hover:rotate-12 transition-transform" />}
               {isLoading && <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
