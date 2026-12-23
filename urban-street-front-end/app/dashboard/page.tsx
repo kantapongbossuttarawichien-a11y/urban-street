@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, RefreshCw, TrendingUp } from "lucide-react";
+import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, RefreshCw, TrendingUp, ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { TransactionList } from "@/components/dashboard/TransactionList";
@@ -10,7 +10,7 @@ import { useDashboard, TimePeriod } from "@/hooks/useDashboard";
 import { useToast } from "@/hooks/useToast";
 import { formatBangkokDate } from "@/lib/date";
 
-const periods: {id:TimePeriod;label:string}[] = [{id:"today",label:"วันนี้"},{id:"yesterday",label:"เมื่อวาน"},{id:"7d",label:"7 วัน"},{id:"month",label:"เดือนนี้"},{id:"all",label:"ทั้งหมด"},{id:"custom",label:"เลือกวันที่"}];
+const periods: {id:TimePeriod;label:string}[] = [{id:"today",label:"รายวัน"},{id:"7d",label:"สัปดาห์"},{id:"month",label:"รายเดือน"},{id:"all",label:"ทั้งหมด"}];
 const money = (n:number) => "฿"+n.toLocaleString("th-TH",{maximumFractionDigits:2});
 const panel = "rounded-2xl bg-white border ui-surface p-3";
 const storageKey = "rinliu.dashboard.settings.v1";
@@ -19,7 +19,7 @@ function dayOffset(day:string,offset:number) {
 }
 export default function DashboardPage(){
   const {t,language} = useLanguage();
-  const {sales,period,setPeriod,customRange,setCustomRange,start,end,today,isLoading,metrics,rushHourData,voidSale,fetchSales} = useDashboard();
+  const {sales,period,setPeriod,customRange,setCustomRange,start,end,today,anchor,setAnchor,weekStart,monthEnd,isLoading,metrics,rushHourData,voidSale,fetchSales} = useDashboard();
   const {toast,showToast}=useToast();
   const [saleToVoid,setSaleToVoid]=useState<number|string|null>(null);
   const [goal,setGoal]=useState("");
@@ -29,12 +29,18 @@ export default function DashboardPage(){
   const [refreshing,setRefreshing]=useState(false);
   useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||"{}");setGoal(typeof v.goal==="string"?v.goal:"");setCost(typeof v.cost==="string"?v.cost:"");}catch { /* Storage unavailable; keep settings unset. */ }},[]);
   const saveSettings=()=>{try{localStorage.setItem(storageKey,JSON.stringify({goal,cost}));setEditing(false);}catch{showToast("error",t("ไม่สามารถบันทึกการตั้งค่าได้"));}};
+  const [weekView,setWeekView]=useState(weekStart);
+  const [yearView,setYearView]=useState(Number(today.slice(0,4)));
+  const dateLabel=(d:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat(language==="th"?"th-TH":"en-GB",{...options,timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
+  const selectPeriod=(p:TimePeriod)=>{setAnchor(today);setWeekView(dayOffset(today,-((new Date(today+"T00:00:00Z").getUTCDay()+6)%7)));setYearView(Number(today.slice(0,4)));setPeriod(p);setShowAll(false);};
+  const visibleWeek=period==="7d"?weekStart:weekView;
   const days=Math.max(1,Math.round((Date.parse(end)-Date.parse(start))/86400000)+1);
-  const previousStart=dayOffset(start,-days);
+  const previousStart=dayOffset(start,period==="7d"?-7:-days);
+  const previousEnd=dayOffset(previousStart,days-1);
   const valid=sales.filter(s=>s.status!=="voided"&&Number.isFinite(Date.parse(s.timestamp)));
-  const previous=valid.filter(s=>{const d=formatBangkokDate(new Date(s.timestamp));return d>=previousStart&&d<start;}).reduce((sum,s)=>sum+(Number(s.total)||0),0);
+  const previous=valid.filter(s=>{const d=formatBangkokDate(new Date(s.timestamp));return d>=previousStart&&d<=previousEnd&&d<start;}).reduce((sum,s)=>sum+(Number(s.total)||0),0);
   const change=period!=="all"&&previous>0?(metrics.revenue-previous)/previous*100:null;
-  const target=period!=="all"&&Number(goal)>0?Number(goal)*days:0;
+  const target=period!=="all"&&Number(goal)>0?Number(goal)*(period==="7d"?7:period==="month"?Number(monthEnd.slice(8)):days):0;
   const progress=target?metrics.revenue/target*100:0;
   const remaining=Math.max(0,target-metrics.revenue);
   const average=metrics.cupCount?metrics.revenue/metrics.cupCount:0;
@@ -62,9 +68,19 @@ export default function DashboardPage(){
       <button type="button" aria-label={t("ตั้งค่าเป้าหมาย")} onClick={()=>setEditing(!editing)} className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center"><Settings2/></button>
     </div></header>
     <section className="flex-1 w-full ui-page-padding max-w-6xl mx-auto space-y-3 pt-3 pb-8">
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-surface rounded-2xl p-1">{periods.map(p=><button key={p.id} type="button" aria-pressed={period===p.id} onClick={()=>{setPeriod(p.id);setShowAll(false);}} className={"min-h-10 rounded-full text-xs font-medium "+(period===p.id?"bg-primary text-white":"text-stone-500")}>{t(p.label)}</button>)}</div>
+      <div className={panel+" space-y-3 min-w-0"}>
+        {(period==="today"||period==="7d"||period==="month")&&<>
+          <div className="flex items-center justify-between">
+            <button type="button" aria-label="Previous" className="ui-icon-button grid place-items-center" onClick={()=>{if(period==="month")setYearView(y=>y-1);else if(period==="7d")setAnchor(dayOffset(weekStart,-7));else setWeekView(dayOffset(weekView,-7));}}><ChevronLeft size={20}/></button>
+            <h2 className="text-sm font-semibold text-primary">{period==="month"?yearView+(language==="th"?543:0):period==="7d"?dateLabel(visibleWeek,{day:"numeric",month:"short"})+" – "+dateLabel(dayOffset(visibleWeek,6),{day:"numeric",month:"short",year:"numeric"}):dateLabel(visibleWeek,{month:"long",year:"numeric"})}</h2>
+            <button type="button" aria-label="Next" disabled={period==="month"?yearView>=Number(today.slice(0,4)):dayOffset(visibleWeek,7)>today} className="ui-icon-button grid place-items-center disabled:opacity-30" onClick={()=>{if(period==="month")setYearView(y=>y+1);else if(period==="7d")setAnchor(dayOffset(weekStart,7));else setWeekView(dayOffset(weekView,7));}}><ChevronRight size={20}/></button>
+          </div>
+          {period==="month"?<div key={yearView} ref={el=>{if(el){const selected=el.querySelector<HTMLElement>('[aria-pressed="true"]');if(selected)el.scrollLeft=Math.max(0,selected.offsetLeft-el.offsetLeft-el.clientWidth/2+selected.clientWidth/2);}}} className="relative flex gap-1.5 overflow-x-auto snap-x pb-1 min-w-0">{Array.from({length:12},(_,i)=>{const d=yearView+"-"+String(i+1).padStart(2,"0")+"-01";const selected=anchor.slice(0,7)===d.slice(0,7);return <button type="button" key={d} disabled={d>today} aria-pressed={selected} onClick={()=>setAnchor(d)} className={"snap-center shrink-0 w-14 rounded-xl py-3 flex flex-col items-center gap-1 disabled:opacity-30 "+(selected?"bg-primary text-white":"bg-surface text-primary")}><span className="text-xs opacity-70">{String(i+1).padStart(2,"0")}</span><span className="text-sm font-medium">{dateLabel(d,{month:"short"})}</span></button>;})}</div>:<div className={"grid grid-cols-7 gap-1 rounded-xl "+(period==="7d"?"bg-primary/10 p-1":"")}>{Array.from({length:7},(_,i)=>{const d=dayOffset(visibleWeek,i);const selected=period==="today"?d===anchor:d===today;const body=<><span className="text-[10px]">{dateLabel(d,{weekday:"short"})}</span><span className="text-lg font-semibold">{Number(d.slice(8))}</span></>;const cls="rounded-xl py-2 flex flex-col items-center gap-1 "+(selected?"bg-primary text-white":d>today?"text-stone-400":"text-primary");return period==="today"?<button type="button" key={d} disabled={d>today} aria-pressed={selected} onClick={()=>setAnchor(d)} className={cls}>{body}</button>:<div key={d} className={cls}>{body}</div>;})}</div>}
+        </>}
+        <div className="grid grid-cols-4 gap-1 bg-surface rounded-full p-1">{periods.map(p=><button key={p.id} type="button" aria-pressed={period===p.id} onClick={()=>selectPeriod(p.id)} className={"min-h-10 rounded-full text-xs font-medium "+(period===p.id?"bg-primary text-white":"text-stone-500")}>{t(p.label)}</button>)}</div>
+        <div className="flex items-center gap-2 justify-between text-xs text-stone-500"><span>{period==="all"?t("ตั้งแต่เริ่มขายจนถึงปัจจุบัน"):dateLabel(start,{day:"numeric",month:"short"})+(start===end?"":" – "+dateLabel(end,{day:"numeric",month:"short"}))}</span><button type="button" onClick={()=>{setCustomRange({start,end});setPeriod("custom");}} className="flex items-center gap-1 text-primary min-h-9"><CalendarDays size={16}/>{t("เลือกช่วงวันที่")}</button></div>
       {period==="custom"&&<div className={panel+" grid grid-cols-2 gap-2"}><label className="min-w-0 text-xs">{t("วันเริ่มต้น")}<input type="date" value={customRange.start} max={customRange.end} onChange={e=>{if(e.target.value&&e.target.value<=customRange.end)setCustomRange({...customRange,start:e.target.value});}} className="block w-full min-w-0 border border-stone-200 rounded-lg px-1 mt-1"/></label><label className="min-w-0 text-xs">{t("วันสิ้นสุด")}<input type="date" value={customRange.end} min={customRange.start} max={today} onChange={e=>{if(e.target.value&&e.target.value>=customRange.start&&e.target.value<=today)setCustomRange({...customRange,end:e.target.value});}} className="block w-full min-w-0 border border-stone-200 rounded-lg px-1 mt-1"/></label></div>}
-      <p className="text-xs text-stone-500">{start} – {end}</p>
+      </div>
       {editing&&<form className={panel+" space-y-3"} onSubmit={e=>{e.preventDefault();saveSettings();}}><h2 className="font-bold">{t("ตั้งค่าเป้าหมายและต้นทุน")}</h2><label className="block text-xs">{t("เป้าหมายยอดขายต่อวัน (บาท)")}<input type="number" min="0" step="0.01" value={goal} onChange={e=>setGoal(e.target.value)} placeholder="2500" className="block w-full border border-stone-200 px-3 mt-1"/></label><label className="block text-xs">{t("ต้นทุนเฉลี่ยต่อแก้ว (บาท)")}<input type="number" min="0" step="0.01" value={cost} onChange={e=>setCost(e.target.value)} placeholder="16" className="block w-full border border-stone-200 px-3 mt-1"/></label><p className="text-xs text-stone-500">{t("บันทึกบนอุปกรณ์นี้ · กำไรเป็นค่าประมาณ ไม่รวมค่าเช่าและค่าแรง")}</p><button className="btn-primary w-full" type="submit">{t("บันทึก")}</button></form>}
       <div className="metric-hero space-y-2">
         <p className="text-sm text-white/90">{t("ยอดขายรวม")}</p>
