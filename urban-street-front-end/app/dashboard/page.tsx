@@ -27,7 +27,7 @@ export default function DashboardPage(){
   const [editing,setEditing]=useState(false);
   const [showAll,setShowAll]=useState(false);
   const [refreshing,setRefreshing]=useState(false);
-  useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||"{}");setGoal(typeof v.goal==="string"?v.goal:"");setCost(typeof v.cost==="string"?v.cost:"");}catch{}},[]);
+  useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||"{}");setGoal(typeof v.goal==="string"?v.goal:"");setCost(typeof v.cost==="string"?v.cost:"");}catch { /* Storage unavailable; keep settings unset. */ }},[]);
   const saveSettings=()=>{try{localStorage.setItem(storageKey,JSON.stringify({goal,cost}));setEditing(false);}catch{showToast("error",t("ไม่สามารถบันทึกการตั้งค่าได้"));}};
   const today=formatBangkokDate(new Date());
   const days=period==="7d"?7:period==="month"?Number(today.slice(-2)):1;
