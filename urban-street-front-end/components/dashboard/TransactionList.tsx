@@ -23,7 +23,7 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
           <p className="text-[11px] text-stone-500 mt-1">{t("ประวัติการขายในช่วงเวลาที่เลือก")}</p>
         </div>
         <div className="px-2 py-1 rounded-full bg-white border border-stone-100 text-[9px] sm:text-[10px] font-bold text-foreground uppercase tracking-wide sm:tracking-widest shadow-sm whitespace-nowrap">
-          {transactions.length} {t("รายการ")}
+          {isLoading ? "–" : transactions.length} {t("รายการ")}
         </div>
       </div>
 
@@ -43,10 +43,10 @@ export function TransactionList({ transactions, onVoid, isLoading, showDate }: T
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  <td className="px-2 sm:px-3 py-2"><div className="h-4 bg-stone-50 rounded-full w-16" /></td>
-                  <td className="px-2 sm:px-3 py-2"><div className="h-4 bg-stone-50 rounded-full w-32" /></td>
-                  <td className="px-2 sm:px-3 py-2"><div className="h-4 bg-stone-50 rounded-full w-12 ml-auto" /></td>
-                  <td className="px-2 sm:px-3 py-2 text-right"><div className="h-9 sm:h-10 bg-stone-50 rounded-full w-9 sm:w-10 ml-auto" /></td>
+                  <td className="px-2 sm:px-3 py-2"><div className="h-4 bg-stone-100 rounded-full w-10 max-w-full" /></td>
+                  <td className="px-2 sm:px-3 py-2"><div className="h-4 bg-stone-100 rounded-full w-20 max-w-full" /></td>
+                  <td className="px-2 sm:px-3 py-2"><div className="h-4 bg-stone-100 rounded-full w-10 ml-auto" /></td>
+                  <td className="px-2 sm:px-3 py-2 text-right"><div className="h-11 w-11 bg-stone-100 rounded-2xl ml-auto" /></td>
                 </tr>
               ))
             ) : (
