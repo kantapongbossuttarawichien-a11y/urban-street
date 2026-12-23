@@ -1,5 +1,6 @@
 "use client";
 
+import { PrinterSettings } from "@/components/settings/PrinterSettings";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Info, Languages, LogOut, RefreshCw, UserRound } from "lucide-react";
@@ -125,6 +126,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        <PrinterSettings />
         <div className="rounded-2xl border ui-surface bg-white p-3 space-y-2">
           <h2 className="font-semibold">{t("การส่งข้อมูลยอดขาย")}</h2>
           <p className="text-sm text-stone-500">{syncingSales ? t("กำลังส่งข้อมูล") : pendingSyncCount ? `${pendingSyncCount} ${t("ออเดอร์รอส่ง")}` : t("ไม่มีออเดอร์รอส่ง")}</p>
