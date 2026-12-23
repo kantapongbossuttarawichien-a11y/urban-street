@@ -1,239 +1,97 @@
 "use client";
+import { useEffect, useState } from "react";
+import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, RefreshCw, TrendingUp } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-
-import React, { useState } from "react";
-import { 
-  TrendingUp, 
-  Coffee, 
-  ShoppingBag, 
-  DollarSign
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { motion, Variants } from "framer-motion";
 import { MetricCard } from "@/components/dashboard/MetricCard";
-import { RushHourChart } from "@/components/dashboard/RushHourChart";
-import { TopItemsChart } from "@/components/dashboard/TopItemsChart";
-import { InsightCard } from "@/components/dashboard/InsightCard";
 import { TransactionList } from "@/components/dashboard/TransactionList";
 import { ConfirmModal } from "@/components/pos/ConfirmModal";
 import { ToastNotification } from "@/components/common/ToastNotification";
 import { useDashboard, TimePeriod } from "@/hooks/useDashboard";
 import { useToast } from "@/hooks/useToast";
+import { formatBangkokDate } from "@/lib/date";
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: 0.2,
-      staggerChildren: 0.06,
-    }
-  }
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.25,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    }
-  }
-};
-
-const TIME_PERIODS: { id: TimePeriod; label: string; fullLabel: string }[] = [
-  { id: "today", label: "วันนี้", fullLabel: "วันนี้" },
-  { id: "yesterday", label: "เมื่อวาน", fullLabel: "เมื่อวาน" },
-  { id: "7d", label: "7 วัน", fullLabel: "7 วันล่าสุด" },
-  { id: "month", label: "เดือนนี้", fullLabel: "เดือนนี้" },
-];
-
-export default function DashboardPage() {
-  const { t } = useLanguage();
-  const {
-    period,
-    setPeriod,
-    isLoading,
-    metrics,
-    rushHourData,
-    topItemsData,
-    fastestItem,
-    voidSale,
-  } = useDashboard();
-  const { toast, showToast } = useToast();
-  const [saleToVoid, setSaleToVoid] = useState<number | string | null>(null);
-
-  const confirmVoid = async () => {
-    if (saleToVoid === null) return;
-    const id = saleToVoid;
-    setSaleToVoid(null);
-
-    try {
-      await voidSale(id);
-      showToast("success", t("ยกเลิกรายการขายสำเร็จ"));
-    } catch (error) {
-      console.error("Void failed", error);
-      showToast("error", t("เกิดข้อผิดพลาด"), t("ไม่สามารถยกเลิกรายการขายได้"));
-    }
-  };
-
-  return (
-    <main className="min-h-screen bg-background text-foreground font-sans pb-4 selection:bg-stone-200">
-      <header className="brand-header ui-page-padding py-2.5 sticky top-0 z-20 border-b border-stone-50">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="brand-title">{t("รายงาน")}</h1><p className="brand-subtitle">{t("ภาพรวมยอดขายของร้าน")}</p>
-          </div>
-          <div className="hidden md:flex items-center gap-2 bg-stone-50 p-1 rounded-xl border border-stone-100">
-             {TIME_PERIODS.map(({ id, label }) => (
-               <button
-                 key={id}
-                 onClick={() => setPeriod(id)}
-                 className={cn(
-                   "px-6 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all relative",
-                   period === id ? "text-white" : "text-stone-400 hover:text-stone-600"
-                 )}
-               >
-                 {period === id && (
-                   <motion.div 
-                     layoutId="active-tab"
-                     className="absolute inset-0 bg-primary rounded-xl"
-                   />
-                 )}
-                 <span className="relative z-10">{t(label)}</span>
-               </button>
-             ))}
-          </div>
+const periods: {id:TimePeriod;label:string}[] = [{id:"today",label:"วันนี้"},{id:"yesterday",label:"เมื่อวาน"},{id:"7d",label:"7 วัน"},{id:"month",label:"เดือนนี้"}];
+const money = (n:number) => "฿"+n.toLocaleString("th-TH",{maximumFractionDigits:2});
+const panel = "rounded-2xl bg-white border ui-surface p-3";
+const storageKey = "rinliu.dashboard.settings.v1";
+function dayOffset(day:string,offset:number) {
+  return new Date(Date.parse(day+"T00:00:00Z")+offset*86400000).toISOString().slice(0,10);
+}
+export default function DashboardPage(){
+  const {t,language} = useLanguage();
+  const {sales,period,setPeriod,isLoading,metrics,rushHourData,voidSale,fetchSales} = useDashboard();
+  const {toast,showToast}=useToast();
+  const [saleToVoid,setSaleToVoid]=useState<number|string|null>(null);
+  const [goal,setGoal]=useState("");
+  const [cost,setCost]=useState("");
+  const [editing,setEditing]=useState(false);
+  const [showAll,setShowAll]=useState(false);
+  const [refreshing,setRefreshing]=useState(false);
+  useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||"{}");setGoal(typeof v.goal==="string"?v.goal:"");setCost(typeof v.cost==="string"?v.cost:"");}catch{}},[]);
+  const saveSettings=()=>{try{localStorage.setItem(storageKey,JSON.stringify({goal,cost}));setEditing(false);}catch{showToast("error",t("ไม่สามารถบันทึกการตั้งค่าได้"));}};
+  const today=formatBangkokDate(new Date());
+  const days=period==="7d"?7:period==="month"?Number(today.slice(-2)):1;
+  const end=period==="yesterday"?dayOffset(today,-1):today;
+  const start=dayOffset(end,1-days);
+  const previousStart=dayOffset(start,-days);
+  const valid=sales.filter(s=>s.status!=="voided"&&Number.isFinite(Date.parse(s.timestamp)));
+  const previous=valid.filter(s=>{const d=formatBangkokDate(new Date(s.timestamp));return d>=previousStart&&d<start;}).reduce((sum,s)=>sum+(Number(s.total)||0),0);
+  const change=previous>0?(metrics.revenue-previous)/previous*100:null;
+  const target=Number(goal)>0?Number(goal)*days:0;
+  const progress=target?metrics.revenue/target*100:0;
+  const remaining=Math.max(0,target-metrics.revenue);
+  const average=metrics.cupCount?metrics.revenue/metrics.cupCount:0;
+  const extra=average>0?Math.ceil(remaining/average):null;
+  const hasCost=cost.trim()!==""&&Number.isFinite(Number(cost))&&Number(cost)>=0;
+  const estimatedCost=Number(cost)*metrics.cupCount;
+  const profit=metrics.revenue-estimatedCost;
+  const trend=Array.from({length:7},(_,i)=>{const day=dayOffset(end,i-6);return {day,value:valid.filter(s=>formatBangkokDate(new Date(s.timestamp))===day).reduce((sum,s)=>sum+(Number(s.total)||0),0)};});
+  const trendMax=Math.max(1,...trend.map(d=>d.value));
+  const peak=[...rushHourData].sort((a,b)=>b.count-a.count)[0];
+  const ranking=Object.values(metrics.completed.reduce<Record<string,{name:string;count:number;revenue:number}>>((acc,s)=>{const name=s.items||t("ไม่ระบุเมนู");const item=acc[name]??(acc[name]={name,count:0,revenue:0});item.count++;item.revenue+=Number(s.total)||0;return acc;},Object.create(null))).sort((a,b)=>b.count-a.count);
+  const confirmVoid=async()=>{if(saleToVoid===null)return;const id=saleToVoid;setSaleToVoid(null);try{await voidSale(id);showToast("success",t("ยกเลิกรายการขายสำเร็จ"));}catch{showToast("error",t("ไม่สามารถยกเลิกรายการขายได้"));}};
+  const refresh=async()=>{setRefreshing(true);try{await fetchSales();}finally{setRefreshing(false);}};
+  return <main className="min-h-screen bg-background text-foreground pb-6">
+    <header className="brand-header ui-page-padding py-3"><div className="max-w-6xl mx-auto flex items-center gap-3">
+      <div className="w-10 h-10 bg-primary shrink-0" style={{mask:"url('/brand/logo.svg') center / contain no-repeat"}} aria-hidden="true"/>
+      <div className="flex-1 min-w-0"><h1 className="brand-title">รินหลิวชา</h1><p className="brand-subtitle">{t("ภาพรวมร้าน")} · {new Intl.DateTimeFormat(language==="th"?"th-TH":"en-GB",{dateStyle:"medium",timeZone:"Asia/Bangkok"}).format(new Date(end+"T12:00:00Z"))}</p></div>
+      <button type="button" aria-label={t("รีเฟรช")} onClick={refresh} disabled={refreshing} className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center"><RefreshCw className={refreshing?"animate-spin":""}/></button>
+      <button type="button" aria-label={t("ตั้งค่าเป้าหมาย")} onClick={()=>setEditing(!editing)} className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center"><Settings2/></button>
+    </div></header>
+    <section className="ui-page-padding max-w-6xl mx-auto space-y-3 py-3">
+      <div className="grid grid-cols-4 gap-1 bg-surface rounded-full p-1">{periods.map(p=><button key={p.id} type="button" aria-pressed={period===p.id} onClick={()=>{setPeriod(p.id);setShowAll(false);}} className={"min-h-10 rounded-full text-xs font-medium "+(period===p.id?"bg-primary text-white":"text-stone-500")}>{t(p.label)}</button>)}</div>
+      {editing&&<form className={panel+" space-y-3"} onSubmit={e=>{e.preventDefault();saveSettings();}}><h2 className="font-bold">{t("ตั้งค่าเป้าหมายและต้นทุน")}</h2><label className="block text-xs">{t("เป้าหมายยอดขายต่อวัน (บาท)")}<input type="number" min="0" step="0.01" value={goal} onChange={e=>setGoal(e.target.value)} placeholder="2500" className="block w-full border border-stone-200 px-3 mt-1"/></label><label className="block text-xs">{t("ต้นทุนเฉลี่ยต่อแก้ว (บาท)")}<input type="number" min="0" step="0.01" value={cost} onChange={e=>setCost(e.target.value)} placeholder="16" className="block w-full border border-stone-200 px-3 mt-1"/></label><p className="text-xs text-stone-500">{t("บันทึกบนอุปกรณ์นี้ · กำไรเป็นค่าประมาณ ไม่รวมค่าเช่าและค่าแรง")}</p><button className="btn-primary w-full" type="submit">{t("บันทึก")}</button></form>}
+      <div className="metric-hero space-y-2">
+        <p className="text-sm text-white/90">{t("ยอดขายรวม")}</p>
+        <div className="flex items-center gap-2 flex-wrap"><strong className="text-4xl tabular-nums">{isLoading?"—":money(metrics.revenue)}</strong>{!isLoading&&change!==null&&<span className={"text-xs rounded-full px-2 py-1 "+(change>=0?"bg-emerald-700":"bg-red-700")}>{change>=0?"+":""}{change.toFixed(1)}%</span>}</div>
+        <p className="text-xs text-white/80">{change===null?t("ไม่มีฐานยอดขายช่วงก่อนหน้า"):t("เทียบช่วงก่อนหน้า")}</p>
+        {target>0?<><div className="flex justify-between text-xs"><span>{t("เป้าหมาย")} {money(target)}</span><span>{isLoading?"—":progress.toFixed(0)+"%"}</span></div><div className="h-2 rounded-full bg-white/25 overflow-hidden"><div className="h-full rounded-full bg-white" style={{width:Math.min(100,progress)+"%"}}/></div><p className="text-xs flex gap-2 items-center"><Target size={16}/>{isLoading?"—":remaining>0?t("อีก")+" "+money(remaining)+" "+t("จะถึงเป้าหมาย"):t("ถึงเป้าหมายแล้ว")}</p></>:<button type="button" onClick={()=>setEditing(true)} className="text-xs underline">{t("ตั้งเป้าหมายยอดขาย")}</button>}
+      </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        <MetricCard title={t("จำนวนแก้ว")} value={metrics.cupCount} subtitle={t("เฉลี่ย")+" "+money(average)+" / "+t("แก้ว")} icon={Coffee} isLoading={isLoading}/>
+        <MetricCard title={t("จำนวนออเดอร์")} value={metrics.orderCount} subtitle={t("เฉลี่ยต่อบิล")+" "+money(metrics.aov)} icon={ShoppingBag} isLoading={isLoading}/>
+        <MetricCard title={t("กำไรขั้นต้นโดยประมาณ")} value={hasCost?money(profit):"—"} subtitle={hasCost?(metrics.revenue?"Margin "+(profit/metrics.revenue*100).toFixed(1)+"%":t("ยังไม่มียอดขาย")):t("ตั้งค่าต้นทุนก่อน")} icon={Coins} isLoading={isLoading}/>
+        <MetricCard title={t("ต้นทุนสินค้าโดยประมาณ")} value={hasCost?money(estimatedCost):"—"} subtitle={hasCost?money(Number(cost))+" / "+t("แก้ว"):t("ยังไม่ได้ตั้งค่า")} icon={Package} isLoading={isLoading}/>
+      </div>
+      <div className={panel+" space-y-3"}><h2 className="font-bold flex items-center gap-2"><Sparkles size={19}/>{t("ผู้ช่วยเจ้าของร้าน")}</h2>
+        {isLoading?<p className="text-xs">{t("กำลังโหลด...")}</p>:<>
+          <div className="flex gap-2 items-start"><Target size={18} className="shrink-0"/><div className="text-sm font-medium">{!target?t("ตั้งเป้าหมายเพื่อวางแผนยอดขาย"):remaining===0?t("ทำยอดขายถึงเป้าหมายแล้ว"):extra!==null?t("ขายเพิ่มประมาณ")+" "+extra+" "+t("แก้วเพื่อถึงเป้าหมาย"):t("ยอดขายที่เหลือ")+" "+money(remaining)}<p className="text-xs text-stone-500">{t("อิงราคาขายเฉลี่ยจริงในช่วงที่เลือก")}</p></div></div>
+          <div className="flex gap-2 items-start"><TrendingUp size={18} className="shrink-0"/><div className="text-sm font-medium">{peak?.count?t("ช่วงขายดีที่สุด")+" "+peak.hour:t("ยังไม่มีข้อมูลช่วงขายดี")}<p className="text-xs text-stone-500">{peak?.count?peak.count+" "+t("ออเดอร์ในช่วง 2 ชั่วโมง"):t("รอข้อมูลการขาย")}</p></div></div>
+          <div className="flex gap-2 items-start"><Coffee size={18} className="shrink-0"/><div className="text-sm font-medium">{ranking[0]?.name||t("ยังไม่มีเมนูขายดี")}<p className="text-xs text-stone-500">{ranking[0]?ranking[0].count+" "+t("แก้ว")+" · "+(ranking[0].count/metrics.cupCount*100).toFixed(1)+"%":t("รอข้อมูลการขาย")}</p></div></div>
+        </>}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className={panel}><h2 className="font-bold">{t("แนวโน้มยอดขาย")} · 7 {t("วัน")}</h2><p className="text-xs text-stone-500">{t("ย้อนหลังถึงวันสิ้นสุดช่วงที่เลือก")}</p>
+          {isLoading?<p className="py-8 text-center text-xs">{t("กำลังโหลด...")}</p>:<><svg viewBox="0 0 320 110" className="w-full mt-3" role="img" aria-label={t("กราฟยอดขาย")}><path d="M10 100H310 M10 55H310 M10 10H310" stroke="#E8E1D7" fill="none"/><polyline points={trend.map((d,i)=>(10+i*50)+","+(100-d.value/trendMax*90)).join(" ")} fill="none" stroke="#082D68" strokeWidth="3" strokeLinejoin="round"/>{trend.map((d,i)=><circle key={d.day} cx={10+i*50} cy={100-d.value/trendMax*90} r="4" fill="white" stroke="#082D68" strokeWidth="2"><title>{d.day+" "+money(d.value)}</title></circle>)}</svg><div className="grid grid-cols-7 text-center text-[10px] text-stone-500">{trend.map(d=><span key={d.day}>{d.day.slice(-2)}</span>)}</div><p className="text-xs mt-2">{t("สูงสุด")} {money(Math.max(...trend.map(d=>d.value)))}</p></>}
         </div>
-      </header>
-
-      <motion.section 
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        key={period}
-        className="ui-page-padding py-3 sm:py-4 max-w-6xl mx-auto space-y-3"
-      >
-        <div className="grid grid-cols-4 md:hidden gap-1 bg-[#F0EEEB] rounded-full p-1">
-          {TIME_PERIODS.map(({ id, fullLabel }) => (
-            <button
-              key={id}
-              onClick={() => setPeriod(id)}
-              className={cn(
-                "px-1 min-h-10 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap",
-                period === id 
-                 ? "bg-primary text-white" 
-                 : "text-stone-500"
-              )}
-            >
-              {t(fullLabel === "7 วันล่าสุด" ? "7 วัน" : fullLabel)}
-            </button>
-          ))}
-        </div>
-
-        <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-6 gap-2.5 sm:gap-3">
-          <MetricCard 
-            className="col-span-2 lg:col-span-3 metric-hero"
-            title={t("ยอดขายรวม")}
-            value={`฿${metrics.revenue.toLocaleString()}`}
-            icon={DollarSign}
-            isLoading={isLoading}
-            subtitle={t("ยอดขายสุทธิทั้งหมด")}
-          />
-          <MetricCard 
-            className="lg:col-span-1"
-            title={t("จำนวนแก้ว")}
-            value={metrics.cupCount}
-            icon={Coffee}
-            isLoading={isLoading}
-            subtitle={t("จำนวนที่ขายได้")}
-          />
-          <MetricCard 
-            className="lg:col-span-1"
-            title={t("จำนวนออเดอร์")}
-            value={metrics.orderCount}
-            icon={ShoppingBag}
-            isLoading={isLoading}
-            subtitle={t("รายการสั่งซื้อ")}
-          />
-          <MetricCard 
-            className="col-span-2 lg:col-span-1"
-            title={t("เฉลี่ยต่อบิล")}
-            value={`฿${Math.round(metrics.aov)}`}
-            icon={TrendingUp}
-            isLoading={isLoading}
-            subtitle={t("ยอดเฉลี่ยต่อออเดอร์")}
-          />
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          <motion.div 
-            variants={itemVariants} 
-            className={cn(
-              "lg:col-span-2",
-              (!isLoading && !fastestItem) && "lg:col-span-3"
-            )}
-          >
-            <RushHourChart data={rushHourData} isLoading={isLoading} />
-          </motion.div>
-          {(!isLoading && fastestItem) && (
-            <motion.div variants={itemVariants} className="lg:col-span-1">
-              <InsightCard 
-                title={t("ขายดีที่สุด")}
-                itemName={fastestItem?.name || "-"}
-                metric={`${fastestItem?.count || 0} ${t("แก้ว")}`}
-                description={t("ขายได้ในช่วงนี้")}
-                isLoading={isLoading}
-              />
-            </motion.div>
-          )}
-          {isLoading && (
-            <motion.div variants={itemVariants} className="lg:col-span-1">
-              <InsightCard 
-                title={t("ขายดีที่สุด")}
-                itemName="-"
-                metric={t("0 แก้ว")}
-                description={t("ขายได้ในช่วงนี้")}
-                isLoading={true}
-              />
-            </motion.div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          <motion.div variants={itemVariants} className="lg:col-span-1">
-            <TopItemsChart data={topItemsData} isLoading={isLoading} />
-          </motion.div>
-          <motion.div variants={itemVariants} className="lg:col-span-2">
-            <TransactionList 
-              transactions={metrics.allFiltered.slice(0, 10)} 
-              onVoid={setSaleToVoid}
-              isLoading={isLoading}
-              showDate={period === "7d" || period === "month"}
-            />
-          </motion.div>
-        </div>
-      </motion.section>
-
-      <ConfirmModal
-        isOpen={saleToVoid !== null}
-        onClose={() => setSaleToVoid(null)}
-        onConfirm={confirmVoid}
-        title={t("ยืนยันการยกเลิกรายการขาย")}
-        message={t("คุณแน่ใจหรือไม่ที่จะยกเลิกรายการขายนี้?")}
-        confirmText={t("ยกเลิกรายการขาย")}
-        cancelText={t("ยกเลิก")}
-        variant="danger"
-      />
-
-      <ToastNotification
-        show={toast.show}
-        type={toast.type}
-        title={toast.title}
-        subtitle={toast.subtitle}
-      />
-    </main>
-  );
+        <div className={panel}><h2 className="font-bold">{t("ช่วงเวลาขายดี")}</h2><p className="text-xs text-stone-500">{t("จำนวนออเดอร์ทุก 2 ชั่วโมง")}</p><div className="grid grid-cols-12 gap-1 items-end h-28 mt-3">{rushHourData.map(d=><div key={d.hour} className="h-full flex flex-col justify-end items-center min-w-0"><span className="text-[9px]">{isLoading?"":d.count}</span><div className="w-full rounded-t bg-primary/70" style={{height:(isLoading?0:d.count/Math.max(1,...rushHourData.map(x=>x.count))*75)+"%"}}/><span className="text-[9px] text-stone-500">{d.hour.slice(0,2)}</span></div>)}</div></div>
+      </div>
+      <div className={panel+" space-y-3"}><div className="flex items-center justify-between"><h2 className="font-bold">{t("เมนูขายดี")}</h2>{ranking.length>3&&<button type="button" className="text-xs underline min-h-10" onClick={()=>setShowAll(!showAll)}>{t(showAll?"แสดงน้อยลง":"ดูทั้งหมด")}</button>}</div>
+        {!ranking.length?<p className="text-center text-xs text-stone-500 py-6">{t(isLoading?"กำลังโหลด...":"ไม่มีข้อมูลการขาย")}</p>:ranking.slice(0,showAll?ranking.length:3).map((m,i)=><div key={m.name} className="border-b border-stone-100 pb-2 last:border-0"><div className="flex items-center gap-2"><span className="rounded-full bg-surface w-6 h-6 grid place-items-center text-xs shrink-0">{i+1}</span><span className="flex-1 text-sm font-medium break-words">{m.name}</span><span className="text-xs shrink-0">{m.count} {t("แก้ว")}</span><strong className="text-sm shrink-0">{money(m.revenue)}</strong></div><div className="flex items-center gap-2 mt-1"><div className="flex-1 bg-surface rounded-full h-1.5"><div className="bg-primary rounded-full h-full" style={{width:m.count/metrics.cupCount*100+"%"}}/></div><span className="text-[10px]">{(m.count/metrics.cupCount*100).toFixed(1)}%</span></div></div>)}
+      </div>
+      <TransactionList transactions={metrics.allFiltered.slice(0,10)} onVoid={setSaleToVoid} isLoading={isLoading} showDate={period==="7d"||period==="month"}/>
+    </section>
+    <ConfirmModal isOpen={saleToVoid!==null} onClose={()=>setSaleToVoid(null)} onConfirm={confirmVoid} title={t("ยืนยันการยกเลิกรายการขาย")} message={t("คุณแน่ใจหรือไม่ที่จะยกเลิกรายการขายนี้?")} confirmText={t("ยกเลิกรายการขาย")} cancelText={t("ยกเลิก")} variant="danger"/>
+    <ToastNotification show={toast.show} type={toast.type} title={toast.title} subtitle={toast.subtitle}/>
+  </main>;
 }
