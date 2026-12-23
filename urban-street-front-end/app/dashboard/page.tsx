@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, RefreshCw, TrendingUp, ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MetricCard } from "@/components/dashboard/MetricCard";
@@ -96,9 +97,9 @@ export default function DashboardPage(){
   const confirmVoid=async()=>{if(saleToVoid===null)return;const id=saleToVoid;setSaleToVoid(null);try{await voidSale(id);showToast("success",t("ยกเลิกรายการขายสำเร็จ"));}catch{showToast("error",t("ไม่สามารถยกเลิกรายการขายได้"));}};
   const refresh=async()=>{setRefreshing(true);try{await fetchSales();}finally{setRefreshing(false);}};
   return <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground pb-6">
-    <header className="brand-header ui-page-padding py-3"><div className="max-w-6xl mx-auto flex items-center gap-3">
-      <div className="w-10 h-10 bg-primary shrink-0" style={{mask:"url('/brand/logo.svg') center / contain no-repeat"}} aria-hidden="true"/>
-      <div className="flex-1 min-w-0"><h1 className="brand-title">รินหลิวชา</h1><p className="brand-subtitle">{t("ภาพรวมร้าน")} · {new Intl.DateTimeFormat(language==="th"?"th-TH":"en-GB",{dateStyle:"medium",timeZone:"Asia/Bangkok"}).format(new Date(end+"T12:00:00Z"))}</p></div>
+    <header className="brand-header pos-header ui-page-padding sticky top-0 z-30 shrink-0"><div className="max-w-6xl mx-auto flex items-center gap-2">
+      <Image src="/brand/logo.svg" alt="" width={40} height={31} unoptimized className="shrink-0"/>
+      <div className="flex-1 min-w-0"><h1 className="brand-title">รินหลิวชา</h1><p className="text-xs text-stone-500 font-normal">{t("ภาพรวมร้าน")} · {new Intl.DateTimeFormat(language==="th"?"th-TH":"en-GB",{dateStyle:"medium",timeZone:"Asia/Bangkok"}).format(new Date(end+"T12:00:00Z"))}</p></div>
       <button type="button" aria-label={t("รีเฟรช")} onClick={refresh} disabled={refreshing} className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center"><RefreshCw className={refreshing?"animate-spin":""}/></button>
       <button type="button" aria-label={t("ตั้งค่าเป้าหมาย")} onClick={()=>setEditing(!editing)} className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center"><Settings2/></button>
     </div></header>
