@@ -252,7 +252,7 @@ function MenuEditor({
               <>
                 <div className="space-y-2">
                   {details.sizes.map((size, index) => (
-                    <div key={index} className="flex gap-2 items-center">
+                    <div key={index} className="flex gap-2 items-end">
                       <input
                         aria-label={t("ขนาดแก้ว")}
                         value={size.label}
@@ -267,7 +267,7 @@ function MenuEditor({
                         }
                         className={`${INPUT_CLASS} flex-1 min-w-0`}
                       />
-                      <label className="text-xs w-24 shrink-0">
+                      <label className="flex flex-col gap-1 text-xs w-24 shrink-0">
                         {t("เพิ่มราคา ฿")}
                         <input
                           type="number"
