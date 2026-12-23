@@ -78,13 +78,15 @@ export default function POSPage() {
         </div>
         {!isLoading && activeMenus.length === 0 && <p className="py-10 text-center text-sm text-stone-500">{t("ยังไม่มีเมนูที่เปิดขาย")}</p>}
         {isLoading && menus.length === 0 ? (
-          <div className="grid pos-menu-grid gap-3">
+          <div className="grid pos-menu-grid gap-3" aria-busy="true">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="rounded-2xl bg-white border ui-surface overflow-hidden animate-pulse">
-                <div className="pos-product-image bg-surface" />
-                <div className="space-y-2 p-2.5">
-                  <div className="h-3 bg-stone-50 rounded-lg w-20" />
-                  <div className="h-4 bg-stone-50 rounded-lg w-16" />
+              <div key={i} aria-hidden="true" className="flex flex-col w-full min-w-0 overflow-hidden rounded-xl bg-white border border-stone-200/70 shadow-sm p-1 animate-pulse">
+                <div className="relative w-full aspect-square rounded-lg bg-surface overflow-hidden">
+                  <div className="absolute top-0 right-0 min-w-[54px] rounded-bl-xl bg-white px-[7px] pb-1 pt-0.5"><div className="h-5 w-10 rounded bg-stone-100"/></div>
+                </div>
+                <div className="flex flex-col flex-1 px-1.5 py-1.5 gap-0.5 w-full">
+                  <div className="h-[25px] flex items-center"><div className="h-4 w-3/4 rounded bg-stone-100"/></div>
+                  <div className="h-8 flex flex-col justify-center gap-1.5"><div className="h-2.5 w-full rounded bg-stone-100"/><div className="h-2.5 w-4/5 rounded bg-stone-100"/></div>
                 </div>
               </div>
             ))}
