@@ -20,7 +20,7 @@ function dayOffset(day:string,offset:number) {
 }
 export default function DashboardPage(){
   const {t,language} = useLanguage();
-  const {sales,period,setPeriod,customRange,setCustomRange,start,end,today,anchor,setAnchor,weekStart,monthEnd,isLoading,metrics,voidSale,fetchSales} = useDashboard();
+  const {sales,period,setPeriod,customRange,setCustomRange,start,end,today,anchor,setAnchor,weekStart,monthEnd,isLoading,metrics,voidSale} = useDashboard();
   const {toast,showToast}=useToast();
   const [saleToVoid,setSaleToVoid]=useState<number|string|null>(null);
   const [goal,setGoal]=useState("");
