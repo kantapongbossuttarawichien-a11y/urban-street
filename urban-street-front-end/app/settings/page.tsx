@@ -73,7 +73,7 @@ export default function SettingsPage() {
         <PaymentSettings />
         <PrinterSettings />
         <div className="rounded-2xl border ui-surface bg-white px-3">
-          <div className="flex items-center gap-3 min-h-12 py-3 text-sm">
+          <div className="flex items-center gap-3 min-h-16 text-sm">
             <RefreshCw size={18} className="shrink-0" />
             <span className="flex-1 min-w-0">{t("การส่งข้อมูลยอดขาย")}</span>
             <button type="button" disabled={syncingSales || !pendingSyncCount} onClick={()=>void syncSales()} className="text-sm text-primary shrink-0 disabled:opacity-40 min-h-11 px-1">{t("ส่งข้อมูลอีกครั้ง")}</button>
@@ -84,7 +84,7 @@ export default function SettingsPage() {
         <div className="space-y-3">
           <h2 className="text-sm font-medium text-stone-500">{t("การตั้งค่าทั่วไป")}</h2>
           <div className="rounded-2xl border ui-surface bg-white px-3">
-            <label className="flex items-center gap-3 min-h-12 py-3 text-sm">
+            <label className="flex items-center gap-3 min-h-16 text-sm">
               <Languages size={18} className="shrink-0" />
               <span className="flex-1 min-w-0">{t("ภาษาแอป")}</span>
               <select
@@ -108,7 +108,7 @@ export default function SettingsPage() {
               type="button"
               disabled={checking}
               onClick={update?.available ? update.apply : checkUpdate}
-              className="flex items-center gap-3 min-h-12 w-full text-left text-sm"
+              className="flex items-center gap-3 min-h-16 w-full text-left text-sm"
             >
               <RefreshCw size={18} />
               <span className="flex-1">
@@ -131,7 +131,7 @@ export default function SettingsPage() {
               </p>
             )}
 
-            <div className="flex items-center gap-3 min-h-12 text-sm">
+            <div className="flex items-center gap-3 min-h-16 text-sm">
               <Info size={18} />
               <span className="flex-1">{t("เกี่ยวกับแอป")}</span>
               <span className="text-xs text-stone-500">RIN LIU CHA POS</span>
@@ -143,7 +143,7 @@ export default function SettingsPage() {
 
         <button
           type="button"
-          className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-red-700"
+          className="flex items-center gap-3 min-h-16 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-red-700"
           onClick={handleSignOut}
         >
           <LogOut size={18} />
