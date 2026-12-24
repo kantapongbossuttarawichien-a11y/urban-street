@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   try { input = await request.json(); } catch { return error("Invalid JSON", 400); }
   if (!input || typeof input !== "object" || Array.isArray(input)) return error("Invalid event", 400);
   const v = input as Record<string, unknown>;
-  if (v.source !== "krungthai-connext" || v.currency !== "THB" || !/^(?:0|[1-9]\\d{0,6})(?:\\.\\d{1,2})?$/.test(String(v.amount)) || Number(v.amount) <= 0) return error("Invalid payment details", 400);
+  if (v.source !== "krungthai-connext" || v.currency !== "THB" || !/^(?:0|[1-9]\d{0,6})(?:\.\d{1,2})?$/.test(String(v.amount)) || Number(v.amount) <= 0) return error("Invalid payment details", 400);
   // Amount is NOT a transaction identifier. An event is a notification observation only.
   // A fresh unique id per notification is NOT a bank transaction reference.
   const observedAt = new Date().toISOString();
