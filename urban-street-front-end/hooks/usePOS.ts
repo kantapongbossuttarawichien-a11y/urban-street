@@ -124,6 +124,7 @@ export function usePOS() {
     updateCup,
     handleDragEnd,
     saveOrder,
+    clearCart: () => setCart([]),
     fetchMenus,
   };
 }
