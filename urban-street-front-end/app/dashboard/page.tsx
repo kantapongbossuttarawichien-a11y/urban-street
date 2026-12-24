@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, TrendingUp, ChevronLeft, ChevronRight, CalendarDays, ArrowLeft } from "lucide-react";
 import {readOrders,syncOrders,type ShopOrder} from "@/lib/orders";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -120,8 +119,7 @@ export default function DashboardPage(){
       {!historicalOrders.length&&<p className="text-center text-sm text-stone-500 py-10">ไม่มีประวัติออเดอร์ในช่วงวันที่เลือก</p>}</>}
       </section></div>}
     <header className="brand-header pos-header ui-page-padding sticky top-0 z-30 shrink-0"><div className="max-w-6xl mx-auto flex items-center gap-2">
-      <Image src="/brand/logo.svg" alt="" width={40} height={31} unoptimized className="shrink-0"/>
-      <div className="flex-1 min-w-0"><h1 className="brand-title">รินหลิวชา</h1><p className="text-xs text-stone-500 font-normal">{t("ภาพรวมร้าน")} · {new Intl.DateTimeFormat(language==="th"?"th-TH":"en-GB",{dateStyle:"medium",timeZone:"Asia/Bangkok"}).format(new Date(end+"T12:00:00Z"))}</p></div>
+      <div className="flex-1 min-w-0"><h1 className="brand-title">{t("รายงาน")}</h1><p className="brand-subtitle">{t("ภาพรวมยอดขายและผลการดำเนินงาน")}</p></div>
       <button type="button" aria-label={t("ตั้งค่าเป้าหมาย")} onClick={()=>setEditing(!editing)} className="ui-icon-button rounded-full bg-white border ui-surface grid place-items-center"><Settings2/></button>
     </div></header>
     <section className="flex-1 w-full ui-page-padding max-w-6xl mx-auto space-y-3 pt-3 pb-8">
