@@ -2,6 +2,8 @@
 import { useLanguage } from "@/components/LanguageProvider";
 
 import React, { useState, useMemo } from "react";
+import { enqueuePrintLabels } from "@/lib/printer";
+import { printerConfig, connected, flushPrintQueue } from "@/lib/niimbot";
 import { PaymentQR } from "@/components/settings/PaymentSettings";
 import { PAYMENT_KEY, promptPayPayload } from "@/lib/promptpay";
 import { Plus } from "lucide-react";
@@ -51,7 +53,8 @@ export default function POSPage() {
   const [paid, setPaid] = useState(false);
   const [paymentTotal, setPaymentTotal] = useState(0);
   const [cash, setCash] = useState("");
-  const openPayment = () => { try { setPhone(localStorage.getItem(PAYMENT_KEY) || ""); } catch { setPhone(""); } setPaymentTotal(total); setCash(String(total)); setPaid(false); setPayment(true); };
+  const [printStatus,setPrintStatus]=useState("");
+  const openPayment = () => { try { setPhone(localStorage.getItem(PAYMENT_KEY) || ""); } catch { setPhone(""); } setPaymentTotal(total); setCash(String(total)); setPaid(false); setPrintStatus(""); setPayment(true); };
   let qrValid = false; try { promptPayPayload(phone, paymentTotal); qrValid = true; } catch { qrValid = false; }
   const { toast, showToast } = useToast();
   const sensors = useMenuDndSensors();
@@ -67,6 +70,15 @@ export default function POSPage() {
     const result = saveOrder();
     if (result?.queued) {
       setPaid(true);
+      try {
+        if(printerConfig().auto){
+          const timestamp=new Date().toISOString();
+          const orderId=crypto.randomUUID().slice(0,8).toUpperCase();
+          enqueuePrintLabels(cart.map((cup,i)=>({id:orderId+"-"+i,orderId,name:cup.name,options:[cup.selectedSweetness?"หวาน "+cup.selectedSweetness:"",cup.selectedSize].filter(Boolean).join(" · "),timestamp,index:i+1,total:cart.length})));
+          setPrintStatus("เพิ่มรายการรอพิมพ์แล้ว");
+          if(connected())void flushPrintQueue().then(()=>setPrintStatus("ตรวจสอบรายการพิมพ์ใน Settings")).catch(()=>setPrintStatus("พิมพ์ไม่สำเร็จหรือผลไม่แน่นอน · ตรวจสอบก่อนลองซ้ำ"));
+        }
+      }catch{setPrintStatus("บันทึกคิวพิมพ์ไม่สำเร็จ · ยอดขายถูกบันทึกแล้ว");}
       showToast("success", t("รับรายการขายแล้ว"), t("กำลังส่งข้อมูลไปยัง Google Sheets"));
     } else if (result && !result.queued) {
       showToast("error", t("เกิดข้อผิดพลาด!"), t("กรุณาลองใหม่อีกครั้ง"));
@@ -143,6 +155,7 @@ export default function POSPage() {
           {method==="qr"?<><div className="bg-primary text-white rounded-xl p-3 font-semibold">THAI QR PAYMENT<br/><small>PromptPay</small></div>{qrValid?<PaymentQR phone={phone} total={paymentTotal}/>:<p className="text-sm text-red-700">กรุณาตั้งค่าเบอร์พร้อมเพย์ใน Settings ก่อน</p>}<p className="text-xs text-stone-500">ตรวจสอบชื่อผู้รับและยอดเงินในแอปธนาคาร · รอยืนยันเงินเข้า</p></>:<><label className="block text-sm">รับเงินสด<input type="number" min="0" step="0.01" value={cash} onChange={e=>setCash(e.target.value)} className="block w-full border rounded-xl min-h-11 px-3 mt-2"/></label><p>เงินทอน ฿{Math.max(0,Number(cash)-paymentTotal).toFixed(2)}</p></>}
           <button disabled={method==="qr"?!qrValid:!cash||!Number.isFinite(Number(cash))||Number(cash)<paymentTotal} onClick={()=>{if(window.confirm("ยืนยันว่าได้รับเงินจริงครบตามยอดแล้ว?"))onSaveOrder();}} className="w-full ui-button-primary rounded-xl bg-primary text-white disabled:opacity-40">ยืนยันรับเงิน</button></>}
           </div>
+          {paid&&printStatus&&<p role="status" className="text-sm">{printStatus}</p>}
           {paid&&<button className="w-full ui-button-primary rounded-xl bg-primary text-white" onClick={()=>setPayment(false)}>สร้างออเดอร์ใหม่</button>}
         </section></div>}
       {showAddModal && <AddMenuModal 
