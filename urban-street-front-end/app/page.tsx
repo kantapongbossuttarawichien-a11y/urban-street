@@ -2,10 +2,8 @@
 import { useLanguage } from "@/components/LanguageProvider";
 
 import React, { useState, useMemo } from "react";
-import { enqueuePrintLabels } from "@/lib/printer";
-import { printerConfig, connected, flushPrintQueue } from "@/lib/niimbot";
-import { PaymentQR } from "@/components/settings/PaymentSettings";
-import { PAYMENT_KEY, promptPayPayload } from "@/lib/promptpay";
+import {createOrder,syncOrders} from "@/lib/orders";
+import {useNativeNavigation} from "@/components/NativeNavigationContext";
 import { Plus } from "lucide-react";
 import { Header } from "@/components/pos/Header";
 import { CheckoutBar } from "@/components/pos/CheckoutBar";
@@ -40,23 +38,16 @@ export default function POSPage() {
     removeFromCart,
     updateCup,
     handleDragEnd,
-    saveOrder,
+    clearCart,
     fetchMenus,
   } = usePOS();
 
   const activeMenus = useMemo(() => menus.filter(item => item.isActive !== false), [menus]);
   const activeMenuIds = useMemo(() => activeMenus.map(item => item.id), [activeMenus]);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [payment, setPayment] = useState(false);
-  const [method, setMethod] = useState<"qr" | "cash">("qr");
-  const [phone, setPhone] = useState("");
-  const [paid, setPaid] = useState(false);
-  const [paymentTotal, setPaymentTotal] = useState(0);
-  const [cash, setCash] = useState("");
-  const [printStatus,setPrintStatus]=useState("");
-  const openPayment = () => { try { setPhone(localStorage.getItem(PAYMENT_KEY) || ""); } catch { setPhone(""); } setPaymentTotal(total); setCash(String(total)); setPaid(false); setPrintStatus(""); setPayment(true); };
-  let qrValid = false; try { promptPayPayload(phone, paymentTotal); qrValid = true; } catch { qrValid = false; }
+  const {selectTab}=useNativeNavigation();
   const { toast, showToast } = useToast();
+  const openPayment=()=>{if(!cart.length)return;try{createOrder(cart,"qr");clearCart();selectTab("orders");void syncOrders().catch(()=>showToast("error","ออเดอร์บันทึกในเครื่องแล้ว","รอ Sync Google Sheets"));}catch{showToast("error","สร้างออเดอร์ไม่สำเร็จ");}};
   const sensors = useMenuDndSensors();
 
   const onDragEnd = (event: DragEndEvent) => {
@@ -66,24 +57,6 @@ export default function POSPage() {
     }
   };
 
-  const onSaveOrder = () => {
-    const result = saveOrder();
-    if (result?.queued) {
-      setPaid(true);
-      try {
-        if(printerConfig().auto){
-          const timestamp=new Date().toISOString();
-          const orderId=crypto.randomUUID().slice(0,8).toUpperCase();
-          enqueuePrintLabels(cart.map((cup,i)=>({id:orderId+"-"+i,orderId,name:cup.name,options:[cup.selectedSweetness?"หวาน "+cup.selectedSweetness:"",cup.selectedSize].filter(Boolean).join(" · "),timestamp,index:i+1,total:cart.length})));
-          setPrintStatus("เพิ่มรายการรอพิมพ์แล้ว");
-          if(connected())void flushPrintQueue().then(()=>setPrintStatus("ตรวจสอบรายการพิมพ์ใน Settings")).catch(()=>setPrintStatus("พิมพ์ไม่สำเร็จหรือผลไม่แน่นอน · ตรวจสอบก่อนลองซ้ำ"));
-        }
-      }catch{setPrintStatus("บันทึกคิวพิมพ์ไม่สำเร็จ · ยอดขายถูกบันทึกแล้ว");}
-      showToast("success", t("รับรายการขายแล้ว"), t("กำลังส่งข้อมูลไปยัง Google Sheets"));
-    } else if (result && !result.queued) {
-      showToast("error", t("เกิดข้อผิดพลาด!"), t("กรุณาลองใหม่อีกครั้ง"));
-    }
-  };
 
   return (
     <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground font-sans selection:bg-stone-200">
@@ -146,18 +119,6 @@ export default function POSPage() {
         onUpdateCup={updateCup}
       />
 
-      {payment && <div className="fixed inset-0 z-[100] bg-background overflow-y-auto" role="dialog" aria-modal="true" aria-label="ชำระเงิน">
-        <header className="brand-header pos-header sticky top-0 ui-page-padding"><button className="min-h-11 text-primary font-semibold" onClick={()=>setPayment(false)}>{paid?"กลับหน้าขาย":"‹ กลับตะกร้า"}</button></header>
-        <section className="max-w-md mx-auto ui-page-padding py-4 space-y-3">
-          <h1 className="text-xl font-semibold">{paid?"ชำระเงินสำเร็จ":"ชำระเงิน"}</h1>
-          <div className="rounded-2xl bg-white border ui-surface p-4 text-center space-y-3"><p className="text-sm text-stone-500">ยอดชำระ</p><p className="text-3xl font-semibold text-primary">฿{paymentTotal.toFixed(2)}</p>
-          {paid?<p className="text-green-700">รับรายการขายแล้ว · รอส่งข้อมูลตามระบบเดิม</p>:<><div className="grid grid-cols-2 gap-2">{(["qr","cash"] as const).map(m=><button key={m} onClick={()=>setMethod(m)} className={`min-h-11 rounded-xl border ${method===m?"bg-primary text-white":"bg-white"}`}>{m==="qr"?"PromptPay":"เงินสด"}</button>)}</div>
-          {method==="qr"?<><div className="bg-primary text-white rounded-xl p-3 font-semibold">THAI QR PAYMENT<br/><small>PromptPay</small></div>{qrValid?<PaymentQR phone={phone} total={paymentTotal}/>:<p className="text-sm text-red-700">กรุณาตั้งค่าเบอร์พร้อมเพย์ใน Settings ก่อน</p>}<p className="text-xs text-stone-500">ตรวจสอบชื่อผู้รับและยอดเงินในแอปธนาคาร · รอยืนยันเงินเข้า</p></>:<><label className="block text-sm">รับเงินสด<input type="number" min="0" step="0.01" value={cash} onChange={e=>setCash(e.target.value)} className="block w-full border rounded-xl min-h-11 px-3 mt-2"/></label><p>เงินทอน ฿{Math.max(0,Number(cash)-paymentTotal).toFixed(2)}</p></>}
-          <button disabled={method==="qr"?!qrValid:!cash||!Number.isFinite(Number(cash))||Number(cash)<paymentTotal} onClick={()=>{if(window.confirm("ยืนยันว่าได้รับเงินจริงครบตามยอดแล้ว?"))onSaveOrder();}} className="w-full ui-button-primary rounded-xl bg-primary text-white disabled:opacity-40">ยืนยันรับเงิน</button></>}
-          </div>
-          {paid&&printStatus&&<p role="status" className="text-sm">{printStatus}</p>}
-          {paid&&<button className="w-full ui-button-primary rounded-xl bg-primary text-white" onClick={()=>setPayment(false)}>สร้างออเดอร์ใหม่</button>}
-        </section></div>}
       {showAddModal && <AddMenuModal 
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
