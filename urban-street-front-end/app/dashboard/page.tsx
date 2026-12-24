@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, RefreshCw, TrendingUp, ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, RefreshCw, TrendingUp, ChevronLeft, ChevronRight, CalendarDays, ArrowLeft, X } from "lucide-react";
+import {readOrders,syncOrders,type ShopOrder} from "@/lib/orders";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { TransactionList } from "@/components/dashboard/TransactionList";
@@ -28,6 +29,16 @@ export default function DashboardPage(){
   const [editing,setEditing]=useState(false);
   const [showAll,setShowAll]=useState(false);
   const [refreshing,setRefreshing]=useState(false);
+  const [showOrderHistory,setShowOrderHistory]=useState(false);
+  const [historyOrders,setHistoryOrders]=useState<ShopOrder[]>([]);
+  const [historyStatus,setHistoryStatus]=useState<"all"|"completed"|"cancelled">("all");
+  const [historyQuery,setHistoryQuery]=useState("");
+  const [historyDetail,setHistoryDetail]=useState<string|null>(null);
+  const [historyError,setHistoryError]=useState("");
+  useEffect(()=>{if(!showOrderHistory)return;const read=()=>{try{setHistoryOrders(readOrders());setHistoryError("");}catch{setHistoryError("ไม่สามารถอ่านประวัติออเดอร์ได้");}};read();window.addEventListener("orders-changed",read);void syncOrders().catch(()=>setHistoryError("ไม่สามารถซิงก์ข้อมูลล่าสุดได้ กำลังแสดงข้อมูลที่มีบนอุปกรณ์"));return()=>window.removeEventListener("orders-changed",read);},[showOrderHistory]);
+  const historicalOrders=historyOrders.filter(o=>{const date=new Date(o.createdAt);if(!Number.isFinite(date.getTime()))return false;const day=formatBangkokDate(date);return (o.status==="completed"||o.status==="cancelled")&&day>=start&&day<=end&&(historyStatus==="all"||o.status===historyStatus)&&(!historyQuery||o.number.includes(historyQuery)||o.items.some(i=>i.name.includes(historyQuery)));}).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const historicalDetail=historicalOrders.find(o=>o.id===historyDetail);
+  const openOrderHistory=()=>{setHistoryStatus("all");setHistoryQuery("");setHistoryDetail(null);setShowOrderHistory(true);};
   useEffect(()=>{try{const v=JSON.parse(localStorage.getItem(storageKey)||"{}");setGoal(typeof v.goal==="string"?v.goal:"");setCost(typeof v.cost==="string"?v.cost:"");}catch { /* Storage unavailable; keep settings unset. */ }},[]);
   const saveSettings=()=>{try{localStorage.setItem(storageKey,JSON.stringify({goal,cost}));setEditing(false);}catch{showToast("error",t("ไม่สามารถบันทึกการตั้งค่าได้"));}};
   const [weekView,setWeekView]=useState(weekStart);
@@ -97,6 +108,17 @@ export default function DashboardPage(){
   const confirmVoid=async()=>{if(saleToVoid===null)return;const id=saleToVoid;setSaleToVoid(null);try{await voidSale(id);showToast("success",t("ยกเลิกรายการขายสำเร็จ"));}catch{showToast("error",t("ไม่สามารถยกเลิกรายการขายได้"));}};
   const refresh=async()=>{setRefreshing(true);try{await fetchSales();}finally{setRefreshing(false);}};
   return <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground pb-6">
+    {showOrderHistory&&<div className="fixed inset-0 z-[80] flex flex-col bg-background text-primary" role="dialog" aria-modal="true" aria-label="ประวัติออเดอร์">
+      <header className="brand-header pos-header ui-page-padding shrink-0"><div className="max-w-2xl mx-auto flex items-center gap-2"><button type="button" aria-label="กลับไปรายงาน" className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center" onClick={()=>{if(historyDetail)setHistoryDetail(null);else setShowOrderHistory(false);}}><ArrowLeft size={20}/></button><h2 className="brand-title flex-1">{historyDetail?"รายละเอียดออเดอร์":"ประวัติออเดอร์"}</h2><button type="button" aria-label="ปิดประวัติ" className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center" onClick={()=>setShowOrderHistory(false)}><X size={20}/></button></div></header>
+      <section className="flex-1 overflow-y-auto ui-page-padding max-w-2xl mx-auto w-full py-4 space-y-3 pb-24">
+      {historyDetail&&historicalDetail?<><div className="flex justify-between items-center"><h3 className="text-xl font-bold">#{historicalDetail.number}</h3><span className={"rounded-lg px-2 py-1 text-xs "+(historicalDetail.status==="cancelled"?"bg-red-50 text-red-700":"bg-green-50 text-green-800")}>{historicalDetail.status==="cancelled"?"ยกเลิก":"ส่งมอบแล้ว"}</span></div><p className="text-xs text-stone-500">{new Date(historicalDetail.createdAt).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"})}</p><div className="rounded-2xl bg-white border ui-surface p-4 space-y-3">{historicalDetail.items.map((item,i)=><div key={i} className="flex justify-between gap-3"><div><p>{item.name}</p><p className="text-xs text-stone-500">{item.sweetness} {item.size}</p></div><b>฿{item.price.toFixed(2)}</b></div>)}<div className="border-t pt-3 flex justify-between font-bold"><span>ยอดรวม</span><span>฿{historicalDetail.total.toFixed(2)}</span></div></div><p className="text-sm">การชำระเงิน: {historicalDetail.paidAt?"ชำระแล้ว":"ยังไม่ชำระ"}</p></>:<>
+      <p className="text-xs text-stone-500">ช่วงวันที่ {start} – {end} · ตามช่วงที่เลือกในรายงาน</p>
+      <div className="grid grid-cols-3 gap-1 bg-surface rounded-full p-1">{([{key:"all",label:"ทั้งหมด"},{key:"completed",label:"ส่งมอบแล้ว"},{key:"cancelled",label:"ยกเลิก"}] as const).map(s=><button key={s.key} type="button" onClick={()=>setHistoryStatus(s.key)} aria-pressed={historyStatus===s.key} className={"min-h-10 rounded-full text-xs font-medium "+(historyStatus===s.key?"bg-primary text-white":"text-stone-500")}>{s.label}</button>)}</div>
+      <input aria-label="ค้นหาประวัติออเดอร์" className="w-full bg-surface rounded-xl p-3 text-sm" placeholder="ค้นหาออเดอร์" value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)}/>
+      {historyError&&<p role="status" className="text-xs text-amber-800">{historyError}</p>}
+      {historicalOrders.map(o=><button key={o.id} type="button" onClick={()=>setHistoryDetail(o.id)} className="w-full text-left bg-white rounded-2xl border ui-surface p-4 space-y-2"><div className="flex items-center justify-between"><b className="text-lg">#{o.number.split("-").pop()}</b><span className={"rounded-lg px-2 py-1 text-xs "+(o.status==="cancelled"?"bg-red-50 text-red-700":"bg-green-50 text-green-800")}>{o.status==="cancelled"?"ยกเลิก":"ส่งมอบแล้ว"}</span></div><div className="flex justify-between text-xs text-stone-500"><span>{new Date(o.createdAt).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"})}</span><span>{o.items.length} แก้ว</span></div><div className="border-t border-stone-100 pt-2">{o.items.map((item,i)=><p key={i} className="text-sm">{item.name} × 1</p>)}</div><div className="flex justify-between items-center"><b className="text-lg">฿{o.total.toFixed(2)}</b><span className="text-xs text-primary">รายละเอียด</span></div></button>)}
+      {!historicalOrders.length&&<p className="text-center text-sm text-stone-500 py-10">ไม่มีประวัติออเดอร์ในช่วงวันที่เลือก</p>}</>}
+      </section></div>}
     <header className="brand-header pos-header ui-page-padding sticky top-0 z-30 shrink-0"><div className="max-w-6xl mx-auto flex items-center gap-2">
       <Image src="/brand/logo.svg" alt="" width={40} height={31} unoptimized className="shrink-0"/>
       <div className="flex-1 min-w-0"><h1 className="brand-title">รินหลิวชา</h1><p className="text-xs text-stone-500 font-normal">{t("ภาพรวมร้าน")} · {new Intl.DateTimeFormat(language==="th"?"th-TH":"en-GB",{dateStyle:"medium",timeZone:"Asia/Bangkok"}).format(new Date(end+"T12:00:00Z"))}</p></div>
@@ -126,7 +148,7 @@ export default function DashboardPage(){
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         <MetricCard title={t("จำนวนแก้ว")} value={metrics.cupCount} subtitle={t("เฉลี่ย")+" "+money(average)+" / "+t("แก้ว")} icon={Coffee} isLoading={isLoading}/>
-        <MetricCard title={t("จำนวนออเดอร์")} value={metrics.orderCount} subtitle={t("เฉลี่ยต่อบิล")+" "+money(metrics.aov)} icon={ShoppingBag} isLoading={isLoading}/>
+        <button type="button" onClick={openOrderHistory} aria-label={t("จำนวนออเดอร์")+" — ดูประวัติออเดอร์"} className="block w-full text-left rounded-2xl focus-visible:outline-2 focus-visible:outline-primary"><MetricCard title={t("จำนวนออเดอร์")} value={metrics.orderCount} subtitle={t("เฉลี่ยต่อบิล")+" "+money(metrics.aov)+" · แตะดูประวัติ"} icon={ShoppingBag} isLoading={isLoading}/></button>
         <MetricCard title={t("กำไรขั้นต้นโดยประมาณ")} value={hasCost?money(profit):"—"} subtitle={hasCost?(metrics.revenue?"Margin "+(profit/metrics.revenue*100).toFixed(1)+"%":t("ยังไม่มียอดขาย")):t("ตั้งค่าต้นทุนก่อน")} icon={Coins} isLoading={isLoading}/>
         <MetricCard title={t("ต้นทุนสินค้าโดยประมาณ")} value={hasCost?money(estimatedCost):"—"} subtitle={hasCost?money(Number(cost))+" / "+t("แก้ว"):t("ยังไม่ได้ตั้งค่า")} icon={Package} isLoading={isLoading}/>
       </div>
