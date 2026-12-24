@@ -7,6 +7,7 @@ import { AppNavigation, type AppTab } from "@/components/AppNavigation";
 import { NativeNavigationContext } from "@/components/NativeNavigationContext";
 import { STORAGE_KEYS } from "@/lib/constants";
 
+const OrdersScreen = dynamic(() => import("@/app/orders/page"));
 const SettingsScreen = dynamic(() => import("@/app/settings/page"));
 const POSScreen = dynamic(() => import("@/app/page"));
 const DashboardScreen = dynamic(() => import("@/app/dashboard/page"));
@@ -32,7 +33,7 @@ export function NativeAppShell({ children }: { children: ReactNode }) {
     if (initialTab !== "pos") return;
 
     const savedTab = window.sessionStorage.getItem(STORAGE_KEYS.activeTab);
-    if (savedTab !== "pos" && savedTab !== "dashboard" && savedTab !== "menu" && savedTab !== "settings") {
+    if (savedTab !== "orders" && savedTab !== "pos" && savedTab !== "dashboard" && savedTab !== "menu" && savedTab !== "settings") {
       return;
     }
 
@@ -67,6 +68,7 @@ export function NativeAppShell({ children }: { children: ReactNode }) {
             {routeTab === "pos" ? children : <POSScreen />}
           </ScreenPanel>
         )}
+        {visitedTabs.has("orders") && <ScreenPanel tab="orders" activeTab={activeTab}>{routeTab === "orders" ? children : <OrdersScreen />}</ScreenPanel>}
         {visitedTabs.has("dashboard") && (
           <ScreenPanel tab="dashboard" activeTab={activeTab}>
             {routeTab === "dashboard" ? children : <DashboardScreen />}
@@ -91,6 +93,7 @@ export function NativeAppShell({ children }: { children: ReactNode }) {
 
 function tabFromPathname(pathname: string): AppTab | null {
   if (pathname === "/") return "pos";
+  if (pathname === "/orders") return "orders";
   if (pathname === "/dashboard") return "dashboard";
   if (pathname === "/menu") return "menu";
   if (pathname === "/settings") return "settings";

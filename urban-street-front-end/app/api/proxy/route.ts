@@ -10,8 +10,8 @@ import { readSaleRowMatch } from "@/lib/sales";
  * and this route adds both before calling GAS server-side.
  */
 
-const ALLOWED_SHEETS = new Set(["menu", "sales"]);
-const ALLOWED_ACTIONS = new Set(["add", "update", "delete", "addBatch"]);
+const ALLOWED_SHEETS = new Set(["menu", "sales", "orders"]);
+const ALLOWED_ACTIONS = new Set(["add", "update", "delete", "addBatch", "upsertOrder"]);
 
 function getBackendConfig() {
   // NEXT_PUBLIC_SHEETY_API_URL is the old name, still read here (server-side only)
@@ -109,6 +109,8 @@ export async function POST(request: Request) {
   if (payload !== undefined && (payload === null || typeof payload !== "object" || Array.isArray(payload))) {
     return jsonError("Invalid payload", 400);
   }
+  if ((sheet === "orders") !== (action === "upsertOrder")) return jsonError("Invalid order action", 400);
+  if (action === "upsertOrder") { const o=payload as Record<string,unknown>|undefined; if(!o || typeof o.id!=="string" || !/^[a-f0-9-]{36}$/.test(o.id) || typeof o.number!=="string" || !Array.isArray(o.items) || !o.items.length || o.items.length>100 || !["pending","preparing","ready","completed","cancelled"].includes(String(o.status))) return jsonError("Invalid order",400); }
   if (action === "addBatch") {
     const rows = (payload as { rows?: unknown } | undefined)?.rows;
     if (sheet !== "sales" || !Array.isArray(rows) || rows.length < 1 || rows.length > 50 || !rows.every(row => row && typeof row.saleId === "string" && /^[a-f0-9]{32}$/.test(row.saleId) && typeof row.items === "string" && typeof row.total === "number" && Number.isFinite(row.total) && row.total >= 0 && typeof row.timestamp === "string" && Number.isFinite(Date.parse(row.timestamp)) && row.status === "completed")) return jsonError("Invalid batch", 400);

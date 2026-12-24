@@ -1,12 +1,13 @@
 'use client';
 import { useLanguage } from "@/components/LanguageProvider";
 
-import { Coffee, BarChart3, List, Settings } from 'lucide-react';
+import { Coffee, ClipboardList, BarChart3, List, Settings } from 'lucide-react';
 
-export type AppTab = 'pos' | 'dashboard' | 'menu' | 'settings';
+export type AppTab = 'pos' | 'orders' | 'dashboard' | 'menu' | 'settings';
 
 const tabs = [
   { id: 'pos', label: 'ขาย', icon: Coffee },
+  { id: 'orders', label: 'ออเดอร์', icon: ClipboardList },
   { id: 'dashboard', label: 'รายงาน', icon: BarChart3 },
   { id: 'menu', label: 'เมนู', icon: List },
   { id: 'settings', label: 'ตั้งค่า', icon: Settings },
