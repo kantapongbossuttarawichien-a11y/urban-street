@@ -75,10 +75,7 @@ export default function SettingsPage() {
         <div className="rounded-2xl border ui-surface bg-white px-3">
           <div className="flex items-center gap-3 min-h-12 py-3 text-sm">
             <RefreshCw size={18} className="shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p>{t("การส่งข้อมูลยอดขาย")}</p>
-              <p className="text-xs text-stone-500 mt-1">{syncingSales ? t("กำลังส่งข้อมูล") : pendingSyncCount ? `${pendingSyncCount} ${t("ออเดอร์รอส่ง")}` : t("ไม่มีออเดอร์รอส่ง")}</p>
-            </div>
+            <span className="flex-1 min-w-0">{t("การส่งข้อมูลยอดขาย")}</span>
             <button type="button" disabled={syncingSales || !pendingSyncCount} onClick={()=>void syncSales()} className="text-sm text-primary shrink-0 disabled:opacity-40 min-h-11 px-1">{t("ส่งข้อมูลอีกครั้ง")}</button>
           </div>
         </div>
@@ -89,10 +86,7 @@ export default function SettingsPage() {
           <div className="rounded-2xl border ui-surface bg-white px-3">
             <label className="flex items-center gap-3 min-h-12 py-3 text-sm">
               <Languages size={18} className="shrink-0" />
-              <span className="flex-1 min-w-0">
-                <span className="block">{t("ภาษาแอป")}</span>
-                <span className="block text-xs text-stone-500 mt-1">{t("เปลี่ยนภาษาทั้งแอป")}</span>
-              </span>
+              <span className="flex-1 min-w-0">{t("ภาษาแอป")}</span>
               <select
                 aria-label={t("ภาษาแอป")}
                 className="bg-transparent text-sm min-h-11 shrink-0 text-right"
