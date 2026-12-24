@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, RefreshCw, TrendingUp, ChevronLeft, ChevronRight, CalendarDays, ArrowLeft, X } from "lucide-react";
+import { Coffee, ShoppingBag, Coins, Package, Target, Sparkles, Settings2, TrendingUp, ChevronLeft, ChevronRight, CalendarDays, ArrowLeft } from "lucide-react";
 import {readOrders,syncOrders,type ShopOrder} from "@/lib/orders";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MetricCard } from "@/components/dashboard/MetricCard";
@@ -28,7 +27,6 @@ export default function DashboardPage(){
   const [cost,setCost]=useState("");
   const [editing,setEditing]=useState(false);
   const [showAll,setShowAll]=useState(false);
-  const [refreshing,setRefreshing]=useState(false);
   const [showOrderHistory,setShowOrderHistory]=useState(false);
   const [showCupHistory,setShowCupHistory]=useState(false);
   const [historyOrders,setHistoryOrders]=useState<ShopOrder[]>([]);
@@ -108,10 +106,9 @@ export default function DashboardPage(){
   const chartMax=Math.max(1,dailyGoal,...daily.map(d=>d.value));
   const ranking=Object.values(metrics.completed.reduce<Record<string,{name:string;count:number;revenue:number}>>((acc,s)=>{const name=s.items||t("ไม่ระบุเมนู");const item=acc[name]??(acc[name]={name,count:0,revenue:0});item.count++;item.revenue+=Number(s.total)||0;return acc;},Object.create(null))).sort((a,b)=>b.count-a.count);
   const confirmVoid=async()=>{if(saleToVoid===null)return;const id=saleToVoid;setSaleToVoid(null);try{await voidSale(id);showToast("success",t("ยกเลิกรายการขายสำเร็จ"));}catch{showToast("error",t("ไม่สามารถยกเลิกรายการขายได้"));}};
-  const refresh=async()=>{setRefreshing(true);try{await fetchSales();}finally{setRefreshing(false);}};
   return <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground pb-6">
     {(showOrderHistory||showCupHistory)&&<div className="fixed inset-0 z-[80] flex flex-col bg-background text-primary" role="dialog" aria-modal="true" aria-label={showCupHistory?"รายการขายทั้งหมด":"ประวัติออเดอร์"}>
-      <header className="brand-header pos-header ui-page-padding shrink-0"><div className="max-w-2xl mx-auto flex items-center gap-2"><button type="button" aria-label="กลับไปรายงาน" className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center" onClick={()=>{if(showCupHistory)setShowCupHistory(false);else if(historyDetail)setHistoryDetail(null);else setShowOrderHistory(false);}}><ArrowLeft size={20}/></button><h2 className="brand-title flex-1">{showCupHistory?"รายการขายทั้งหมด":historyDetail?"รายละเอียดออเดอร์":"ประวัติออเดอร์"}</h2><button type="button" aria-label="ปิดประวัติ" className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center" onClick={()=>{setShowOrderHistory(false);setShowCupHistory(false);}}><X size={20}/></button></div></header>
+      <header className="brand-header pos-header ui-page-padding shrink-0"><div className="max-w-2xl mx-auto flex items-center gap-2"><button type="button" aria-label="กลับไปรายงาน" className="ui-icon-button rounded-full bg-white border ui-surface grid place-items-center" onClick={()=>{if(showCupHistory)setShowCupHistory(false);else if(historyDetail)setHistoryDetail(null);else setShowOrderHistory(false);}}><ArrowLeft size={20}/></button><h2 className="brand-title flex-1">{showCupHistory?"รายการขายทั้งหมด":historyDetail?"รายละเอียดออเดอร์":"ประวัติออเดอร์"}</h2></div></header>
       <section className="flex-1 overflow-y-auto ui-page-padding max-w-2xl mx-auto w-full py-4 space-y-3 pb-24">
       {showCupHistory?<><p className="text-xs text-stone-500">ช่วงวันที่ {start} – {end} · ตามช่วงที่เลือกในรายงาน</p><p className="text-sm text-stone-500">จำนวน {metrics.cupCount.toLocaleString("th-TH")} แก้ว</p><TransactionList transactions={[...metrics.allFiltered].sort((a,b)=>b.timestamp.localeCompare(a.timestamp))} onVoid={id=>{setShowCupHistory(false);setSaleToVoid(id);}} isLoading={isLoading} showDate={days>1}/></>:historyDetail&&historicalDetail?<><div className="flex justify-between items-center"><h3 className="text-xl font-bold">#{historicalDetail.number}</h3><span className={"rounded-lg px-2 py-1 text-xs "+(historicalDetail.status==="cancelled"?"bg-red-50 text-red-700":"bg-green-50 text-green-800")}>{historicalDetail.status==="cancelled"?"ยกเลิก":"ส่งมอบแล้ว"}</span></div><p className="text-xs text-stone-500">{new Date(historicalDetail.createdAt).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Bangkok"})}</p><div className="rounded-2xl bg-white border ui-surface p-4 space-y-3">{historicalDetail.items.map((item,i)=><div key={i} className="flex justify-between gap-3"><div><p>{item.name}</p><p className="text-xs text-stone-500">{item.sweetness} {item.size}</p></div><b>฿{item.price.toFixed(2)}</b></div>)}<div className="border-t pt-3 flex justify-between font-bold"><span>ยอดรวม</span><span>฿{historicalDetail.total.toFixed(2)}</span></div></div><p className="text-sm">การชำระเงิน: {historicalDetail.paidAt?"ชำระแล้ว":"ยังไม่ชำระ"}</p></>:<>
       <p className="text-xs text-stone-500">ช่วงวันที่ {start} – {end} · ตามช่วงที่เลือกในรายงาน</p>
@@ -122,10 +119,8 @@ export default function DashboardPage(){
       {!historicalOrders.length&&<p className="text-center text-sm text-stone-500 py-10">ไม่มีประวัติออเดอร์ในช่วงวันที่เลือก</p>}</>}
       </section></div>}
     <header className="brand-header pos-header ui-page-padding sticky top-0 z-30 shrink-0"><div className="max-w-6xl mx-auto flex items-center gap-2">
-      <Image src="/brand/logo.svg" alt="" width={40} height={31} unoptimized className="shrink-0"/>
-      <div className="flex-1 min-w-0"><h1 className="brand-title">รินหลิวชา</h1><p className="text-xs text-stone-500 font-normal">{t("ภาพรวมร้าน")} · {new Intl.DateTimeFormat(language==="th"?"th-TH":"en-GB",{dateStyle:"medium",timeZone:"Asia/Bangkok"}).format(new Date(end+"T12:00:00Z"))}</p></div>
-      <button type="button" aria-label={t("รีเฟรช")} onClick={refresh} disabled={refreshing} className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center"><RefreshCw className={refreshing?"animate-spin":""}/></button>
-      <button type="button" aria-label={t("ตั้งค่าเป้าหมาย")} onClick={()=>setEditing(!editing)} className="ui-icon-button rounded-xl bg-white border ui-surface grid place-items-center"><Settings2/></button>
+      <div className="flex-1 min-w-0"><h1 className="brand-title">{t("รายงาน")}</h1><p className="brand-subtitle">{t("ภาพรวมยอดขายและผลการดำเนินงาน")}</p></div>
+      <button type="button" aria-label={t("ตั้งค่าเป้าหมาย")} onClick={()=>setEditing(!editing)} className="ui-icon-button rounded-full bg-white border ui-surface grid place-items-center"><Settings2/></button>
     </div></header>
     <section className="flex-1 w-full ui-page-padding max-w-6xl mx-auto space-y-3 pt-3 pb-8">
       <div className={panel+" space-y-3 min-w-0"}>
