@@ -72,23 +72,30 @@ export default function SettingsPage() {
           <h2 className="text-sm font-medium text-stone-500">{t("การขายและอุปกรณ์")}</h2>
         <PaymentSettings />
         <PrinterSettings />
-        <div className="rounded-2xl border ui-surface bg-white p-3 space-y-2">
-          <h2 className="font-semibold">{t("การส่งข้อมูลยอดขาย")}</h2>
-          <p className="text-sm text-stone-500">{syncingSales ? t("กำลังส่งข้อมูล") : pendingSyncCount ? `${pendingSyncCount} ${t("ออเดอร์รอส่ง")}` : t("ไม่มีออเดอร์รอส่ง")}</p>
-          <button type="button" disabled={syncingSales || !pendingSyncCount} onClick={()=>void syncSales()} className="ui-button-secondary text-primary disabled:opacity-50">{t("ส่งข้อมูลอีกครั้ง")}</button>
+        <div className="rounded-2xl border ui-surface bg-white px-3">
+          <div className="flex items-center gap-3 min-h-12 py-3 text-sm">
+            <RefreshCw size={18} className="shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p>{t("การส่งข้อมูลยอดขาย")}</p>
+              <p className="text-xs text-stone-500 mt-1">{syncingSales ? t("กำลังส่งข้อมูล") : pendingSyncCount ? `${pendingSyncCount} ${t("ออเดอร์รอส่ง")}` : t("ไม่มีออเดอร์รอส่ง")}</p>
+            </div>
+            <button type="button" disabled={syncingSales || !pendingSyncCount} onClick={()=>void syncSales()} className="text-sm text-primary shrink-0 disabled:opacity-40 min-h-11 px-1">{t("ส่งข้อมูลอีกครั้ง")}</button>
+          </div>
         </div>
         </div>
 
         <div className="space-y-3">
           <h2 className="text-sm font-medium text-stone-500">{t("การตั้งค่าทั่วไป")}</h2>
-        <div>
-          <h2 className="text-xs text-stone-500 mb-2">{t("ทั่วไป")}</h2>
           <div className="rounded-2xl border ui-surface bg-white px-3">
-            <label className="flex items-center gap-3 min-h-12 text-sm">
-              <Languages size={18} />
-              <span className="flex-1">{t("ภาษาแอป")}</span>
+            <label className="flex items-center gap-3 min-h-12 py-3 text-sm">
+              <Languages size={18} className="shrink-0" />
+              <span className="flex-1 min-w-0">
+                <span className="block">{t("ภาษาแอป")}</span>
+                <span className="block text-xs text-stone-500 mt-1">{t("เปลี่ยนภาษาทั้งแอป")}</span>
+              </span>
               <select
-                className="bg-transparent text-sm min-h-11"
+                aria-label={t("ภาษาแอป")}
+                className="bg-transparent text-sm min-h-11 shrink-0 text-right"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
               >
@@ -96,12 +103,7 @@ export default function SettingsPage() {
                 <option value="en">English</option>
               </select>
             </label>
-            <p className="text-xs text-stone-500 pb-3">
-              {t("เปลี่ยนภาษาทั้งแอป")}
-            </p>
           </div>
-        </div>
-
         </div>
 
         <div className="space-y-3">
