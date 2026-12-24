@@ -68,6 +68,19 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        <div className="space-y-3">
+          <h2 className="text-sm font-medium text-stone-500">{t("การขายและอุปกรณ์")}</h2>
+        <PaymentSettings />
+        <PrinterSettings />
+        <div className="rounded-2xl border ui-surface bg-white p-3 space-y-2">
+          <h2 className="font-semibold">{t("การส่งข้อมูลยอดขาย")}</h2>
+          <p className="text-sm text-stone-500">{syncingSales ? t("กำลังส่งข้อมูล") : pendingSyncCount ? `${pendingSyncCount} ${t("ออเดอร์รอส่ง")}` : t("ไม่มีออเดอร์รอส่ง")}</p>
+          <button type="button" disabled={syncingSales || !pendingSyncCount} onClick={()=>void syncSales()} className="ui-button-secondary text-primary disabled:opacity-50">{t("ส่งข้อมูลอีกครั้ง")}</button>
+        </div>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-sm font-medium text-stone-500">{t("การตั้งค่าทั่วไป")}</h2>
         <div>
           <h2 className="text-xs text-stone-500 mb-2">{t("ทั่วไป")}</h2>
           <div className="rounded-2xl border ui-surface bg-white px-3">
@@ -89,8 +102,11 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        </div>
+
+        <div className="space-y-3">
         <div>
-          <h2 className="text-xs text-stone-500 mb-2">{t("แอปพลิเคชัน")}</h2>
+          <h2 className="text-sm font-medium text-stone-500 mb-2">{t("แอปพลิเคชัน")}</h2>
           <div className="rounded-2xl border ui-surface bg-white px-3 divide-y divide-stone-200">
             <button
               type="button"
@@ -127,13 +143,8 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <PaymentSettings />
-        <PrinterSettings />
-        <div className="rounded-2xl border ui-surface bg-white p-3 space-y-2">
-          <h2 className="font-semibold">{t("การส่งข้อมูลยอดขาย")}</h2>
-          <p className="text-sm text-stone-500">{syncingSales ? t("กำลังส่งข้อมูล") : pendingSyncCount ? `${pendingSyncCount} ${t("ออเดอร์รอส่ง")}` : t("ไม่มีออเดอร์รอส่ง")}</p>
-          <button type="button" disabled={syncingSales || !pendingSyncCount} onClick={()=>void syncSales()} className="ui-button-secondary text-primary disabled:opacity-50">{t("ส่งข้อมูลอีกครั้ง")}</button>
         </div>
+
         <button
           type="button"
           className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-red-700"
