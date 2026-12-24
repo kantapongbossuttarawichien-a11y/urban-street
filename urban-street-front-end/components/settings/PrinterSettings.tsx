@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bluetooth, ChevronRight, ChevronLeft, Printer, Ruler, FileText, Layers } from "lucide-react";
+import { Bluetooth, ChevronRight, Printer, Ruler, FileText, Layers } from "lucide-react";
+import { BackButton } from "@/components/ui/BackButton";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LABEL_SIZE, readPrintQueue, PRINT_QUEUE_KEY, type PrintLabel } from "@/lib/printer";
 import { connectPrinter, disconnectPrinter, connected, printerName, testPrinter, flushPrintQueue } from "@/lib/niimbot";
@@ -33,7 +34,7 @@ export function PrinterSettings({ standalone = false }: { standalone?: boolean }
 
   if (view === "closed") return <Link href="/settings/printer" className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-left"><Printer size={18} className="text-primary"/><span className="flex-1">{t("เครื่องพิมพ์สติกเกอร์")}</span><ChevronRight size={16}/></Link>;
   return <main className="min-h-[100dvh] bg-background text-foreground">
-    <header className="brand-header pos-header sticky top-0 z-30"><div className="max-w-xl mx-auto flex items-center gap-2 min-h-11">{view!=="settings"?<button type="button" onClick={()=>setView("settings")} className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/><h1 className="brand-title">{t(view==="size"?"ขนาดสติกเกอร์":view==="queue"?"รายการรอพิมพ์":"รูปแบบสติกเกอร์")}</h1></button>:<Link href="/settings" className="flex items-center gap-2 min-h-11 text-primary font-semibold"><ChevronLeft size={20}/><h1 className="brand-title">{t("เครื่องพิมพ์")}</h1></Link>}</div></header>
+    <header className="brand-header pos-header sticky top-0 z-30"><div className="max-w-xl mx-auto flex items-center gap-2 min-h-11">{view!=="settings"?<><BackButton label="กลับไปหน้าเครื่องพิมพ์" onClick={()=>setView("settings")} /><h1 className="brand-title">{t(view==="size"?"ขนาดสติกเกอร์":view==="queue"?"รายการรอพิมพ์":"รูปแบบสติกเกอร์")}</h1></>:<><BackButton label="กลับไปหน้าตั้งค่า" href="/settings" /><h1 className="brand-title">{t("เครื่องพิมพ์")}</h1></>}</div></header>
     <section className="max-w-xl mx-auto ui-page-padding py-4 space-y-3 pb-[max(16px,env(safe-area-inset-bottom))]">
     {view==="settings"?<>
       <div className="rounded-2xl border ui-surface bg-white p-3 space-y-3">
