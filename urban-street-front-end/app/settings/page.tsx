@@ -81,14 +81,16 @@ export default function SettingsPage() {
 
         <div className="space-y-3">
           <h2 className="text-sm font-medium text-stone-500">{t("การตั้งค่าทั่วไป")}</h2>
-        <div>
-          <h2 className="text-xs text-stone-500 mb-2">{t("ทั่วไป")}</h2>
           <div className="rounded-2xl border ui-surface bg-white px-3">
-            <label className="flex items-center gap-3 min-h-12 text-sm">
-              <Languages size={18} />
-              <span className="flex-1">{t("ภาษาแอป")}</span>
+            <label className="flex items-center gap-3 min-h-12 py-3 text-sm">
+              <Languages size={18} className="shrink-0" />
+              <span className="flex-1 min-w-0">
+                <span className="block">{t("ภาษาแอป")}</span>
+                <span className="block text-xs text-stone-500 mt-1">{t("เปลี่ยนภาษาทั้งแอป")}</span>
+              </span>
               <select
-                className="bg-transparent text-sm min-h-11"
+                aria-label={t("ภาษาแอป")}
+                className="bg-transparent text-sm min-h-11 shrink-0 text-right"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
               >
@@ -96,12 +98,7 @@ export default function SettingsPage() {
                 <option value="en">English</option>
               </select>
             </label>
-            <p className="text-xs text-stone-500 pb-3">
-              {t("เปลี่ยนภาษาทั้งแอป")}
-            </p>
           </div>
-        </div>
-
         </div>
 
         <div className="space-y-3">
