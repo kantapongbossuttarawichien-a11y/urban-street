@@ -32,7 +32,7 @@ export function PrinterSettings({ standalone = false }: { standalone?: boolean }
   const current=config.fields.find(f=>f.id===selected)??config.fields[0];
   const edit=(patch:Partial<Field>)=>save({...config,fields:config.fields.map(f=>f.id===selected?{...f,...patch}:f)});
 
-  if (view === "closed") return <Link href="/settings/printer" className="flex items-center gap-3 min-h-12 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-left"><Printer size={18} className="text-primary"/><span className="flex-1">{t("เครื่องพิมพ์สติกเกอร์")}</span><ChevronRight size={16}/></Link>;
+  if (view === "closed") return <Link href="/settings/printer" className="flex items-center gap-3 min-h-16 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-left"><Printer size={18} className="text-primary"/><span className="flex-1">{t("เครื่องพิมพ์สติกเกอร์")}</span><ChevronRight size={16}/></Link>;
   return <main className="min-h-[100dvh] bg-background text-foreground">
     <header className="brand-header pos-header sticky top-0 z-30"><div className="max-w-xl mx-auto flex items-center gap-2 min-h-11">{view!=="settings"?<><BackButton label="กลับไปหน้าเครื่องพิมพ์" onClick={()=>setView("settings")} /><h1 className="brand-title">{t(view==="size"?"ขนาดสติกเกอร์":view==="queue"?"รายการรอพิมพ์":"รูปแบบสติกเกอร์")}</h1></>:<><BackButton label="กลับไปหน้าตั้งค่า" href="/settings" /><h1 className="brand-title">{t("เครื่องพิมพ์")}</h1></>}</div></header>
     <section className="max-w-xl mx-auto ui-page-padding py-4 space-y-3 pb-[max(16px,env(safe-area-inset-bottom))]">
