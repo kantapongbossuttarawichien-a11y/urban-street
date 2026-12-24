@@ -1,7 +1,8 @@
 "use client";
+import { BackButton } from "@/components/ui/BackButton";
 
 import React, { useState } from "react";
-import { ArrowLeft, Check, Plus, Save, Trash2, CupSoda, Cuboid, Palette, Tag } from "lucide-react";
+import { Check, Plus, Save, Trash2, CupSoda, Cuboid, Palette, Tag } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ModalPortal } from "@/components/common/ModalPortal";
 import { sheetyApi } from "@/lib/api";
@@ -180,12 +181,7 @@ function MenuEditor({
               onChange={(image) => patchDetails({ image })}
               disabled={busy}
             />
-            <button type="button" disabled={busy} onClick={onClose}
-              aria-label={t("ย้อนกลับ")}
-              className="absolute left-4 z-10 w-11 h-11 rounded-full bg-white/95 text-primary grid place-items-center"
-              style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}>
-              <ArrowLeft size={22} />
-            </button>
+            <div className="absolute left-4 z-10" style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}><BackButton label={t("ย้อนกลับ")} disabled={busy} onClick={onClose} /></div>
           </div>
           <div className="relative -mt-3 rounded-t-[28px] bg-background px-4 pt-5 pb-4 space-y-3 w-full max-w-xl mx-auto">
             <div className="space-y-2">
