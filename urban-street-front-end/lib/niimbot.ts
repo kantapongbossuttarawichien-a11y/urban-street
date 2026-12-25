@@ -11,6 +11,9 @@ let channel: Char | undefined;
 let busy = false;
 let reconnecting: Promise<boolean> | undefined;
 let manualDisconnect = false;
+let lastDevice: Device | undefined;
+let lastReconnectError = "";
+export const printerReconnectError = () => lastReconnectError;
 let incoming: number[] = [];
 let packets: {cmd:number; data:number[]}[] = [];
 const delay = (ms:number) => new Promise<void>(resolve=>setTimeout(resolve,ms));
@@ -58,6 +61,7 @@ async function attachPrinter(target: Device) {
     const server=await target.gatt.connect();
     const nextChannel=await (await server.getPrimaryService(service)).getCharacteristic(characteristic);
     device=target;
+    lastDevice=target;
     channel=nextChannel;
     incoming=[];packets=[];
     channel.addEventListener("characteristicvaluechanged",receive);
@@ -87,23 +91,39 @@ export async function connectPrinter(){
 // without triggering a new device chooser.
 export async function reconnectPrinter():Promise<boolean>{
   if(connected())return true;
-  if(manualDisconnect)return false;
+  if(manualDisconnect||busy)return false;
   if(reconnecting)return reconnecting;
   reconnecting=(async()=>{
     const bt=(navigator as Navigator & {bluetooth?:Bluetooth}).bluetooth;
-    if(!bt?.getDevices)return false;
+    if(!bt)return false;
     try {
-      const devices=await bt.getDevices();
-      const target=devices.find(d=>/^B1/i.test(d.name||"")&&!/pro/i.test(d.name||""));
-      if(!target)return false;
-      await attachPrinter(target);
-      return connected();
-    }catch{return false;}
+      // Reuse the in-memory device first, then fall back to Chrome's persisted permission.
+      const devices=lastDevice?[lastDevice]:[];
+      if(bt.getDevices)devices.push(...await bt.getDevices());
+      const seen=new Set<Device>();
+      for(const target of devices){
+        if(seen.has(target)||!/^(B1)/i.test(target.name||"")||/pro/i.test(target.name||""))continue;
+        seen.add(target);
+        try {
+          await attachPrinter(target);
+          lastReconnectError="";
+          return true;
+        }catch(error){
+          lastReconnectError=error instanceof Error?error.message:String(error);
+        }
+      }
+      if(!devices.length)lastReconnectError="ไม่พบเครื่องพิมพ์ที่เคยอนุญาตในเบราว์เซอร์";
+      return false;
+    }catch(error){
+      lastReconnectError=error instanceof Error?error.message:String(error);
+      return false;
+    }
   })();
   try{return await reconnecting;}finally{reconnecting=undefined;}
 }
 export function disconnectPrinter(){
   manualDisconnect=true;
+  lastDevice=undefined;
   channel?.removeEventListener("characteristicvaluechanged",receive);
   device?.gatt?.disconnect();channel=undefined;device=undefined;
 }
@@ -161,7 +181,8 @@ export async function testPrinter(){
   finally{busy=false;}
 }
 export async function flushPrintQueue(){
-  if(busy||!connected())return;
+  if(busy)return;
+  if(!connected()&&!(await reconnectPrinter()))throw new Error("เครื่องพิมพ์ไม่ได้เชื่อมต่อ กรุณาเปิดเครื่องและเชื่อมต่ออีกครั้ง");
   busy=true;
   try{
     for(const label of readPrintQueue()){
