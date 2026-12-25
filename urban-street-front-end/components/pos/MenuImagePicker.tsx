@@ -155,7 +155,7 @@ export function MenuImagePicker({
           role="dialog"
           aria-modal="true"
           aria-label={t("ตัดรูป")}
-          className="fixed inset-0 z-[1100] bg-background flex flex-col items-center justify-center gap-4 p-5 overflow-y-auto"
+          className="menu-image-cropper fixed inset-0 z-[1100] bg-background flex flex-col items-center justify-center gap-4 p-5 overflow-y-auto"
         >
           <h2 className="font-bold text-lg">{t("ตัดรูป")} · 1:1</h2>
 
