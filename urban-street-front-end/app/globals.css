@@ -372,3 +372,12 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
 @supports not ((backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px))) {
   .app-navigation { background: rgb(255 255 255 / 96%); }
 }
+
+/* Disable Android Chrome pull-to-refresh only in installed standalone PWA.
+   Preserve vertical scrolling and normal touch gestures within the app. */
+@media (pointer: coarse) {
+  html.pwa-standalone,
+  html.pwa-standalone body {
+    overscroll-behavior-y: none;
+  }
+}
