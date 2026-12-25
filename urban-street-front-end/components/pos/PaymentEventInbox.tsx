@@ -25,7 +25,7 @@ export default function PaymentEventInbox({total}:{total?:number}){
   {!visible.length&&!error&&<p className="text-sm text-stone-500">ยังไม่มีรายการที่ตรวจพบ</p>}
   {visible.map(e=><div key={e.id} className="flex justify-between gap-3 border-t border-stone-100 pt-3">
    <div><p className="font-medium">฿{e.amount.toFixed(2)}</p><p className="text-xs text-stone-500">{new Date(e.observedAt).toLocaleString("th-TH",{timeZone:"Asia/Bangkok"})}</p>{e.possibleDuplicate&&<p className="text-xs text-amber-700">อาจเป็นแจ้งเตือนซ้ำ</p>}</div>
-   <span className="text-xs text-amber-800 self-start rounded-lg bg-amber-50 px-2 py-1">รอตรวจสอบ</span>
+   <span className="text-xs font-medium text-green-800 self-start rounded-lg bg-green-50 px-2 py-1">พบแจ้งเตือนเงินเข้า</span>
   </div>)}
   <p className="text-xs text-stone-500">ยอดเงินเท่ากันไม่ได้ยืนยันว่าเป็นออเดอร์นี้ กรุณาตรวจสอบบัญชีธนาคารก่อนกดยืนยันรับเงิน</p>
  </section>;
