@@ -117,12 +117,12 @@ export default function MenuManagementPage() {
         </button>
       </header>
 
-      <div className="ui-page-padding py-3 sm:py-4 max-w-3xl mx-auto space-y-3">
+      <div className="ui-page-padding py-3 sm:py-4 max-w-[1280px] mx-auto space-y-3 menu-workspace">
         <div className="menu-summary">{[{ label: "ทั้งหมด", count: menus.length }, { label: "เปิดขาย", count: menus.filter(m => m.isActive !== false).length }, { label: "ปิดขาย", count: menus.filter(m => m.isActive === false).length }].map(({label,count}) => <div key={label} className="flex items-center justify-center gap-1.5 py-1.5"><p className="text-xs text-stone-500">{t(label)}</p><p className="text-xs font-medium tabular-nums">{isLoading && menus.length === 0 ? "–" : count}</p></div>)}</div>
         {isLoading && menus.length === 0 ? (
           <>
           <div className="ml-1 h-4 flex items-center"><div className="h-3 w-28 rounded bg-stone-100 animate-pulse"/></div>
-          <div className="grid gap-2" aria-busy="true">
+          <div className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3" aria-busy="true">
             {Array.from({length:8},(_,i)=><div key={i} aria-hidden="true" className="flex items-center gap-1.5 bg-white p-2.5 rounded-2xl border border-stone-100 animate-pulse">
               <div className="w-6 shrink-0 grid place-items-center"><div className="w-3 h-5 rounded bg-stone-100"/></div>
               <div className="flex items-center gap-2.5 flex-1 min-w-0">
@@ -150,7 +150,7 @@ export default function MenuManagementPage() {
                 items={menus.map(m => m.id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="grid gap-2">
+                <div className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3 items-start">
                   {menus.length === 0 && (
                     <div className="flex flex-col items-center text-center py-6 px-3">
                       <Coffee size={24} strokeWidth={1.5} className="text-accent mb-2" aria-hidden="true" />
