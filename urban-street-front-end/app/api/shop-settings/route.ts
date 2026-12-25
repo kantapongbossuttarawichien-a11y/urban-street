@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {getServerSession} from "next-auth";
 import {authOptions} from "@/lib/auth";
+import {createHash,timingSafeEqual} from "node:crypto";
 const headers={"Cache-Control":"no-store"};
 const fail=(error:string,status:number)=>NextResponse.json({error},{status,headers});
 async function backend(method:"GET"|"POST",phone?:string){
@@ -23,6 +24,12 @@ export async function GET(){
 export async function PUT(request:Request){
  if(!await getServerSession(authOptions))return fail("Unauthorized",401);
  const body=await request.json().catch(()=>null);
+ const secret=process.env.SHOP_SETTINGS_PIN;
+ const supplied=typeof body?.pin==="string"?body.pin:"";
+ if(!secret||!/^\\d{4,12}$/.test(secret))return fail("SHOP_SETTINGS_PIN is not configured",503);
+ const a=createHash("sha256").update(supplied).digest();
+ const b=createHash("sha256").update(secret).digest();
+ if(!timingSafeEqual(a,b))return fail("PIN ไม่ถูกต้อง",403);
  const phone=typeof body?.phone==="string"?body.phone.replace(/[\\s-]/g,""):"";
  if(!/^0[689]\\d{8}$/.test(phone))return fail("กรุณาระบุเบอร์พร้อมเพย์ 10 หลัก",400);
  // Existing four-digit PIN is UI-only; it is not a security boundary.
