@@ -5,10 +5,12 @@ const service = "e7810a71-73ae-499d-8c15-faa9aef0c3f2";
 const characteristic = "bef8d6c9-9c21-4c9e-b632-bd58c1009f9f";
 type Char = EventTarget & {value?: DataView; startNotifications(): Promise<unknown>; writeValueWithoutResponse(data: Uint8Array): Promise<void>};
 type Device = EventTarget & {name?: string; gatt?: {connected:boolean; disconnect():void; connect():Promise<{getPrimaryService(id:string):Promise<{getCharacteristic(id:string):Promise<Char>}>}>}};
-type Bluetooth = {requestDevice(options:{filters:{namePrefix:string}[];optionalServices:string[]}):Promise<Device>};
+type Bluetooth = {requestDevice(options:{filters:{namePrefix:string}[];optionalServices:string[]}):Promise<Device>;getDevices?:()=>Promise<Device[]>};
 let device: Device | undefined;
 let channel: Char | undefined;
 let busy = false;
+let reconnecting: Promise<boolean> | undefined;
+let manualDisconnect = false;
 let incoming: number[] = [];
 let packets: {cmd:number; data:number[]}[] = [];
 const delay = (ms:number) => new Promise<void>(resolve=>setTimeout(resolve,ms));
@@ -49,24 +51,59 @@ async function command(cmd:number,data:number[],ack:number,timeout=5000){
   }
   throw new Error("Printer timeout: "+cmd.toString(16));
 }
-export async function connectPrinter(){
-  if(connected())return;
-  const bt=(navigator as Navigator & {bluetooth?:Bluetooth}).bluetooth;
-  if(!bt)throw new Error("กรุณาใช้ Chrome บน Android ผ่าน HTTPS");
-  device=await bt.requestDevice({filters:[{namePrefix:"B1"}],optionalServices:[service]});
-  if(/pro/i.test(device.name||""))throw new Error("Driver นี้รองรับ B1 รุ่น 203 DPI เท่านั้น");
-  if(!device.gatt)throw new Error("ไม่พบ Bluetooth GATT");
-  try{
-    const server=await device.gatt.connect();
-    channel=await (await server.getPrimaryService(service)).getCharacteristic(characteristic);
+async function attachPrinter(target: Device) {
+  if(/pro/i.test(target.name||""))throw new Error("Driver นี้รองรับ B1 รุ่น 203 DPI เท่านั้น");
+  if(!target.gatt)throw new Error("ไม่พบ Bluetooth GATT");
+  try {
+    const server=await target.gatt.connect();
+    const nextChannel=await (await server.getPrimaryService(service)).getCharacteristic(characteristic);
+    device=target;
+    channel=nextChannel;
     incoming=[];packets=[];
     channel.addEventListener("characteristicvaluechanged",receive);
     await channel.startNotifications();
     await write(Uint8Array.from([3,...packet(0xc1,[1])]));
     await delay(250);
-  }catch(e){disconnectPrinter();throw e;}
+  } catch(error) {
+    channel?.removeEventListener("characteristicvaluechanged",receive);
+    target.gatt?.disconnect();
+    channel=undefined;
+    device=undefined;
+    throw error;
+  }
+}
+export async function connectPrinter(){
+  if(connected())return;
+  if(reconnecting)await reconnecting;
+  if(connected())return;
+  const bt=(navigator as Navigator & {bluetooth?:Bluetooth}).bluetooth;
+  if(!bt)throw new Error("กรุณาใช้ Chrome บน Android ผ่าน HTTPS");
+  manualDisconnect=false;
+  const target=await bt.requestDevice({filters:[{namePrefix:"B1"}],optionalServices:[service]});
+  await attachPrinter(target);
+}
+// Web Bluetooth permissions are retained by Chrome, but GATT sessions do not
+// survive page reloads. getDevices() reconnects previously permitted devices
+// without triggering a new device chooser.
+export async function reconnectPrinter():Promise<boolean>{
+  if(connected())return true;
+  if(manualDisconnect)return false;
+  if(reconnecting)return reconnecting;
+  reconnecting=(async()=>{
+    const bt=(navigator as Navigator & {bluetooth?:Bluetooth}).bluetooth;
+    if(!bt?.getDevices)return false;
+    try {
+      const devices=await bt.getDevices();
+      const target=devices.find(d=>/^B1/i.test(d.name||"")&&!/pro/i.test(d.name||""));
+      if(!target)return false;
+      await attachPrinter(target);
+      return connected();
+    }catch{return false;}
+  })();
+  try{return await reconnecting;}finally{reconnecting=undefined;}
 }
 export function disconnectPrinter(){
+  manualDisconnect=true;
   channel?.removeEventListener("characteristicvaluechanged",receive);
   device?.gatt?.disconnect();channel=undefined;device=undefined;
 }
