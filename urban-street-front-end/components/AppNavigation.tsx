@@ -22,6 +22,7 @@ export function AppNavigation({ activeTab, onTabChange }: AppNavigationProps) {
   const { t } = useLanguage();
   return (
     <nav className="app-navigation" aria-label={t("เมนูหลัก")}>
+      <div className="app-navigation-brand" aria-hidden="true"><span className="app-navigation-mark">ร</span><span className="app-navigation-name">รินหลิวชา <small>POS SYSTEM</small></span></div>
       {tabs.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
