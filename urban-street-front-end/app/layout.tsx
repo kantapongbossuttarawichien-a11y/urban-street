@@ -4,6 +4,7 @@ import "./globals.css";
 import { PWAProvider } from "@/components/PWAProvider";
 import { Providers } from "@/components/Providers";
 import { NativeAppShell } from "@/components/NativeAppShell";
+import { PrinterConnectionRestorer } from "@/components/PrinterConnectionRestorer";
 
 const notoSansThai = Noto_Sans_Thai({
   variable: "--font-noto-sans-thai",
@@ -51,7 +52,7 @@ export default function RootLayout({
       className={`${notoSansThai.variable} h-full antialiased font-sans selection:bg-stone-200`}
     >
       <body className="min-h-full flex flex-col bg-background">
-        <Providers><PWAProvider><NativeAppShell>{children}</NativeAppShell></PWAProvider></Providers>
+        <Providers><PWAProvider><PrinterConnectionRestorer /><NativeAppShell>{children}</NativeAppShell></PWAProvider></Providers>
       </body>
     </html>
   );
