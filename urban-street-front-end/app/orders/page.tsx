@@ -9,7 +9,7 @@ import {PAYMENT_KEY} from "@/lib/promptpay";
 import {enqueueOrder,getQueueStorage} from "@/lib/offlineQueue";
 import {useSalesCache} from "@/components/DataCacheProvider";
 import {enqueuePrintLabels} from "@/lib/printer";
-import {printerConfig,connected,flushPrintQueue} from "@/lib/niimbot";
+import {printerConfig,connected,reconnectPrinter,flushPrintQueue} from "@/lib/niimbot";
 const labels:Record<OrderStatus,string>={pending:"รอชำระ",preparing:"กำลังเตรียม",ready:"พร้อมรับ",completed:"ส่งมอบแล้ว",cancelled:"ยกเลิก"};
 const tones:Record<OrderStatus,string>={pending:"bg-stone-100 text-stone-600",preparing:"bg-amber-50 text-amber-800",ready:"bg-green-50 text-green-800",completed:"bg-slate-100 text-slate-600",cancelled:"bg-red-50 text-red-700"};
 export default function OrdersPage(){
@@ -25,7 +25,7 @@ export default function OrdersPage(){
   setPrintState("printing");setPrintError("");
   try{
    enqueuePrintLabels(o.items.map((item,i)=>({id:o.id+"-"+i,orderId:o.number,name:item.name,options:[item.sweetness,item.size].filter(Boolean).join(" · "),timestamp:o.createdAt,index:i+1,total:o.items.length})));
-   if(!connected())throw new Error("เครื่องพิมพ์ไม่ได้เชื่อมต่อ Bluetooth กรุณาเชื่อมต่อในหน้าตั้งค่า");
+   if(!connected()&&!(await reconnectPrinter()))throw new Error("เครื่องพิมพ์ไม่ได้เชื่อมต่อ Bluetooth กรุณาเชื่อมต่อในหน้าตั้งค่า");
    await flushPrintQueue();
    if(!connected())throw new Error("การเชื่อมต่อเครื่องพิมพ์ขาดหาย");
    setPrintState("success");
