@@ -2,6 +2,9 @@
 // In doGet after checkAuth_: if (params.sheet === "shop_settings") return shopSettingsResponse_(shopSettingsRead_());
 // In doPost after checkAuth_: if (data.sheet === "shop_settings" && data.action === "setPromptPay") return shopSettingsResponse_(shopSettingsSave_(data.payload));
 // Do not route this action through generic sheet add/update.
+// IMPORTANT: redeploy the GAS Web App after adding this file and dispatch rules.
+// Set SHOP_SETTINGS_PIN in GAS Script Properties to a non-default secret PIN.
+// Pass body.pin only after validating it in the Next.js server route; never expose this property.
 function shopSettingsResponse_(data){return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);}
 function shopSettingsRead_(){var value=PropertiesService.getScriptProperties().getProperty("PROMPTPAY_MOBILE")||"";return {phone:value};}
 function shopSettingsSave_(payload){
