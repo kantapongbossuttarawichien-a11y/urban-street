@@ -45,7 +45,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
 
       <div
         className={cn(
-          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFFFF] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden",
+          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFFFF] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden lg:!static lg:!inset-auto lg:!w-full lg:!max-w-none lg:!m-0 lg:!h-[calc(100dvh-112px)] lg:sticky lg:top-4 lg:z-10",
           showDetails ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
         )}
       >
