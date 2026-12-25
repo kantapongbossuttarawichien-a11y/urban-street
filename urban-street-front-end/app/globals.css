@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --font-noto-sans-thai: "Noto Sans Thai";
   --background: #F8F3EB;
   --foreground: #082D68;
   --primary: #082D68;
@@ -430,4 +431,36 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
 }
 @media (min-width: 1500px) {
   .native-app-shell .pos-menu-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Adaptive workspaces: use screen width for simultaneous information, not
+   enlarged mobile stacks. Keep mobile DOM and touch flows unchanged. */
+@media (min-width: 768px) {
+  .dashboard-workspace { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 14px; align-content: start; }
+  .dashboard-workspace > * { min-width: 0; grid-column: 1 / -1; margin-top: 0 !important; }
+  .dashboard-workspace .dashboard-revenue { grid-column: span 5; height: 100%; }
+  .dashboard-workspace .dashboard-metrics { grid-column: span 7; align-self: stretch; }
+  .dashboard-workspace .dashboard-metrics > * { min-width: 0; }
+  .dashboard-workspace .dashboard-insights { grid-column: span 5; }
+  .dashboard-workspace .dashboard-chart { grid-column: span 7; }
+  .menu-workspace .menu-summary { max-width: none; }
+  .settings-workspace > * { min-width: 0; }
+}
+@media (min-width: 1200px) {
+  .dashboard-workspace { gap: 18px; }
+  .dashboard-workspace .dashboard-revenue { grid-column: span 4; }
+  .dashboard-workspace .dashboard-metrics { grid-column: span 8; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .dashboard-workspace .dashboard-insights { grid-column: span 4; }
+  .dashboard-workspace .dashboard-chart { grid-column: span 8; }
+  .dashboard-workspace .dashboard-chart .h-40 { height: 240px; }
+  .settings-workspace { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 24px; }
+  .settings-workspace > :nth-child(1) { grid-column: 1; }
+  .settings-workspace > :nth-child(2) { grid-column: 2; grid-row: 1 / span 3; }
+  .settings-workspace > :nth-child(3) { grid-column: 1; }
+  .settings-workspace > :nth-child(4) { grid-column: 1; }
+  .settings-workspace > :nth-child(5) { grid-column: 1; }
+}
+@media (min-width: 1600px) {
+  .dashboard-workspace { gap: 22px; }
+  .dashboard-workspace .dashboard-chart .h-40 { height: 280px; }
 }

@@ -1,16 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import { PWAProvider } from "@/components/PWAProvider";
 import { Providers } from "@/components/Providers";
 import { NativeAppShell } from "@/components/NativeAppShell";
 import { PrinterConnectionRestorer } from "@/components/PrinterConnectionRestorer";
-
-const notoSansThai = Noto_Sans_Thai({
-  variable: "--font-noto-sans-thai",
-  subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "700", "900"],
-});
 
 export const metadata: Metadata = {
   title: "รินหลิวชา | POS & Analytics",
@@ -49,8 +42,9 @@ export default function RootLayout({
   return (
     <html
       lang="th"
-      className={`${notoSansThai.variable} h-full antialiased font-sans selection:bg-stone-200`}
+      className="h-full antialiased font-sans selection:bg-stone-200"
     >
+      <head><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700;900&display=swap" rel="stylesheet" /></head>
       <body className="min-h-full flex flex-col bg-background">
         <Providers><PWAProvider><PrinterConnectionRestorer /><NativeAppShell>{children}</NativeAppShell></PWAProvider></Providers>
       </body>
