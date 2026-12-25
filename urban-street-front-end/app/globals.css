@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --font-noto-sans-thai: "Noto Sans Thai";
   --background: #F8F3EB;
   --foreground: #082D68;
   --primary: #082D68;
