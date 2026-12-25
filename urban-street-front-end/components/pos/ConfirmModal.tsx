@@ -44,7 +44,7 @@ export function ConfirmModal({
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="bg-white w-full max-w-[320px] max-h-full rounded-2xl p-4 sm:p-5 shadow-md relative z-10 overflow-hidden text-center"
+          className="confirm-modal-panel bg-white w-full max-w-[320px] max-h-full rounded-2xl p-4 sm:p-5 shadow-md relative z-10 overflow-hidden text-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-modal-title"

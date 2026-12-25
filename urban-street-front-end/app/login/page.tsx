@@ -42,7 +42,7 @@ export default function LoginPage() {
 
   return (
     <main className="login-landscape min-h-[100dvh] bg-background flex items-start justify-center px-5">
-      <section className="w-full max-w-[340px]">
+      <section className="login-form-container w-full max-w-[340px]">
         <div className="mb-6 text-center"><Image src="/brand/logo.svg" alt="" width={84} height={64} className="mx-auto mb-2.5" unoptimized /><h1 className="text-2xl font-semibold">รินหลิวชา</h1><p className="text-[10px] tracking-[.24em] font-normal mt-1">RIN LIU CHA</p></div>
         <div className="login-panel">
           <h2 className="text-lg font-semibold">{t("เข้าสู่ระบบ")}</h2>

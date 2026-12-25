@@ -172,8 +172,8 @@ function MenuEditor({
       }}
     >
       <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
-        <div className="flex-1 overflow-y-auto overscroll-contain w-full">
-          <div className="relative w-full max-w-xl mx-auto">
+        <div className="menu-editor-content flex-1 overflow-y-auto overscroll-contain w-full">
+          <div className="menu-editor-hero relative w-full max-w-xl mx-auto">
             <MenuImagePicker
               hero
               name={name}
@@ -183,7 +183,7 @@ function MenuEditor({
             />
             <div className="absolute left-4 z-10" style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}><BackButton label={t("ย้อนกลับ")} disabled={busy} onClick={onClose} /></div>
           </div>
-          <div className="relative -mt-3 rounded-t-[28px] bg-background px-4 pt-5 pb-4 space-y-3 w-full max-w-xl mx-auto">
+          <div className="menu-editor-fields relative -mt-3 rounded-t-[28px] bg-background px-4 pt-5 pb-4 space-y-3 w-full max-w-xl mx-auto">
             <div className="space-y-2">
               <label className="block text-xs font-medium">
                 {t("ชื่อเมนู")}
@@ -404,7 +404,7 @@ function MenuEditor({
           </div>
         </div>
 
-        <footer className="shrink-0 bg-background border-t border-stone-100 px-4 py-3 w-full max-w-xl mx-auto space-y-1">
+        <footer className="menu-editor-footer shrink-0 bg-background border-t border-stone-100 px-4 py-3 w-full max-w-xl mx-auto space-y-1">
           <button
             disabled={busy}
             type="submit"
