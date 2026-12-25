@@ -3,8 +3,8 @@
 // In doPost after checkAuth_: if (data.sheet === "shop_settings" && data.action === "setPromptPay") return shopSettingsResponse_(shopSettingsSave_(data.payload));
 // Do not route this action through generic sheet add/update.
 // IMPORTANT: redeploy the GAS Web App after adding this file and dispatch rules.
-// Set SHOP_SETTINGS_PIN in GAS Script Properties to a non-default secret PIN.
-// Pass body.pin only after validating it in the Next.js server route; never expose this property.
+// Set SHOP_SETTINGS_PIN in Vercel server environment variables (4 digits).
+// The Next.js route verifies the PIN before forwarding the update to GAS.
 function shopSettingsResponse_(data){return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);}
 function shopSettingsRead_(){var value=PropertiesService.getScriptProperties().getProperty("PROMPTPAY_MOBILE")||"";return {phone:value};}
 function shopSettingsSave_(payload){
