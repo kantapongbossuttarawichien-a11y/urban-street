@@ -519,3 +519,31 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
   .menu-editor-footer { max-width: 1360px; }
   .order-history-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 }
+
+/* Full-route audit: prevent generic shell sizing from shrinking nested pages. */
+@media (min-width: 768px) {
+  .native-app-shell main > section.orders-workspace { width: 100%; max-width: 1280px; }
+  .native-app-shell main > section.printer-settings-workspace { width: 100%; max-width: 1100px; }
+  .native-app-shell main > section.payment-settings-workspace { width: 100%; max-width: 760px; }
+  .login-form-container { max-width: 420px; }
+  .login-landscape { align-items: center; padding-block: 32px; }
+  .menu-image-cropper { padding: 28px; }
+  .menu-image-cropper .aspect-square { max-width: min(400px, 55dvh); }
+  .confirm-modal-panel { max-width: 420px; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  /* 76px navigation + checkout leaves room for only two usable menu cards. */
+  .pos-workspace-with-cart .pos-menu-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1024px) {
+  .native-app-shell main > section.payment-settings-workspace { max-width: 920px; }
+  .native-app-shell main > section.printer-settings-workspace { max-width: 1200px; }
+  .menu-image-cropper .aspect-square { max-width: min(460px, 58dvh); }
+}
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .pos-workspace-with-cart .pos-menu-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 767px) and (orientation: landscape) {
+  .menu-image-cropper { justify-content: flex-start; }
+  .menu-image-cropper .aspect-square { max-width: min(260px, 46dvh); }
+}
