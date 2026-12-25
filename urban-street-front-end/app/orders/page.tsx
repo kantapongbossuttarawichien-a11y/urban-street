@@ -5,7 +5,6 @@ import {useNativeNavigation} from "@/components/NativeNavigationContext";
 import {readOrders,changeOrder,syncOrders,type ShopOrder,type OrderStatus} from "@/lib/orders";
 import {PaymentQR} from "@/components/settings/PaymentSettings";
 import PaymentEventInbox from "@/components/pos/PaymentEventInbox";
-import {PAYMENT_KEY} from "@/lib/promptpay";
 import {enqueueOrder,getQueueStorage} from "@/lib/offlineQueue";
 import {useSalesCache} from "@/components/DataCacheProvider";
 import {enqueuePrintLabels} from "@/lib/printer";
@@ -19,7 +18,8 @@ export default function OrdersPage(){
  const [printError,setPrintError]=useState("");
  useEffect(()=>{if(printState!=="success")return;const timer=window.setTimeout(()=>setPrintState("idle"),2000);return()=>window.clearTimeout(timer);},[printState]);
  const {selectTab}=useNativeNavigation();
- useEffect(()=>{const read=()=>{try{setRows(readOrders());setPhone(localStorage.getItem(PAYMENT_KEY)||"");}catch{setNotice("อ่านข้อมูลไม่ได้");}};const sync=()=>{void syncOrders().catch(()=>setNotice("ยังไม่สามารถ Sync Google Sheets"));};read();sync();window.addEventListener("orders-changed",read);window.addEventListener("online",sync);const timer=setInterval(sync,30000);return()=>{clearInterval(timer);window.removeEventListener("orders-changed",read);window.removeEventListener("online",sync);};},[]);
+ useEffect(()=>{const read=()=>{try{setRows(readOrders());}catch{setNotice("อ่านข้อมูลไม่ได้");}};const sync=()=>{void syncOrders().catch(()=>setNotice("ยังไม่สามารถ Sync Google Sheets"));};read();sync();window.addEventListener("orders-changed",read);window.addEventListener("online",sync);const timer=setInterval(sync,30000);return()=>{clearInterval(timer);window.removeEventListener("orders-changed",read);window.removeEventListener("online",sync);};},[]);
+ useEffect(()=>{let active=true;const refresh=async()=>{try{const r=await fetch("/api/shop-settings",{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(active)setPhone(d.phone);}catch{if(active){setPhone("");setNotice("ไม่สามารถโหลดเบอร์พร้อมเพย์ส่วนกลางได้ กรุณาตรวจสอบการเชื่อมต่อ");}}};void refresh();const timer=setInterval(()=>void refresh(),30000);return()=>{active=false;clearInterval(timer);};},[]);
  const update=(o:ShopOrder,status:OrderStatus)=>{try{changeOrder(o.id,{status});void syncOrders().catch(()=>setNotice("รอ Sync"));}catch{setNotice("บันทึกไม่สำเร็จ");}};
  const print=async(o:ShopOrder)=>{
   setPrintState("printing");setPrintError("");
