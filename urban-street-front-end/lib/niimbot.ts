@@ -14,6 +14,22 @@ let manualDisconnect = false;
 let lastDevice: Device | undefined;
 let lastReconnectError = "";
 export const printerReconnectError = () => lastReconnectError;
+export type PrinterDiagnostics = { supported: boolean; getDevicesSupported: boolean; permittedDevices: string[]; error: string };
+export async function printerDiagnostics(): Promise<PrinterDiagnostics> {
+  const bt = (navigator as Navigator & {bluetooth?: Bluetooth}).bluetooth;
+  if (!bt) return {supported:false,getDevicesSupported:false,permittedDevices:[],error:"Web Bluetooth ไม่พร้อมใช้งาน"};
+  if (!bt.getDevices) return {supported:true,getDevicesSupported:false,permittedDevices:[],error:"เบราว์เซอร์ไม่รองรับ getDevices() จึงไม่สามารถเชื่อมต่ออัตโนมัติหลัง Reload ได้"};
+  try {
+    const devices = await bt.getDevices();
+    return {supported:true,getDevicesSupported:true,permittedDevices:devices.map(d=>d.name||"ไม่ทราบชื่อ"),error:lastReconnectError};
+  } catch (error) {
+    return {supported:true,getDevicesSupported:true,permittedDevices:[],error:error instanceof Error?error.message:String(error)};
+  }
+}
+export async function reconnectOrSelectPrinter(): Promise<void> {
+  if (connected() || await reconnectPrinter()) return;
+  await connectPrinter();
+}
 let incoming: number[] = [];
 let packets: {cmd:number; data:number[]}[] = [];
 const delay = (ms:number) => new Promise<void>(resolve=>setTimeout(resolve,ms));
@@ -95,7 +111,8 @@ export async function reconnectPrinter():Promise<boolean>{
   if(reconnecting)return reconnecting;
   reconnecting=(async()=>{
     const bt=(navigator as Navigator & {bluetooth?:Bluetooth}).bluetooth;
-    if(!bt)return false;
+    if(!bt){lastReconnectError="Web Bluetooth ไม่พร้อมใช้งาน";return false;}
+    if(!bt.getDevices&&!lastDevice){lastReconnectError="เบราว์เซอร์ไม่รองรับ getDevices()";return false;}
     try {
       // Reuse the in-memory device first, then fall back to Chrome's persisted permission.
       const devices=lastDevice?[lastDevice]:[];
@@ -113,6 +130,7 @@ export async function reconnectPrinter():Promise<boolean>{
         }
       }
       if(!devices.length)lastReconnectError="ไม่พบเครื่องพิมพ์ที่เคยอนุญาตในเบราว์เซอร์";
+      else if(!lastReconnectError)lastReconnectError="ไม่พบ NIIMBOT B1 ในรายการอุปกรณ์ที่ได้รับอนุญาต";
       return false;
     }catch(error){
       lastReconnectError=error instanceof Error?error.message:String(error);
