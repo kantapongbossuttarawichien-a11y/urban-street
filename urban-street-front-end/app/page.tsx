@@ -62,7 +62,7 @@ export default function POSPage() {
     <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground font-sans selection:bg-stone-200">
       <Header dailyRevenue={dailyRevenue} isLoading={isRevenueLoading} />
 
-      <section className={`flex-1 w-full max-w-6xl mx-auto ui-page-padding pt-3 sm:pt-4 ${cart.length ? 'pb-24' : 'pb-4'}`}>
+      <section className={`flex-1 w-full max-w-6xl mx-auto ui-page-padding pt-3 sm:pt-4 ${cart.length ? 'pb-24 lg:pr-[460px] lg:pb-6' : 'pb-4'}`}>
         <div className="flex justify-between items-center gap-2 mb-3">
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-base font-semibold">{t("เลือกเครื่องดื่ม")}</h2>

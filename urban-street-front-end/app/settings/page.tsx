@@ -53,7 +53,7 @@ export default function SettingsPage() {
         <p className="brand-subtitle">{t("บัญชีและการตั้งค่าแอป")}</p>
       </header>
 
-      <section className="max-w-xl mx-auto ui-page-padding py-4 space-y-3">
+      <section className="max-w-xl mx-auto ui-page-padding py-4 space-y-3 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 lg:items-start">
         <div className="flex items-center gap-3 rounded-2xl border ui-surface bg-white p-3">
           <span className="grid place-items-center rounded-full bg-surface w-12 h-12">
             <UserRound size={20} />
