@@ -19,6 +19,14 @@ interface CheckoutBarProps {
 export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, isLoading }: CheckoutBarProps) {
   const { t } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const update = () => setWide(query.matches);
+    update(); query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const showDetails = wide || isExpanded;
   const itemCount = cart.length;
 
   // Reset expanded state when cart is empty
@@ -33,18 +41,18 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
   return (
     <>
       {/* Backdrop when expanded — no backdrop-blur for perf */}
-      {isExpanded && <div onClick={() => setIsExpanded(false)} className="fixed inset-0 bg-black/50 z-40" />}
+      {isExpanded && !wide && <div onClick={() => setIsExpanded(false)} className="fixed inset-0 bg-black/50 z-40" />}
 
       <div
         className={cn(
           "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFFFF] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden",
-          isExpanded ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
+          showDetails ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
         )}
       >
         <div className="ui-page-padding py-2 flex flex-col min-h-0 flex-1">
           <div className="flex gap-2 items-center">
-            <button type="button" aria-expanded={isExpanded} aria-label={isExpanded ? t("ย่อรายการ") : t("ดูรายการ")}
-              onClick={() => {setIsExpanded(!isExpanded);}}
+            <button type="button" aria-expanded={showDetails} aria-label={isExpanded ? t("ย่อรายการ") : t("ดูรายการ")}
+              onClick={() => {if (!wide) setIsExpanded(!isExpanded);}}
               className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left rounded-lg">
               <div className="min-w-0">
                 <p className="text-[11px] text-stone-500">{t("ยอดรวม")} ({itemCount} {t("แก้ว")})</p>
@@ -55,7 +63,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                if (!isExpanded && cart.some(item => (item.details?.sizesEnabled && item.details.sizes.length > 0) || item.details?.sweetnessEnabled)) {
+                if (!showDetails && cart.some(item => (item.details?.sizesEnabled && item.details.sizes.length > 0) || item.details?.sweetnessEnabled)) {
                   setIsExpanded(true);
                   return;
                 }
@@ -74,7 +82,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
           </div>
 
           {/* Expanded Content: Item List */}
-            {isExpanded && (
+            {showDetails && (
               <div className="flex-1 flex flex-col overflow-hidden mt-3"
               >
                 <div className="flex items-center justify-between mb-2">
