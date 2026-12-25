@@ -3,7 +3,6 @@ import {useEffect,useState} from "react";
 import {CreditCard,ChevronRight,LockKeyhole} from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
 import {promptPayPayload,paymentMatrix} from "@/lib/promptpay";
-const EDIT_PIN="1234";
 export function PaymentSettings(){
  const [phone,setPhone]=useState("");const [draft,setDraft]=useState("");const [message,setMessage]=useState("");
  const [view,setView]=useState<"closed"|"unlock"|"edit">("closed");
@@ -12,8 +11,8 @@ export function PaymentSettings(){
  useEffect(()=>{let active=true;const load=async()=>{try{const r=await fetch("/api/shop-settings",{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();if(active){setPhone(d.phone);setReady(true);}}catch{if(active)setMessage("โหลดเบอร์พร้อมเพย์ส่วนกลางไม่สำเร็จ");}};void load();const timer=setInterval(()=>void load(),30000);return()=>{active=false;clearInterval(timer);};},[]);
  function close(){setView("closed");setPin("");setDraft("");setMessage("");}
  function open(){try{setDraft(phone);setMessage("");setView("unlock");}catch{setMessage("อ่านการตั้งค่าไม่ได้");}}
- function unlock(){setMessage("");if(pin!==EDIT_PIN){setMessage("PIN ไม่ถูกต้อง");setPin("");return;}setPin("");setView("edit");}
- async function save(){setSaving(true);try{promptPayPayload(draft,1);const r=await fetch("/api/shop-settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:draft.trim()})});if(!r.ok)throw Error("บันทึกส่วนกลางไม่สำเร็จ");const d=await r.json();setPhone(d.phone);close();}catch(e){setMessage(e instanceof Error?e.message:"บันทึกไม่สำเร็จ");}finally{setSaving(false);}}
+ function unlock(){setMessage("");if(pin.length!==4)return;setView("edit");}
+ async function save(){setSaving(true);try{promptPayPayload(draft,1);const r=await fetch("/api/shop-settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:draft.trim(),pin})});if(!r.ok){const err=await r.json().catch(()=>({error:"บันทึกส่วนกลางไม่สำเร็จ"}));throw Error(err.error||"บันทึกส่วนกลางไม่สำเร็จ");}const d=await r.json();setPhone(d.phone);close();}catch(e){setMessage(e instanceof Error?e.message:"บันทึกไม่สำเร็จ");}finally{setSaving(false);}}
  return <><button type="button" disabled={!ready} onClick={open} className="flex items-center gap-3 min-h-16 w-full rounded-2xl border ui-surface bg-white px-3 text-sm text-left"><CreditCard size={18}/><span className="flex-1">การชำระเงิน PromptPay</span><span className="text-xs text-stone-500">{phone?"•••• "+phone.slice(-4):"ยังไม่ตั้งค่า"}</span><ChevronRight size={16}/></button>
  {view==="closed"&&message&&<p role="status" className="text-xs text-red-700">{message}</p>}
  {view!=="closed"&&<div role="dialog" aria-modal="true" aria-label="ตั้งค่า PromptPay" className="fixed inset-0 z-[100] bg-background overflow-y-auto"><header className="brand-header pos-header sticky top-0 z-30 ui-page-padding"><div className="payment-settings-header max-w-md mx-auto flex items-center gap-2"><BackButton label="กลับไปหน้าตั้งค่า" onClick={close} /><h1 className="brand-title">การชำระเงิน PromptPay</h1></div></header><section className="payment-settings-workspace max-w-md mx-auto ui-page-padding py-4 space-y-3"><div className="rounded-2xl border ui-surface bg-white p-4 space-y-3">
