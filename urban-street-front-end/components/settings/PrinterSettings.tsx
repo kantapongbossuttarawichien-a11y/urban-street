@@ -5,7 +5,7 @@ import { Bluetooth, ChevronRight, Printer, Ruler, FileText, Layers } from "lucid
 import { BackButton } from "@/components/ui/BackButton";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LABEL_SIZE, readPrintQueue, PRINT_QUEUE_KEY, type PrintLabel } from "@/lib/printer";
-import { reconnectOrSelectPrinter, disconnectPrinter, connected, printerName, testPrinter, flushPrintQueue, printerDiagnostics, printerReconnectError, type PrinterDiagnostics } from "@/lib/niimbot";
+import { reconnectOrSelectPrinter, disconnectPrinter, connected, printerName, testPrinter, flushPrintQueue } from "@/lib/niimbot";
 const fields = [{id:"shop",name:"ชื่อร้าน",sample:"รินหลิวชา"},{id:"order",name:"เลขออเดอร์",sample:"#261223-012"},{id:"english",name:"ชื่อร้านภาษาอังกฤษ",sample:"RIN LIU CHA"},{id:"channel",name:"ช่องทางขาย",sample:"หน้าร้าน"},{id:"drink",name:"ชื่อเครื่องดื่ม",sample:"ชาขาวนมมะลิ"},{id:"options",name:"รายละเอียด",sample:"หวาน 50% · 16 oz"},{id:"note",name:"หมายเหตุ",sample:"หมายเหตุ: น้ำแข็งน้อย"},{id:"line",name:"เส้นแบ่ง",sample:""},{id:"date",name:"วันเวลา",sample:"23/12/26 · 10:45"},{id:"count",name:"ลำดับแก้ว",sample:"1/2"}] as const;
 type Field = { id: string; visible: boolean; x: number; y: number; size: number; bold: boolean };
 const presets = [[25,15],[30,20],[30,40],[40,15],[40,20],[40,30],[40,60],[40,80],[45,20],[45,60],[50,15],[50,20],[50,30],[50,70],[50,80]];
@@ -26,11 +26,8 @@ export function PrinterSettings({ standalone = false }: { standalone?: boolean }
   const [queuedLabels,setQueuedLabels]=useState<PrintLabel[]>([]);
   const [working,setWorking]=useState(false);
   const [status,setStatus]=useState("");
-  const [diagnostics,setDiagnostics]=useState<PrinterDiagnostics|null>(null);
-  const [checking,setChecking]=useState(false);
-  async function checkBluetooth(){setChecking(true);try{setDiagnostics(await printerDiagnostics());}finally{setChecking(false);}}
-  useEffect(()=>{const refresh=()=>{setOnline(connected());try{const queue=readPrintQueue();setPending(queue.length);setQueuedLabels(queue);}catch{setStatus("อ่านคิวพิมพ์ไม่ได้");}};refresh();void checkBluetooth();const timer=setInterval(refresh,1000);return ()=>clearInterval(timer);},[]);
-  async function run(action:()=>Promise<void>){setWorking(true);setStatus("");try{await action();setStatus("ดำเนินการสำเร็จ");}catch(e){setStatus(e instanceof Error?e.message:"เกิดข้อผิดพลาด");}finally{setOnline(connected());setWorking(false);void checkBluetooth();}}
+  useEffect(()=>{const refresh=()=>{setOnline(connected());try{const queue=readPrintQueue();setPending(queue.length);setQueuedLabels(queue);}catch{setStatus("อ่านคิวพิมพ์ไม่ได้");}};refresh();const timer=setInterval(refresh,1000);return ()=>clearInterval(timer);},[]);
+  async function run(action:()=>Promise<void>){setWorking(true);setStatus("");try{await action();setStatus("ดำเนินการสำเร็จ");}catch(e){setStatus(e instanceof Error?e.message:"เกิดข้อผิดพลาด");}finally{setOnline(connected());setWorking(false);}}
   function removeQueued(ids:string[]){if(!window.confirm(ids.length===1?"ลบสติกเกอร์นี้ออกจากคิวพิมพ์?":"ลบรายการรอพิมพ์ทั้งหมด?"))return;try{const remaining=readPrintQueue().filter(label=>!ids.includes(label.id));localStorage.setItem(PRINT_QUEUE_KEY,JSON.stringify(remaining));setQueuedLabels(remaining);setPending(remaining.length);setStatus("ลบรายการรอพิมพ์แล้ว");}catch(e){setStatus(e instanceof Error?e.message:"ลบรายการไม่สำเร็จ");}}
   const current=config.fields.find(f=>f.id===selected)??config.fields[0];
   const edit=(patch:Partial<Field>)=>save({...config,fields:config.fields.map(f=>f.id===selected?{...f,...patch}:f)});
@@ -42,9 +39,8 @@ export function PrinterSettings({ standalone = false }: { standalone?: boolean }
     {view==="settings"?<>
       <div className="rounded-2xl border ui-surface bg-white p-3 space-y-3">
         <div className="flex items-center gap-3"><div className="w-14 h-14 rounded-xl bg-surface grid place-items-center text-primary"><Printer size={28}/></div><div><h3 className="font-semibold text-primary">NIIMBOT B1</h3><p className="text-xs text-stone-500 flex items-center gap-1"><Bluetooth size={13}/> Bluetooth</p><p className="text-xs text-stone-500">{online?printerName()+" · เชื่อมต่อแล้ว":t("ยังไม่เชื่อมต่อ")}</p></div></div>
-        <button type="button" disabled={working} onClick={()=>online?run(async()=>disconnectPrinter()):run(reconnectOrSelectPrinter)} className="w-full min-h-11 rounded-full border text-sm disabled:opacity-50">{online?"ตัดการเชื่อมต่อ":t("เชื่อมต่อเครื่องพิมพ์")}</button>
-        {!online&&<div className="rounded-xl bg-surface p-3 space-y-2 text-xs text-stone-600"><div className="flex items-center justify-between gap-2"><span className="font-semibold">ตรวจสอบ Bluetooth หลัง Reload</span><button type="button" disabled={checking} onClick={()=>void checkBluetooth()} className="underline disabled:opacity-50">{checking?"กำลังตรวจสอบ":"ตรวจสอบอีกครั้ง"}</button></div><p>รองรับการจำอุปกรณ์: {diagnostics?.getDevicesSupported?"รองรับ":diagnostics?"ไม่รองรับ":"กำลังตรวจสอบ"}</p><p>อุปกรณ์ที่ Chrome จำไว้: {diagnostics?.permittedDevices.length?diagnostics.permittedDevices.join(", "):"ไม่พบ"}</p>{(diagnostics?.error||printerReconnectError())&&<p role="status" className="text-amber-800 break-words">สาเหตุ: {diagnostics?.error||printerReconnectError()}</p>}</div>}
-        <p className="text-xs text-stone-500">{status||"B1 · Android Chrome · 50 × 30 mm (ทดลอง)"}</p>
+        <button type="button" disabled={working} onClick={()=>online?run(async()=>disconnectPrinter()):run(reconnectOrSelectPrinter)} className="w-full min-h-11 rounded-full border text-sm disabled:opacity-50">{online?"ตัดการเชื่อมต่อ":"เชื่อมต่อเครื่องพิมพ์"}</button>
+        <p className="text-xs text-stone-500">{status||(online?"พร้อมพิมพ์สติกเกอร์":"หลัง Reload อาจต้องเลือก NIIMBOT B1 อีกครั้ง")}</p>
       </div>
       <div className="rounded-2xl border ui-surface bg-white px-3 divide-y divide-stone-100">
         <button type="button" onClick={()=>setView("size")} className="flex items-center gap-3 min-h-12 text-sm w-full text-left"><Ruler size={18}/><span className="flex-1">{t("ขนาดสติกเกอร์")}</span>{config.shape==="round"?"Ø "+config.width:config.width+" × "+config.height} mm<ChevronRight size={16}/></button>

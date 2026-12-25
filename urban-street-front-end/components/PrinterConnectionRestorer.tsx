@@ -6,12 +6,13 @@ export function PrinterConnectionRestorer() {
   useEffect(() => {
     const restore = () => { if (document.visibilityState === "visible") void reconnectPrinter(); };
     restore();
-    // Bluetooth may not be ready at startup or may drop while the app is open.
-    const retry = window.setInterval(() => { if (document.visibilityState === "visible" && !connected()) restore(); }, 15000);
+    // Only retry automatically when the browser supports restoring a permitted device.
+    const canRestore = typeof navigator !== "undefined" && typeof (navigator as Navigator & {bluetooth?: {getDevices?: () => Promise<unknown[]>}}).bluetooth?.getDevices === "function";
+    const retry = canRestore ? window.setInterval(() => { if (document.visibilityState === "visible" && !connected()) restore(); }, 15000) : undefined;
     document.addEventListener("visibilitychange", restore);
     window.addEventListener("online", restore);
     return () => {
-      window.clearInterval(retry);
+      if (retry !== undefined) window.clearInterval(retry);
       document.removeEventListener("visibilitychange", restore);
       window.removeEventListener("online", restore);
     };
