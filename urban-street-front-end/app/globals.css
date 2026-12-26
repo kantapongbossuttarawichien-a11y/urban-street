@@ -639,3 +639,24 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
   .login-landscape, .menu-image-cropper { align-items: center; justify-content: flex-start; }
   .menu-image-cropper .aspect-square { max-width: min(240px,42dvh); }
 }
+
+/* iPad layout alignment: standalone settings routes do not always have a native shell. */
+@media (min-width: 768px) {
+  .orders-workspace, .native-app-shell main > section.orders-workspace { width: 100%; max-width: 1120px; margin-inline: auto; }
+  .orders-workspace > .orders-filter, .orders-workspace > input { width: 100%; max-width: none; }
+  .orders-workspace > .orders-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,280px),1fr)); gap: 12px; }
+  .orders-grid > article { min-width: 0; border: 1px solid var(--brand-line); padding: 16px; }
+  .orders-grid > article button { min-height: 48px; padding-inline: 16px; }
+  .orders-workspace.order-payment-workspace, .native-app-shell main > section.orders-workspace.order-payment-workspace { max-width: 640px; }
+  .settings-workspace, .native-app-shell main > section.settings-workspace { width: 100%; max-width: 960px; margin-inline: auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 16px; align-items: start; align-content: start; }
+  .settings-workspace > :nth-child(1) { grid-column: 1; grid-row: 1; }
+  .settings-workspace > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+  .settings-workspace > :nth-child(3) { grid-column: 1; grid-row: 2; }
+  .settings-workspace > :nth-child(4) { grid-column: 2; grid-row: 3; }
+  .settings-workspace > :nth-child(5) { grid-column: 1; grid-row: 3; }
+  main > section.printer-settings-workspace, .native-app-shell main > section.printer-settings-workspace { width: 100%; max-width: 640px; margin-inline: auto; padding: 16px 20px max(16px,env(safe-area-inset-bottom,0px)); }
+  .printer-settings-header, .native-app-shell .printer-settings-header { width: 100%; max-width: 640px; margin-inline: auto; padding-inline: 20px; box-sizing: border-box; }
+  [role="dialog"] > section.payment-settings-workspace, .native-app-shell [role="dialog"] > section.payment-settings-workspace { width: 100%; max-width: 440px; margin-inline: auto; padding: 16px 20px; }
+  [role="dialog"] .payment-settings-header { width: 100%; max-width: 440px; margin-inline: auto; }
+  .printer-settings-workspace button.w-full, .payment-settings-workspace input, .payment-settings-workspace button { min-height: 48px; }
+}
