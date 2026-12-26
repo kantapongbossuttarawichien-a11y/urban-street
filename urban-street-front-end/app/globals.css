@@ -590,3 +590,52 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
   .app-navigation-name { display: none; }
   .app-tab { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 4px; font-size: 11px; min-height: 64px; }
 }
+
+/* Shared responsive dimensions: content width varies by workflow, controls do not scale with viewport. */
+:root { --ui-control-height: 48px; --ui-page-gutter: 16px; --ui-workspace-max: 1120px; --ui-form-max: 640px; }
+.ui-button-primary, .ui-button-secondary { min-height: var(--ui-control-height); }
+.brand-header .brand-title, .native-app-shell .brand-header .brand-title { font-size: 22px; line-height: 1.35; }
+.brand-header .brand-subtitle { font-size: 12px; }
+.menu-editor-content { min-height: 0; }
+.menu-editor-footer { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) {
+  :root { --ui-page-gutter: 20px; }
+  .native-app-shell .ui-page-padding { padding-inline: var(--ui-page-gutter); }
+  .native-app-shell main > header { padding-block: max(10px, var(--app-top-inset)) 10px; }
+  .native-app-shell main > section.dashboard-workspace,
+  .native-app-shell main > section.orders-workspace,
+  .native-app-shell .menu-workspace { width: 100%; max-width: var(--ui-workspace-max); margin-inline: auto; }
+  .native-app-shell main > section.order-payment-workspace,
+  .native-app-shell main > section.printer-settings-workspace,
+  .payment-settings-workspace { width: 100%; max-width: var(--ui-form-max); margin-inline: auto; padding-top: 16px; }
+  .printer-settings-header, .payment-settings-header { width: 100%; max-width: var(--ui-form-max); }
+  .orders-filter { max-width: 640px; }
+  .orders-workspace > input { max-width: 640px; min-height: var(--ui-control-height); }
+  .orders-grid, .order-history-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,280px),1fr)); gap: 12px; align-items: start; }
+  .order-history-workspace { max-width: var(--ui-workspace-max); min-height: 0; padding-bottom: max(20px,env(safe-area-inset-bottom,0px)); }
+  .order-history-workspace > input { min-height: var(--ui-control-height); max-width: 640px; }
+  .dashboard-workspace { gap: 12px; }
+  .dashboard-workspace .dashboard-revenue { height: auto; min-height: 0; }
+  .dashboard-workspace .dashboard-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dashboard-workspace .dashboard-chart .h-40 { height: 160px; }
+  .menu-editor-content, .menu-editor-footer { max-width: 960px; padding-inline: 20px; }
+  .menu-editor-content .menu-editor-fields { padding: 16px; min-width: 0; }
+  .menu-editor-content .menu-editor-hero button.relative { height: auto; aspect-ratio: 1; min-height: 0; max-height: none; }
+  .menu-editor-content .menu-editor-hero .product-thumb { object-fit: contain; width: 100%; height: 100%; }
+  .menu-editor-footer { margin-top: 0; gap: 12px; }
+  .menu-editor-footer > button { margin-top: 0; }
+  .login-landscape { padding-block: max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px)); }
+  .native-app-shell .pos-workspace .pos-menu-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,152px),1fr)); }
+}
+@media (min-width: 1024px) {
+  .menu-editor-content { grid-template-columns: minmax(0, 300px) minmax(0,1fr); gap: 20px; align-items: start; }
+  .menu-editor-content .menu-editor-hero { top: 0; }
+  .menu-editor-footer { justify-content: flex-start; }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  .dashboard-workspace .dashboard-revenue, .dashboard-workspace .dashboard-metrics, .dashboard-workspace .dashboard-insights, .dashboard-workspace .dashboard-chart { grid-column: 1 / -1; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .login-landscape, .menu-image-cropper { align-items: center; justify-content: flex-start; }
+  .menu-image-cropper .aspect-square { max-width: min(240px,42dvh); }
+}
