@@ -45,12 +45,12 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
 
       <div
         className={cn(
-          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFFFF] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden lg:!static lg:!inset-auto lg:!w-full lg:!max-w-none lg:!m-0 lg:!h-[calc(100dvh-112px)] lg:sticky lg:top-4 lg:z-10",
+          "checkout-sheet fixed left-2 right-2 sm:left-4 sm:right-4 bg-[#FFFFFF] border border-stone-200 z-50 rounded-xl flex flex-col overflow-hidden lg:z-10",
           showDetails ? "h-[65dvh] mb-1.5" : "h-auto mb-1.5"
         )}
       >
         <div className="ui-page-padding py-2 flex flex-col min-h-0 flex-1">
-          <div className="flex gap-2 items-center">
+          <div className="checkout-summary flex gap-2 items-center">
             <button type="button" aria-expanded={showDetails} aria-label={isExpanded ? t("ย่อรายการ") : t("ดูรายการ")}
               onClick={() => {if (!wide) setIsExpanded(!isExpanded);}}
               className="flex-1 min-w-0 min-h-11 flex items-center gap-2 text-left rounded-lg">
@@ -83,7 +83,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
 
           {/* Expanded Content: Item List */}
             {showDetails && (
-              <div className="flex-1 flex flex-col overflow-hidden mt-3"
+              <div className="checkout-details flex-1 min-h-0 flex flex-col overflow-hidden mt-3"
               >
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-semibold">{t("รายละเอียดออเดอร์")}</h3>
@@ -93,7 +93,7 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
                   {cart.map((item,index) => {
                     const sizes = item.details?.sizesEnabled ? item.details.sizes : [];
                     const hasSweetness = !!item.details?.sweetnessEnabled;
-                    const configurable = sizes.length>0 || hasSweetness;
+                    const configurable = sizes.length>1 || hasSweetness;
                     
                     return <div key={`${item.id}-${index}`} className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
                       <div className="flex items-center gap-1 p-2">
@@ -103,8 +103,8 @@ export function CheckoutBar({ cart, total, onSave, onRemoveItem, onUpdateCup, is
                         </div>
                         <button type="button" disabled={isLoading} onClick={()=>{onRemoveItem(index);}} aria-label={`${t("ลบ")} ${item.name}`} className="min-h-11 min-w-11 grid place-items-center text-stone-400 hover:text-red-600"><Trash2 size={18}/></button>
                       </div>
-                      {configurable && <div className="border-t border-stone-100 p-3 space-y-3">
-                        {sizes.length>0 && <div><p className="text-xs font-semibold mb-2">{t("ขนาดแก้ว")}</p><div className="flex flex-wrap gap-2">{sizes.map((size,i)=><button type="button" key={i} aria-pressed={item.selectedSize===size.label} disabled={isLoading} onClick={()=>onUpdateCup(index,size.label,item.selectedSweetness)} className={cn("rounded-xl min-h-11 px-3 text-xs border",item.selectedSize===size.label?"border-primary bg-primary/10 text-primary":"border-stone-200")}>{size.label}{size.extra>0?` +฿${size.extra}`:""}</button>)}</div></div>}
+                      {configurable && <div className="checkout-options border-t border-stone-100 p-3 space-y-3">
+                        {sizes.length>1 && <div><p className="text-xs font-semibold mb-2">{t("ขนาดแก้ว")}</p><div className="flex flex-wrap gap-2">{sizes.map((size,i)=><button type="button" key={i} aria-pressed={item.selectedSize===size.label} disabled={isLoading} onClick={()=>onUpdateCup(index,size.label,item.selectedSweetness)} className={cn("rounded-xl min-h-11 px-3 text-xs border",item.selectedSize===size.label?"border-primary bg-primary/10 text-primary":"border-stone-200")}>{size.label}{size.extra>0?` +฿${size.extra}`:""}</button>)}</div></div>}
                         {hasSweetness && <div><p className="text-xs font-semibold mb-2">{t("ระดับความหวาน")}</p><div className="grid grid-cols-3 gap-1">{SWEETNESS_LEVELS.map(level=><button type="button" key={level} aria-pressed={item.selectedSweetness===level} disabled={isLoading} onClick={()=>onUpdateCup(index,item.selectedSize,level)} className={cn("rounded-xl min-h-11 px-1 text-xs border",item.selectedSweetness===level?"border-primary bg-primary/10 text-primary":"border-stone-200")}>{t(level)}</button>)}</div></div>}
                       </div>}
                     </div>;

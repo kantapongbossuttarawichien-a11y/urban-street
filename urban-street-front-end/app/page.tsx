@@ -59,7 +59,7 @@ export default function POSPage() {
 
 
   return (
-    <main className="flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground font-sans selection:bg-stone-200">
+    <main className="pos-page flex flex-col min-h-[calc(100dvh-var(--app-nav-height))] bg-background text-foreground font-sans selection:bg-stone-200">
       <Header dailyRevenue={dailyRevenue} isLoading={isRevenueLoading} />
 
       <div className={`pos-workspace ${cart.length ? "pos-workspace-with-cart" : ""}`}>

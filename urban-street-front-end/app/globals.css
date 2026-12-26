@@ -547,3 +547,46 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
   .menu-image-cropper { justify-content: flex-start; }
   .menu-image-cropper .aspect-square { max-width: min(260px, 46dvh); }
 }
+
+/* Tablet POS: keep square artwork, size cards by available panel width. */
+@media (min-width: 768px) {
+  .native-app-shell .pos-menu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr));
+    gap: 10px;
+  }
+  .pos-menu-grid > * { min-width: 0; }
+  .pos-menu-grid button h3 { font-size: 15px; }
+  .native-app-shell main > section.settings-workspace {
+    width: 100%; max-width: 960px; display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; align-content: start; align-items: start;
+  }
+  .settings-workspace > * { margin-block: 0 !important; }
+  .settings-workspace > :nth-child(1) { grid-column: 1; grid-row: 1; }
+  .settings-workspace > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+  .settings-workspace > :nth-child(3) { grid-column: 1; grid-row: 2; }
+  .settings-workspace > :nth-child(4) { grid-column: 2; grid-row: 3; }
+  .settings-workspace > :nth-child(5) { grid-column: 1; grid-row: 3; }
+  .settings-workspace .min-h-16 { min-height: 52px; }
+}
+@media (min-width: 1024px) {
+  .pos-page { height: 100dvh; min-height: 0; overflow: hidden; }
+  .pos-page > header { flex-shrink: 0; }
+  .pos-page .pos-workspace { flex: 1; min-height: 0; align-items: stretch; gap: 12px; padding: 0 16px max(12px, env(safe-area-inset-bottom, 0px)); }
+  .pos-page .pos-workspace-with-cart { grid-template-columns: minmax(0, 1fr) clamp(300px, 30vw, 360px); }
+  .pos-page .pos-menu-panel { overflow-y: auto; min-height: 0; overscroll-behavior: contain; padding-block: 8px 12px; }
+  .pos-page .pos-workspace .checkout-sheet { position: relative !important; inset: auto !important; height: 100% !important; min-height: 0; align-self: stretch; }
+  .pos-page .checkout-summary { order: 2; flex-shrink: 0; border-top: 1px solid var(--brand-line); padding-top: 8px; }
+  .pos-page .checkout-summary button[aria-expanded] > svg { display: none; }
+  .pos-page .checkout-details { margin-top: 0; }
+  .pos-page .checkout-options { padding: 8px; }
+  .pos-page .checkout-options p { margin-bottom: 4px; }
+  .pos-page .checkout-sheet .ui-page-padding { padding-inline: 10px; }
+}
+@media (min-width: 1200px) and (max-width: 1366px) and (pointer: coarse) {
+  :root { --workspace-rail-width: 76px; }
+  .app-navigation { padding: 18px 8px; }
+  .app-navigation-brand { justify-content: center; padding: 0; margin-bottom: 18px; }
+  .app-navigation-name { display: none; }
+  .app-tab { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 4px; font-size: 11px; min-height: 64px; }
+}
