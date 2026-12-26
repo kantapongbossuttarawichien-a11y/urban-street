@@ -660,3 +660,26 @@ button[role="switch"] { min-width: var(--ui-control-height); min-height: var(--u
   [role="dialog"] .payment-settings-header { width: 100%; max-width: 440px; margin-inline: auto; }
   .printer-settings-workspace button.w-full, .payment-settings-workspace input, .payment-settings-workspace button { min-height: 48px; }
 }
+
+/* Secondary tablet workspaces: use the available shell width, not a centered mobile column. */
+@media (min-width: 768px) {
+  :root { --secondary-gutter: 24px; }
+  .orders-workspace.order-payment-workspace, .native-app-shell main > section.orders-workspace.order-payment-workspace { max-width: none; width: 100%; padding-inline: var(--secondary-gutter); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: start; }
+  .order-payment-workspace > * { margin-block: 0 !important; min-width: 0; }
+  .order-payment-workspace > [role=status] { grid-column: 1 / -1; }
+  .payment-order-actions svg[aria-label="PromptPay QR"] { width: min(224px, 28dvh); }
+  .menu-editor-content, .menu-editor-footer { max-width: none; padding-inline: var(--secondary-gutter); }
+  .menu-editor-content { display: grid; grid-template-columns: minmax(0,35fr) minmax(0,65fr); gap: 24px; align-items: start; }
+  .menu-editor-content .menu-editor-hero, .menu-editor-content .menu-editor-fields { max-width: none; margin: 0; min-width: 0; }
+  .menu-editor-content .menu-editor-fields { padding: 0; }
+  .menu-editor-footer { justify-content: flex-start; }
+  main > section.printer-settings-workspace, .native-app-shell main > section.printer-settings-workspace { max-width: none; padding-inline: var(--secondary-gutter); }
+  .printer-settings-header, .native-app-shell .printer-settings-header { max-width: none; padding-inline: var(--secondary-gutter); }
+  .printer-view-settings, .printer-view-label { display: grid; grid-template-columns: minmax(0,55fr) minmax(0,45fr); gap: 20px; align-items: start; }
+  .printer-view-settings > *, .printer-view-label > * { margin-block: 0 !important; min-width: 0; }
+  .printer-preview { display: block; background: white; border-radius: 16px; padding: 16px; }
+  .payment-settings-dialog { display: flex; align-items: center; justify-content: center; background: rgb(0 0 0 / .4); padding: 24px; }
+  .payment-dialog-panel { width: min(100%,440px); max-height: calc(100dvh - 48px); overflow-y: auto; background: var(--background); border-radius: 20px; box-shadow: 0 12px 40px rgb(0 0 0 / .15); }
+  .payment-settings-dialog .payment-settings-workspace { max-width: none; }
+}
+@media (min-width: 1280px) { :root { --secondary-gutter: 32px; } }
