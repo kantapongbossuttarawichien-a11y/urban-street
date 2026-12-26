@@ -349,28 +349,6 @@ function MenuEditor({
           </section>
 
           <section className={CARD_CLASS}>
-            <h2 className="font-semibold ui-section-title flex items-center gap-2"><Palette size={19} />{t("ธีมสี")}</h2>
-            <div className="flex gap-2 overflow-x-auto py-1">
-              {MENU_COLOR_OPTIONS.map((option) => (
-                <button
-                  type="button"
-                  key={option.value}
-                  aria-label={option.name}
-                  aria-pressed={color === option.value}
-                  onClick={() => setColor(option.value)}
-                  className={`w-11 h-11 shrink-0 rounded-xl grid place-items-center border ${option.value} ${
-                    color === option.value
-                      ? "ring-2 ring-primary"
-                      : "border-stone-100"
-                  }`}
-                >
-                  {color === option.value && <Check size={17} />}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className={CARD_CLASS}>
             <h2 className="font-semibold ui-section-title flex items-center gap-2"><Tag size={19} />{t("แท็ก")}</h2>
             <div className="flex flex-wrap gap-2">
               {MENU_TAGS.map((tag) => {
@@ -402,6 +380,29 @@ function MenuEditor({
             </p>
           )}
           </div>
+          <div className="menu-editor-appearance">          <section className={CARD_CLASS}>
+            <h2 className="font-semibold ui-section-title flex items-center gap-2"><Palette size={19} />{t("ธีมสี")}</h2>
+            <div className="flex gap-2 overflow-x-auto py-1">
+              {MENU_COLOR_OPTIONS.map((option) => (
+                <button
+                  type="button"
+                  key={option.value}
+                  aria-label={option.name}
+                  aria-pressed={color === option.value}
+                  onClick={() => setColor(option.value)}
+                  className={`w-11 h-11 shrink-0 rounded-xl grid place-items-center border ${option.value} ${
+                    color === option.value
+                      ? "ring-2 ring-primary"
+                      : "border-stone-100"
+                  }`}
+                >
+                  {color === option.value && <Check size={17} />}
+                </button>
+              ))}
+            </div>
+          </section>
+
+</div>
         </div>
 
         <footer className="menu-editor-footer shrink-0 bg-background border-t border-stone-100 px-4 py-3 w-full max-w-xl mx-auto space-y-1">
